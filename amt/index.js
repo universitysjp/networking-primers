@@ -1,0 +1,221 @@
+/**
+ * Advanced Mobile Technologies (ITN3152) — lesson aggregator.
+ *
+ * Four generation modules are authored independently:
+ *   amt/2g.js, amt/3g.js, amt/4g.js, amt/5g.js
+ * Each exports `lesson` (or `null` while pending/blocked) following the shared
+ * contract:
+ *   { id, title, subtitle, sources: string[], steps: [{ title, description }],
+ *     render(container, stepIndex, options) -> cleanup | void }
+ *
+ * Modules are discovered through Vite's import.meta.glob so the shell never
+ * fails when a file has not landed yet. Missing, blocked and invalid modules
+ * are reported through `statuses` so the UI can explain what is pending.
+ */
+
+export const AMT_GENERATIONS = [
+  {
+    key: '2g',
+    label: '2G',
+    file: '2g.js',
+    path: './2g.js',
+    era: '2G · GSM / GPRS / EDGE',
+    figure: 'FIG. 2G-01',
+  },
+  {
+    key: '3g',
+    label: '3G',
+    file: '3g.js',
+    path: './3g.js',
+    era: '3G · UMTS / WCDMA / HSPA',
+    figure: 'FIG. 3G-01',
+  },
+  {
+    key: '4g',
+    label: '4G',
+    file: '4g.js',
+    path: './4g.js',
+    era: '4G · LTE / EPC',
+    figure: 'FIG. 4G-01',
+  },
+  {
+    key: '5g',
+    label: '5G',
+    file: '5g.js',
+    path: './5g.js',
+    era: '5G · Vision & enablers',
+    figure: 'FIG. 5G-01',
+  },
+];
+
+const MODULE_LOADERS = import.meta.glob('./{2g,3g,4g,5g}.js');
+
+const DEFAULT_DURATION = 7600;
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function validateSteps(rawSteps) {
+  if (!Array.isArray(rawSteps) || rawSteps.length === 0) {
+    return { steps: [], error: 'steps must be a non-empty array' };
+  }
+  const steps = [];
+  for (let i = 0; i < rawSteps.length; i += 1) {
+    const candidate = rawSteps[i];
+    if (!candidate || typeof candidate !== 'object') {
+      return { steps: [], error: `step ${i + 1} is not an object` };
+    }
+    if (!isNonEmptyString(candidate.title) || !isNonEmptyString(candidate.description)) {
+      return { steps: [], error: `step ${i + 1} needs a title and description` };
+    }
+    const step = {
+      title: candidate.title.trim(),
+      description: candidate.description.trim(),
+    };
+    if (isNonEmptyString(candidate.ref)) step.ref = candidate.ref.trim();
+    steps.push(step);
+  }
+  return { steps, error: '' };
+}
+
+/**
+ * Validate one module export and enrich optional presentation metadata.
+ * Content fields authored by the module are never rewritten.
+ */
+export function normalizeAmtLesson(raw, generation) {
+  const gen = generation ?? AMT_GENERATIONS[0];
+  if (raw == null)
+    return { lesson: null, error: 'module exports lesson = null (pending or blocked)' };
+  if (typeof raw !== 'object') return { lesson: null, error: 'lesson export is not an object' };
+  if (!isNonEmptyString(raw.id))
+    return { lesson: null, error: 'lesson.id must be a non-empty string' };
+  if (!isNonEmptyString(raw.title)) {
+    return { lesson: null, error: 'lesson.title must be a non-empty string' };
+  }
+  if (raw.subtitle !== undefined && typeof raw.subtitle !== 'string') {
+    return { lesson: null, error: 'lesson.subtitle must be a string when present' };
+  }
+  if (typeof raw.render !== 'function') {
+    return { lesson: null, error: 'lesson.render must be a function' };
+  }
+  if (!Array.isArray(raw.sources) || raw.sources.length === 0) {
+    return { lesson: null, error: 'lesson.sources must be a non-empty string array' };
+  }
+  if (raw.sources.some((source) => !isNonEmptyString(source))) {
+    return { lesson: null, error: 'every entry in lesson.sources must be a non-empty string' };
+  }
+  const { steps, error } = validateSteps(raw.steps);
+  if (error) return { lesson: null, error };
+
+  const sources = raw.sources.map((source) => source.trim());
+  const baseDuration =
+    typeof raw.baseDuration === 'number' && Number.isFinite(raw.baseDuration)
+      ? Math.min(Math.max(Math.round(raw.baseDuration), 1500), 60000)
+      : DEFAULT_DURATION;
+
+  const lesson = {
+    ...raw,
+    id: raw.id.trim(),
+    title: raw.title.trim(),
+    subtitle: typeof raw.subtitle === 'string' ? raw.subtitle.trim() : '',
+    sources,
+    steps,
+    baseDuration,
+    category: isNonEmptyString(raw.category) ? raw.category.trim() : gen.label,
+    era: isNonEmptyString(raw.era) ? raw.era.trim() : gen.era,
+    figure: isNonEmptyString(raw.figure) ? raw.figure.trim() : gen.figure,
+  };
+
+  if (isNonEmptyString(raw.summary)) lesson.summary = raw.summary.trim();
+  if (Array.isArray(raw.gaps)) {
+    const gaps = raw.gaps
+      .filter((gap) => typeof gap === 'string')
+      .map((gap) => gap.trim())
+      .filter(Boolean);
+    if (gaps.length > 0) lesson.gaps = gaps;
+  }
+  return { lesson, error: '' };
+}
+
+/**
+ * Load every available AMT module. Always resolves; never throws.
+ * @returns {Promise<{lessons: import('../src/types').Lesson[], statuses: Record<string, {status: string, label: string, file: string, reason?: string}>}>}
+ */
+export async function loadAmtLessons() {
+  const statuses = {};
+  const lessons = [];
+  const seenIds = new Set();
+
+  for (const gen of AMT_GENERATIONS) {
+    const loader = MODULE_LOADERS[gen.path];
+    if (!loader) {
+      statuses[gen.key] = {
+        status: 'pending',
+        label: gen.label,
+        file: gen.file,
+        reason: `${gen.file} has not been added to this workspace yet.`,
+      };
+      continue;
+    }
+    try {
+      const mod = await loader();
+      const raw =
+        mod && typeof mod === 'object'
+          ? mod.lesson !== undefined
+            ? mod.lesson
+            : mod.default
+          : undefined;
+      if (raw == null) {
+        statuses[gen.key] = {
+          status: 'blocked',
+          label: gen.label,
+          file: gen.file,
+          reason: `${gen.file} exports lesson = null (pending or blocked).`,
+        };
+        continue;
+      }
+      const { lesson, error } = normalizeAmtLesson(raw, gen);
+      if (!lesson) {
+        statuses[gen.key] = {
+          status: 'invalid',
+          label: gen.label,
+          file: gen.file,
+          reason: error,
+        };
+        console.warn(`[atlas] AMT ${gen.label} module skipped: ${error}`);
+        continue;
+      }
+      if (seenIds.has(lesson.id)) {
+        statuses[gen.key] = {
+          status: 'invalid',
+          label: gen.label,
+          file: gen.file,
+          reason: `duplicate lesson id "${lesson.id}"`,
+        };
+        console.warn(`[atlas] AMT ${gen.label} module skipped: duplicate id ${lesson.id}`);
+        continue;
+      }
+      seenIds.add(lesson.id);
+      lessons.push(lesson);
+      statuses[gen.key] = { status: 'ready', label: gen.label, file: gen.file };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      statuses[gen.key] = { status: 'error', label: gen.label, file: gen.file, reason };
+      console.warn(`[atlas] AMT ${gen.label} module failed to load: ${reason}`);
+    }
+  }
+
+  const order = new Map(AMT_GENERATIONS.map((gen, index) => [gen.label, index]));
+  lessons.sort((a, b) => {
+    const ai = order.get(a.category ?? '') ?? 99;
+    const bi = order.get(b.category ?? '') ?? 99;
+    return ai - bi;
+  });
+
+  return { lessons, statuses };
+}
+
+export function pendingGenerations(statuses) {
+  return AMT_GENERATIONS.filter((gen) => statuses?.[gen.key]?.status !== 'ready');
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.firecrawl/
+.DS_Store
+*.local
+.vite/
+coverage/
+snippets.txt
+*.pdf
+*.docx
+.env*

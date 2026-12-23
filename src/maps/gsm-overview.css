@@ -1,0 +1,171 @@
+.gsm-overview {
+  --gsm-data: var(--good, var(--accent));
+  --map-top: color-mix(in srgb, var(--panel) 92%, var(--accent));
+  --map-left: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  --map-right: color-mix(in srgb, var(--accent) 26%, var(--panel));
+  --map-inset: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  --map-led: var(--gsm-data);
+  --map-flow: var(--gsm-data);
+  --map-shadow: color-mix(in srgb, var(--text) 14%, transparent);
+  --map-line: color-mix(in srgb, var(--accent) 45%, var(--border));
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.gsm-overview[data-mode='wide'] {
+  --gsm-name-size: 18px;
+  --gsm-note-size: 13px;
+  --gsm-signal-size: 12px;
+}
+
+.gsm-overview[data-mode='narrow'] {
+  --gsm-name-size: 20px;
+  --gsm-signal-size: 16px;
+}
+
+.gsm-overview .gsm-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  font-family: inherit;
+}
+
+.gsm-overview .gsm-svg text {
+  font-family: inherit;
+}
+
+.gsm-overview .gsm-station {
+  color: var(--accent);
+}
+
+.gsm-overview .gsm-station.is-data {
+  --map-top: color-mix(in srgb, var(--panel) 92%, var(--gsm-data));
+  --map-left: color-mix(in srgb, var(--gsm-data) 14%, var(--panel));
+  --map-right: color-mix(in srgb, var(--gsm-data) 26%, var(--panel));
+  --map-inset: color-mix(in srgb, var(--gsm-data) 8%, var(--panel));
+  color: var(--gsm-data);
+}
+
+.gsm-overview .gsm-station[data-open] {
+  color: var(--gsm-data);
+}
+
+.gsm-overview .gsm-name {
+  fill: var(--text);
+  font-size: var(--gsm-name-size);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.gsm-overview .gsm-note {
+  fill: var(--muted);
+  font-size: var(--gsm-note-size);
+  font-weight: 500;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.gsm-overview .gsm-core-link {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+
+.gsm-overview .gsm-link {
+  color: var(--accent);
+}
+
+.gsm-overview .gsm-link.is-data {
+  color: var(--gsm-data);
+}
+
+.gsm-overview .gsm-link-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+.gsm-overview .gsm-link-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gsm-overview .gsm-link-arrow {
+  fill: currentColor;
+  stroke: none;
+}
+
+.gsm-overview .gsm-link[data-open] .gsm-link-line {
+  stroke-width: 4;
+}
+
+.gsm-overview .gsm-signal rect {
+  fill: var(--panel);
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.gsm-overview .gsm-signal text {
+  fill: currentColor;
+  font-size: var(--gsm-signal-size);
+  font-weight: 700;
+}
+
+.gsm-overview .gsm-packet {
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.gsm-overview .gsm-packet.is-data {
+  color: var(--gsm-data);
+}
+
+.gsm-overview .gsm-packet-halo {
+  fill: currentColor;
+  opacity: 0.2;
+}
+
+.gsm-overview .gsm-packet-core {
+  fill: currentColor;
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+
+.gsm-overview .gsm-packet-dot {
+  fill: var(--bg);
+}
+
+.gsm-overview [data-inspect] {
+  cursor: help;
+}
+
+.gsm-overview [data-inspect]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}

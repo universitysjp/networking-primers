@@ -1,0 +1,66 @@
+import type { Lesson, LessonStep } from './types';
+import { maps } from './maps/map';
+import { gsmOverview } from './maps/gsm';
+import { renderGsmOverview } from './maps/gsm-overview';
+import { renderCloseup } from './maps/closeup';
+import { portrait, route, scene, type Scene } from './maps/scene';
+
+type Introduction = LessonStep & { base: number };
+type Closeup = Introduction & { path: string; labels: string[] };
+export type Guide = { overview: Introduction; build: Closeup[]; explore: number[] };
+
+const mobile = import.meta.glob<Guide>('../amt/guide/*.js', { eager: true, import: 'guide' });
+
+// Reuse the authored devices, including their lesson-specific inspection text.
+// Each step adds just one exchange; previous links stay visible for context.
+function closeup(source: Scene, step: Closeup): Scene {
+  const nodes = step.path.split(' ').map((id, i) => {
+    const device = source.nodes.find((n) => n.id === id);
+    if (!device) throw new Error(`Unknown station ${id} in ${step.path}`);
+    return { ...device, x: i * 200, y: i % 2 ? 0 : 112, above: i % 2 === 1 };
+  });
+  const result = scene(nodes, route(step.path, ...step.labels));
+  result.closeup = true;
+  if (nodes.length < 4) return result;
+  const positions: [number, number, boolean?][] = [
+    [0, 0, true],
+    [1, 1, true],
+    [2, 2, true],
+    [1, 3],
+    [0, 4],
+  ];
+  return portrait(result, Object.fromEntries(nodes.map((n, i) => [n.id, positions[i]!])));
+}
+
+export function guidedLesson(
+  lesson: Lesson,
+  guide = mobile[`../amt/guide/${lesson.id}.js`],
+): Lesson {
+  const originals = maps[lesson.id];
+  if (!guide || !originals) return lesson;
+  const { overview, build, explore } = guide;
+  const gsm = lesson.id === '2g';
+  const scenes = [
+    gsm ? gsmOverview : originals[overview.base]!,
+    ...build.map((item) => closeup(originals[item.base]!, item)),
+    ...explore.map((i) => originals[i]!),
+  ];
+  const steps: LessonStep[] = [
+    { ...overview, section: 'Overview' },
+    ...build.map((item) => ({ ...item, section: 'Build the path' as const })),
+    ...explore.map((i): LessonStep => {
+      const step = lesson.steps[i]!;
+      return { ...step, section: step.action ? 'Scenarios' : 'Explore' };
+    }),
+  ];
+  return {
+    ...lesson,
+    steps,
+    scenes,
+    render(host, i, options) {
+      if (i === 0 && gsm) return renderGsmOverview(host, gsmOverview, options);
+      if (i > 0 && i <= build.length) return renderCloseup(host, scenes[i]!, options);
+      return lesson.render(host, i === 0 ? overview.base : explore[i - build.length - 1]!, options);
+    },
+  };
+}
