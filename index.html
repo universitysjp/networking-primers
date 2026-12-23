@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Networking Primers — an interactive, source-grounded visual primer for 2G–5G mobile infrastructure (ITN3152 AMT) and Distributed Networks."
+    />
+    <meta name="theme-color" content="#edf3fc" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Networking Primers · Interactive AMT &amp; DN Primer</title>
+    <script>
+      // Set the theme before first paint to avoid a flash of the wrong palette.
+      (function () {
+        try {
+          var saved = JSON.parse(
+            localStorage.getItem('networking-primers:v1') ||
+              localStorage.getItem('mobile-systems-atlas:v1') ||
+              '{}',
+          );
+          var theme =
+            saved.theme ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BWTX5829.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DVy606rG.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <div style="padding: 24px; font-family: monospace">
+        Networking Primers needs JavaScript to render its interactive diagrams. Please enable
+        JavaScript and reload.
+      </div>
+    </noscript>
+  </body>
+</html>
