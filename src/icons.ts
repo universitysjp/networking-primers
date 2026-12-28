@@ -66,5 +66,8 @@ export type IconName = keyof typeof ICONS;
 
 export function icon(name: string, size = 16, className = ''): string {
   const svg = ICONS[name] ?? circle;
-  return svg.replace('<svg ', `<svg class="icon ${className}" width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
+  return svg.replace(
+    '<svg ',
+    `<svg class="icon ${className}" width="${size}" height="${size}" aria-hidden="true" focusable="false" `,
+  );
 }

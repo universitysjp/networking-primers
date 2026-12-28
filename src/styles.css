@@ -22,7 +22,7 @@
   --muted: oklch(0.507 0.056 243.69);
   --faint: oklch(0.507 0.056 243.69);
   --border: oklch(0.923 0.021 236.77);
-  --border-strong: oklch(0.80 0.035 240);
+  --border-strong: oklch(0.8 0.035 240);
   --accent: oklch(0.455 0.126 249.19);
   --accent-ink: #ffffff;
   --good: #087f55;
@@ -517,7 +517,6 @@
 .track-tab[aria-selected='true'] {
   background: var(--accent);
   color: var(--accent-ink);
-
 }
 
 .pending-strip {
@@ -2983,11 +2982,24 @@ dialog.atlas-dialog::backdrop {
 }
 
 /* ICTS app surfaces use square controls and restrained, readable metadata. */
-.icon-btn, .track-switch, .track-tab, .search-trigger, .transport-btn,
-.lesson-item, .lesson-row, .step-link, .view-tab, .cat-badge, .kbd {
+.icon-btn,
+.track-switch,
+.track-tab,
+.search-trigger,
+.transport-btn,
+.lesson-item,
+.lesson-row,
+.step-link,
+.view-tab,
+.cat-badge,
+.kbd {
   border-radius: 0;
 }
-.eyebrow, .kbd, .cat-badge, .step-num, .stage-meta {
+.eyebrow,
+.kbd,
+.cat-badge,
+.step-num,
+.stage-meta {
   font-family: var(--font-mono);
 }
 .panel-heading {
