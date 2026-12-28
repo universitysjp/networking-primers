@@ -11,6 +11,7 @@
  * a 1000×620 viewBox using the shared diagram tokens.
  */
 import { content } from './content/acl.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 import { txt, rect, circle, pill, tag, cross, check, router, pc } from './lib/kit.js';
 
@@ -48,9 +49,12 @@ const ROWS = [
   },
 ];
 
+type Row = (typeof ROWS)[number];
+type RowState = { tone?: string; label?: string; strong?: boolean; dim?: boolean; mark?: string };
+
 // Per-step row emphasis: tone, short status label, and whether the row is a
 // strong match/drop, dimmed as skipped, or neutral.
-const STATES = [
+const STATES: Record<string, RowState>[] = [
   {
     r80: { tone: 'sky', label: 'RULE 1', strong: true },
     r443: { tone: 'sky', label: 'RULE 2', strong: true },
@@ -73,7 +77,7 @@ const STATES = [
   },
 ];
 
-function rowSvg(row, state) {
+function rowSvg(row: Row, state: RowState) {
   const { id, num, title, cfg, y, h } = row;
   const { tone = 'slate', label = '', strong = false, dim = false, mark } = state;
   const accent = tone === 'slate' ? 'muted' : tone;
@@ -138,7 +142,7 @@ function rowSvg(row, state) {
   return station(id, `<g${dim ? ' opacity="0.4"' : ''}>${s}</g>`);
 }
 
-function routeSvg(strong, dim) {
+function routeSvg(strong: boolean, dim: boolean) {
   let s = '';
   if (strong) {
     s += rect(834, 154, 144, 160, { rx: 22, fill: 'teal', stroke: 'none', fo: 0.1 });
@@ -226,7 +230,7 @@ const D_R443_DENY = 'M486 376 C450 376 450 496 486 496';
 const D_R80_ROUTE = 'M778 196 C806 196 810 218 836 222';
 const D_R443_ROUTE = 'M778 350 C814 350 822 312 856 308';
 
-const DRAW_FLOWS = [
+const DRAW_FLOWS: ((flow: DrawFlow) => string)[] = [
   // Read the rules in order (first rule check preview).
   (flow) =>
     flow('HTTP to 80', D_LAN_R1, 0.05, 0.42, 'accent') +
@@ -250,12 +254,12 @@ const DRAW_FLOWS = [
     flow('Other TCP port', D_R443_DENY, 0.62, 0.9, 'rose'),
 ];
 
-function draw(i, flow) {
+function draw(i: number, flow: DrawFlow) {
   const step = Math.max(0, Math.min(3, i));
-  const states = STATES[step];
-  const rows = ROWS.map((row) => rowSvg(row, states[row.id])).join('');
+  const states = STATES[step]!;
+  const rows = ROWS.map((row) => rowSvg(row, states[row.id]!)).join('');
   const route = routeSvg(step === 1 || step === 2, step === 3);
-  return [panelFrame, panelHeader, rows, lanSvg, r1Svg, route, DRAW_FLOWS[step](flow)].join('');
+  return [panelFrame, panelHeader, rows, lanSvg, r1Svg, route, DRAW_FLOWS[step]!(flow)].join('');
 }
 
 export const lesson = animatedLesson(content, draw);
