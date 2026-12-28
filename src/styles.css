@@ -1,10 +1,8 @@
 @import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
 @import './maps/map.css';
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
-@import '@fontsource/ibm-plex-mono/latin-600.css';
-@import '@fontsource/ibm-plex-mono/latin-700.css';
+@import '@fontsource-variable/roboto';
+@import '@fontsource-variable/roboto-mono';
 
 /* Tailwind scans every lesson module (AMT, shared visual helpers, DN) so
    utility classes authored in those folders are generated for production. */
@@ -16,15 +14,15 @@
 
 :root {
   color-scheme: light;
-  --bg: #edf3fc;
-  --panel: #fcfdff;
-  --panel-2: #f4f8fe;
-  --text: #08265f;
-  --muted: #526c9b;
-  --faint: #7f95ba;
-  --border: #c5d5ec;
-  --border-strong: #7e9cc9;
-  --accent: #1847cf;
+  --bg: oklch(1 0 0);
+  --panel: oklch(1 0 0);
+  --panel-2: oklch(0.958 0.01 247.93);
+  --text: oklch(0.136 0.028 233.35);
+  --muted: oklch(0.507 0.056 243.69);
+  --faint: oklch(0.507 0.056 243.69);
+  --border: oklch(0.923 0.021 236.77);
+  --border-strong: oklch(0.80 0.035 240);
+  --accent: oklch(0.455 0.126 249.19);
   --accent-ink: #ffffff;
   --good: #087f55;
   --warn: #a86700;
@@ -52,15 +50,15 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #060f1f;
-  --panel: #0b1730;
-  --panel-2: #0f1f3d;
-  --text: #e8f1ff;
-  --muted: #9ab0d4;
-  --faint: #6f86b0;
-  --border: #22375c;
-  --border-strong: #45669d;
-  --accent: #72adff;
+  --bg: oklch(0.136 0.028 233.35);
+  --panel: oklch(0.179 0.013 248.55);
+  --panel-2: oklch(0.243 0.046 244.04);
+  --text: oklch(0.958 0.01 247.93);
+  --muted: oklch(0.676 0.011 267.32);
+  --faint: oklch(0.676 0.011 267.32);
+  --border: color-mix(in oklab, var(--text) 12%, transparent);
+  --border-strong: color-mix(in oklab, var(--text) 24%, transparent);
+  --accent: oklch(0.66 0.188 250.18);
   --accent-ink: #061226;
   --good: #46d7a2;
   --warn: #ffc857;
@@ -87,8 +85,8 @@
 }
 
 @theme inline {
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-sans: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: 'Roboto Mono Variable', ui-monospace, monospace;
+  --font-sans: 'Roboto Variable', sans-serif;
   --color-canvas: var(--bg);
   --color-panel: var(--panel);
   --color-panel2: var(--panel-2);
@@ -125,8 +123,8 @@
     min-width: 320px;
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font-family: var(--font-sans);
+    font-size: 14px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -198,17 +196,8 @@
     min-height: 0;
     overflow: hidden;
     border: 1px solid var(--border-strong);
-    border-radius: 3px;
+    border-radius: 0;
     background: var(--panel);
-    box-shadow:
-      0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset,
-      0 12px 28px -24px rgba(var(--shadow), 0.55);
-  }
-
-  [data-theme='dark'] .panel {
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 16px 36px -24px rgba(0, 0, 0, 0.8);
   }
 
   .panel-heading {
@@ -419,24 +408,14 @@
 
 #app {
   min-height: 100dvh;
-  background:
-    radial-gradient(
-      1100px 500px at 85% -10%,
-      color-mix(in srgb, var(--accent) 10%, transparent),
-      transparent 65%
-    ),
-    var(--bg);
+  background: var(--bg);
 }
 
 .shell {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--panel) 40%, transparent),
-    transparent 180px
-  );
+  background: var(--bg);
 }
 
 .topbar {
@@ -451,6 +430,7 @@
   min-height: 64px;
   padding: 9px 18px;
   background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
 }
 
@@ -472,11 +452,10 @@
 
 .brand-title {
   display: block;
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: 0.105em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--text);
   white-space: nowrap;
 }
@@ -521,7 +500,7 @@
 .track-tab[aria-selected='true'] {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 4px 12px -7px color-mix(in srgb, var(--accent) 90%, transparent);
+
 }
 
 .pending-strip {
@@ -2984,4 +2963,18 @@ dialog.atlas-dialog::backdrop {
   *::after {
     scroll-behavior: auto !important;
   }
+}
+
+/* ICTS app surfaces use square controls and restrained, readable metadata. */
+.icon-btn, .track-switch, .track-tab, .search-trigger, .transport-btn,
+.lesson-item, .lesson-row, .step-link, .view-tab, .cat-badge, .kbd {
+  border-radius: 0;
+}
+.eyebrow, .kbd, .cat-badge, .step-num, .stage-meta {
+  font-family: var(--font-mono);
+}
+.panel-heading {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
