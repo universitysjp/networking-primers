@@ -1,3 +1,4 @@
+import type { MotionApi, Scene } from './lib/kit.js';
 /**
  * Distributed Networks · IIN3502 — STP Varieties, Standards & Interoperability
  *
@@ -56,7 +57,7 @@ const C = {
   skyLine: '#0284c7',
 };
 
-const ICON_COLOR = {
+const ICON_COLOR: Record<string, string> = {
   ink: INK,
   accent: ACCENT,
   muted: MUTED,
@@ -74,7 +75,10 @@ const ICON_COLOR = {
 /* ------------------------------------------------------------------ */
 
 /** Rounded panel with soft offset shadow (uses Tailwind utilities for the shadow). */
-function panelBox(x, y, w, h, o = {}) {
+type Point = readonly [number, number];
+type Options = { rx?: number; fill?: string; stroke?: string; sw?: number; dash?: string; shadow?: boolean; fo?: number; ico?: string; size?: number; tone?: string; nameDy?: number; nameSize?: number; sub?: string; sub2?: string; halo?: boolean; haloColor?: string; nameTone?: string; color?: string; solid?: boolean; h?: number; anchor?: string; padX?: number; mono?: boolean; w?: number; op?: number; cap?: string };
+
+function panelBox(x: number, y: number, w: number, h: number, o: Options = {}) {
   const { rx = 16, fill = PANEL, stroke = BORDER, sw = 1.6, dash, shadow = true, fo = 1 } = o;
   let s = '';
   if (shadow) {
@@ -85,12 +89,12 @@ function panelBox(x, y, w, h, o = {}) {
 }
 
 /** Shared isometric icon drawn in `currentColor` (shared/icons.js). */
-function glyph(name, x, y, size = 48, color = INK) {
+function glyph(name: string, x: number, y: number, size = 48, color = INK) {
   return `<g style="color:${color}">${icon(name, x, y, size)}</g>`;
 }
 
 /** Switch / host node: icon + labels, optional halo ring. */
-function node(cx, cy, name, o = {}) {
+function node(cx: number, cy: number, name: string, o: Options = {}) {
   const {
     ico = 'switch',
     size = 70,
@@ -117,7 +121,7 @@ function node(cx, cy, name, o = {}) {
 }
 
 /** Pill / chip with explicit fixed colour; solid chips carry white text. */
-function chip(cx, cy, label, o = {}) {
+function chip(cx: number, cy: number, label: string, o: Options = {}) {
   const {
     color = ACCENT,
     solid = false,
@@ -138,7 +142,7 @@ function chip(cx, cy, label, o = {}) {
 }
 
 /** Packet chip centred on (0,0) so it can travel along a path. */
-function pktChip(label, color, o = {}) {
+function pktChip(label: string, color: string, o: Options = {}) {
   const { size = 10, h = 22, padX = 9 } = o;
   const w = Math.round(label.length * size * 0.6 + padX * 2);
   return (
@@ -148,26 +152,26 @@ function pktChip(label, color, o = {}) {
 }
 
 /** Static stroked path with explicit colour. */
-function pathLine(d, color, o = {}) {
+function pathLine(d: string, color: string, o: Options = {}) {
   const { w = 2.4, dash, op = 1, cap = 'round' } = o;
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}${op !== 1 ? ` opacity="${op}"` : ''}/>`;
 }
 
 /** Dashed flow path animated by api.flow(). */
-function flowLine(d, color, id, o = {}) {
+function flowLine(d: string, color: string, id: string, o: Options = {}) {
   const { w = 3.4, dash = '2 14', op = 1 } = o;
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}"${op !== 1 ? ` opacity="${op}"` : ''} data-flow="${id}"/>`;
 }
 
-const chevronDown = (x, y, color, s = 5) =>
+const chevronDown = (x: number, y: number, color: string, s = 5) =>
   `<path d="M${x - s} ${y - s} L${x} ${y} L${x + s} ${y - s}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-const chevronRight = (x, y, color, s = 5) =>
+const chevronRight = (x: number, y: number, color: string, s = 5) =>
   `<path d="M${x - s} ${y - s} L${x} ${y} L${x - s} ${y + s}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-const chevronLeft = (x, y, color, s = 5) =>
+const chevronLeft = (x: number, y: number, color: string, s = 5) =>
   `<path d="M${x + s} ${y - s} L${x} ${y} L${x + s} ${y + s}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 /** Small section heading with a coloured tick. */
-function heading(x, y, label, color = ACCENT, size = 12) {
+function heading(x: number, y: number, label: string, color = ACCENT, size = 12) {
   return (
     `<rect x="${x}" y="${y - 9}" width="4" height="11" rx="2" fill="${color}"/>` +
     txt(x + 11, y, label, { size, tone: 'ink', weight: 700, anchor: 'start', cap: true })
@@ -175,7 +179,7 @@ function heading(x, y, label, color = ACCENT, size = 12) {
 }
 
 /** Repeating 0..1 travel helper for looping packet tokens. */
-const fitLoops = (a, specs) => {
+const fitLoops = (a: MotionApi, specs: [string, number?, number?][]) => {
   let need = a.baseDuration();
   for (const [sel, start = 0, frac = 1] of specs) {
     const travel = a.travelTime(sel, frac);
@@ -184,7 +188,7 @@ const fitLoops = (a, specs) => {
   a.setBaseDuration(need);
 };
 
-const fitWindows = (a, specs) => {
+const fitWindows = (a: MotionApi, specs: [string, number, number][]) => {
   let need = a.baseDuration();
   for (const [sel, t0, t1] of specs) {
     const travel = a.travelTime(sel);
@@ -194,16 +198,16 @@ const fitWindows = (a, specs) => {
 };
 
 /** Hidden geometry path used with api.along(). */
-const geoPath = (id, d) => `<path id="${id}" d="${d}" fill="none" stroke="none"/>`;
+const geoPath = (id: string, d: string) => `<path id="${id}" d="${d}" fill="none" stroke="none"/>`;
 
 /** Line/arrow helper for compact topology links. */
-const L = (a, b) => `M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`;
+const L = (a: Point, b: Point) => `M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`;
 
 /* ------------------------------------------------------------------ */
 /*  STEP 1 — Five varieties, three standards, two Cisco enhancements   */
 /* ------------------------------------------------------------------ */
 
-function variantCard(x, y, w, h, o) {
+function variantCard(x: number, y: number, w: number, h: number, o: { name: string; standard: string; std?: string; desc: string[]; resources: string | string[]; convergence: string; tree: string }) {
   const { name, standard, std = 'ieee', desc, resources, convergence, tree } = o;
   const sc = std === 'cisco' ? C.amberLine : ACCENT;
   const two = Array.isArray(resources);
@@ -218,7 +222,7 @@ function variantCard(x, y, w, h, o) {
   const pad = 15;
   const inner = w - pad * 2 - gap * 2;
   const tw = [Math.round(inner * 0.295), Math.round(inner * 0.325)];
-  tw.push(inner - tw[0] - tw[1]);
+  tw.push(inner - tw[0]! - tw[1]!);
   const labels = ['RESOURCES', 'CONVERGENCE', 'TREE'];
   let tx = x + pad;
   for (let i = 0; i < 3; i++) {
@@ -234,12 +238,12 @@ function variantCard(x, y, w, h, o) {
     } else {
       s += txt(tx + 7, ty + 44.5, i === 0 ? resources : tree, { size: 12, tone: 'ink', weight: 700, anchor: 'start' });
     }
-    tx += tw[i] + gap;
+    tx += tw[i]! + gap;
   }
   return s;
 }
 
-function s1() {
+function s1(): Scene {
   const c1 = variantCard(34, 116, 304, 192, {
     name: 'STP',
     standard: 'IEEE 802.1D',
@@ -341,10 +345,10 @@ const TRI = {
     inner: [[346.37, 121.34], [227.37, 283.34]],
     outer: [[353.63, 126.66], [234.63, 288.66]],
   },
-};
+} as const;
 
-function triNode(ox, oy, key, o = {}) {
-  const pts = { S3: [112, 124], S1: [350, 124], S2: [231, 286] };
+function triNode(ox: number, oy: number, key: 'S1' | 'S2' | 'S3', o: Options = {}) {
+  const pts = { S3: [112, 124], S1: [350, 124], S2: [231, 286] } as const;
   const [dx, dy] = pts[key];
   return node(ox + dx, oy + dy, key, {
     size: o.size || 76,
@@ -357,7 +361,7 @@ function triNode(ox, oy, key, o = {}) {
   });
 }
 
-function s2() {
+function s2(): Scene {
   const py = 108;
   const pw = 462;
   const ph = 480;
@@ -365,7 +369,7 @@ function s2() {
   const rx = 508;
 
   /* ----- left panel: common spanning tree (802.1D STP) ----- */
-  const lBase = (a, b, o) => pathLine(L([lx + a[0], py + a[1]], [lx + b[0], py + b[1]]), o.c, o);
+  const lBase = (a: Point, b: Point, o: Options & { c: string }) => pathLine(L([lx + a[0], py + a[1]], [lx + b[0], py + b[1]]), o.c, o);
   const lo = TRI.left.outer;
   const li = TRI.left.inner;
   const ri = TRI.right.inner;
@@ -486,7 +490,7 @@ function s2() {
         a.flow('[data-flow="s2-rv-top"]', p, 110);
         a.flow('[data-flow="s2-rv-left"]', p, 140);
         a.flow('[data-flow="s2-rg-right"]', p, 140);
-        const drive = (el, path, x0, y0, t0, lag = 0) => {
+        const drive = (el: SVGPathElement, path: string, x0: number, y0: number, t0: number, lag = 0) => {
           if (!el) return;
           if (p < t0) {
             a.place(el, x0, y0, { opacity: 0 });
@@ -508,7 +512,7 @@ function s2() {
 /*  STEP 3 — Extended System ID: one BID per VLAN                      */
 /* ------------------------------------------------------------------ */
 
-function bidSeg(x, y, w, h, o) {
+function bidSeg(x: number, y: number, w: number, h: number, o: { label: string; sub?: string; color: string; size?: number; labelSize?: number }) {
   const { label, sub, color, size = 14, labelSize = 14 } = o;
   let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${color}" fill-opacity="0.13" stroke="${color}" stroke-width="1.8"/>`;
   s += txt(x + w / 2, y + h / 2 - 3, label, { size: labelSize, tone: 'ink', weight: 700 });
@@ -516,7 +520,7 @@ function bidSeg(x, y, w, h, o) {
   return s;
 }
 
-function s3() {
+function s3(): Scene {
   const bx = 74;
   const bw = 852;
   const p2 = 213; // 2 bytes of 8 on the proportional bar
@@ -624,7 +628,7 @@ function s3() {
 /*  STEP 4 — RSTP (802.1w): active convergence and new port roles      */
 /* ------------------------------------------------------------------ */
 
-function s4() {
+function s4(): Scene {
   const sx = 34;
   const sw_ = 452;
   const tr = sx + sw_ - 18;
@@ -672,10 +676,10 @@ function s4() {
   /* right topology panel */
   const px = 502;
   const py = 112;
-  const S3 = [px + 140, py + 152];
-  const S1 = [px + 324, py + 152];
-  const S2 = [px + 232, py + 318];
-  const bm = [px + 206.2, py + 271.5];
+  const S3 = [px + 140, py + 152] as const;
+  const S1 = [px + 324, py + 152] as const;
+  const S2 = [px + 232, py + 318] as const;
+  const bm = [px + 206.2, py + 271.5] as const;
   const panel = `
     ${card(px, py, 464, 474, { title: 'RSTP PORT ROLES · S1 ROOT BRIDGE', tone: 'teal', header: 36, titleSize: 12, rx: 18 })}
     ${pathLine(L(S3, S1), C.slateLine, { w: 2.6, op: 0.55 })}
@@ -728,7 +732,7 @@ function s4() {
     title: 'SVG diagram of RSTP convergence versus legacy STP and RSTP port roles on an S1–S2–S3 triangle',
     desc: 'RSTP convergence and roles. Legacy STP takes 30–50 seconds with default settings: the root triggers BPDUs and bridges passively wait for time-outs before changing port states. RSTP acts: all bridges send type 2, version 2 BPDUs automatically and bring the network to convergence; the original 802.1D BPDU was type 0, version 0, RSTP can communicate with 802.1D switches, and three missed BPDUs indicate lost connectivity. Right topology: S1 is the root bridge; S1 has designated ports toward S3 and S2; S3 has a root port toward S1 and a designated port toward S2; S2 has a root port toward S1 and an alternate port (DIS, discarding) toward S3. Alternate port = backup for a root port; backup port = backup for a designated port on the segment.',
     motion(a) {
-      const specs = [
+      const specs: [string, Point, number, number][] = [
         ['#s4-p1', [px + 202, py + 152], 0.44, 0.0],
         ['#s4-p2', [px + 306, py + 190], 0.5, 0.11],
         ['#s4-p3', [px + 218, py + 286], 0.56, 0.05],
@@ -761,22 +765,22 @@ function s4() {
 /*  STEP 5 — Port states, link types, edge ports and BPDU Guard        */
 /* ------------------------------------------------------------------ */
 
-function hubGlyph(cx, cy, color = C.slateLine) {
+function hubGlyph(cx: number, cy: number, color = C.slateLine) {
   let s = `<rect x="${cx - 26}" y="${cy - 15}" width="52" height="30" rx="8" fill="${PANEL}" stroke="${color}" stroke-width="2"/>`;
   for (let i = 0; i < 6; i++) s += `<circle cx="${cx - 18.5 + i * 7.4}" cy="${cy}" r="2.4" fill="${C.greenLine}"/>`;
   return s;
 }
 
-function s5() {
-  const rows = [
+function s5(): Scene {
+  const rows: [string, string, string][] = [
     ['Disabled', C.slateLine, C.roseLine],
     ['Blocking', C.roseLine, C.roseLine],
     ['Listening', C.amberLine, C.roseLine],
     ['Learning', C.amberLine, C.amberLine],
     ['Forwarding', C.greenLine, C.greenLine],
   ];
-  const rowY = (i) => 170 + i * 31;
-  const yc = (i) => rowY(i) + 13.5;
+  const rowY = (i: number) => 170 + i * 31;
+  const yc = (i: number) => rowY(i) + 13.5;
 
   let top = `
     ${card(34, 108, 932, 224, { title: 'PORT STATES · 802.1D → 802.1w', tone: 'ink', header: 34, titleSize: 12, rx: 18 })}
@@ -820,7 +824,7 @@ function s5() {
     0.27,
     { to: 0.39, rise: true },
   );
-  const no = (cx, cy, v) => chip(cx, cy, v, { solid: true, color: v === 'Yes' ? C.green : C.slate, size: 12, h: 23, padX: 9 });
+  const no = (cx: number, cy: number, v: string) => chip(cx, cy, v, { solid: true, color: v === 'Yes' ? C.green : C.slate, size: 12, h: 23, padX: 9 });
   [0, 1, 2].forEach((i) => {
     top += at(no(628, yc(i), 'No') + no(849, yc(i), 'No'), 0.28 + i * 0.02, { to: 0.38 + i * 0.02, rise: true });
   });
@@ -920,17 +924,17 @@ function s5() {
 /*  STEP 6 — Rapid PVST+: per-VLAN roots and load balancing            */
 /* ------------------------------------------------------------------ */
 
-function s6() {
-  const S3 = [242, 222];
-  const S1 = [758, 222];
-  const S2 = [500, 420];
-  const nL = [-3.65, 4.76];
-  const nR = [3.65, 4.76];
+function s6(): Scene {
+  const S3 = [242, 222] as const;
+  const S1 = [758, 222] as const;
+  const S2 = [500, 420] as const;
+  const nL = [-3.65, 4.76] as const;
+  const nR = [3.65, 4.76] as const;
   // active lanes (S2 -> root direction)
-  const gLane = [[S2[0] + nR[0], S2[1] + nR[1]], [S1[0] + nR[0], S1[1] + nR[1]]]; // VLAN 10, S2 -> S1
-  const vLane = [[S2[0] + nL[0], S2[1] + nL[1]], [S3[0] + nL[0], S3[1] + nL[1]]]; // VLAN 20, S2 -> S3
-  const bmG = [395, 332]; // VLAN 10 blocked on S2->S3 lane
-  const bmV = [605, 332]; // VLAN 20 blocked on S2->S1 lane
+  const gLane: [Point, Point] = [[S2[0] + nR[0], S2[1] + nR[1]], [S1[0] + nR[0], S1[1] + nR[1]]]; // VLAN 10, S2 -> S1
+  const vLane: [Point, Point] = [[S2[0] + nL[0], S2[1] + nL[1]], [S3[0] + nL[0], S3[1] + nL[1]]]; // VLAN 20, S2 -> S3
+  const bmG = [395, 332] as const; // VLAN 10 blocked on S2->S3 lane
+  const bmV = [605, 332] as const; // VLAN 20 blocked on S2->S1 lane
 
   const svg = `
     ${at(txt(34, 42, 'RAPID PVST+ · PER-VLAN LOAD BALANCING', { size: 12, tone: 'accent', weight: 700, anchor: 'start', cap: true }), 0.01, { to: 0.08 })}
@@ -1040,7 +1044,7 @@ function s6() {
         a.flow('[data-flow="s6-top20"]', p, 110);
         a.flow('[data-flow="s6-v10"]', p, 160);
         a.flow('[data-flow="s6-v20"]', p, 160);
-        const drive = (el, path, x0, y0, t0) => {
+        const drive = (el: SVGPathElement, path: string, x0: number, y0: number, t0: number) => {
           if (!el) return;
           if (p < t0) {
             a.place(el, x0, y0, { opacity: 0 });
@@ -1060,14 +1064,14 @@ function s6() {
 /*  STEP 7 — MSTP, modes, interoperability and family recap            */
 /* ------------------------------------------------------------------ */
 
-function s7() {
-  const vlanChips = [
+function s7(): Scene {
+  const vlanChips: [string, number, string][] = [
     ['VLAN 10', 180, C.tealLine],
     ['VLAN 20', 218, C.tealLine],
     ['VLAN 30', 256, C.violetLine],
     ['VLAN 40', 294, C.violetLine],
   ];
-  const conn = [
+  const conn: [string, string, string][] = [
     ['M 140 180 C 220 180, 226 198, 300 198', C.tealLine, 's7-m1'],
     ['M 140 218 C 220 218, 226 214, 300 214', C.tealLine, 's7-m2'],
     ['M 140 256 C 220 256, 226 292, 300 292', C.violetLine, 's7-m3'],
@@ -1101,7 +1105,7 @@ function s7() {
     ${chip(452, 374, 'Fast convergence', { color: C.green, solid: true, size: 11, h: 25 })}
   `;
 
-  const cmdRow = (y, cmd, a1, a2) => `
+  const cmdRow = (y: number, cmd: string, a1: string, a2: string | null) => `
     <rect x="582" y="${y}" width="366" height="28" rx="8" fill="#0f172a"/>
     ${txt(594, y + 19, cmd, { size: 11, tone: 'mint', weight: 600, anchor: 'start', mono: true })}
     ${txt(582, y + 45, a1, { size: 12, tone: 'ink', weight: 600, anchor: 'start' })}
@@ -1116,7 +1120,7 @@ function s7() {
     ${chip(582, 370, 'RSTP ↔ 802.1D: interoperates via type 2, v2 BPDUs', { color: ACCENT, size: 10, h: 24, anchor: 'start' })}
   `;
 
-  const mini = [
+  const mini: [string, string, string, string, string, string][] = [
     ['STP', '802.1D', ACCENT, 'All VLANs', 'Slow', 'Low'],
     ['PVST+', 'Cisco', C.amberLine, 'Per VLAN', 'Slow', 'High'],
     ['RSTP', '802.1w', ACCENT, 'All VLANs', 'Fast', 'Medium'],
@@ -1134,7 +1138,7 @@ function s7() {
     s += txt(x + 14, y + 27, name, { size: 17, tone: 'ink', weight: 700, anchor: 'start' });
     s += txt(x + 14, y + 45, std, { size: 11, tone: 'muted', weight: 600, anchor: 'start' });
     s += `<line x1="${x + 12}" y1="${y + 54}" x2="${x + w - 12}" y2="${y + 54}" stroke="${BORDER}" stroke-width="1" opacity="0.7"/>`;
-    const rows = [['Tree', tree, null], ['Convergence', conv, conv === 'Fast' ? C.greenLine : C.roseLine], ['Resources', res, null]];
+    const rows: [string, string, string | null][] = [['Tree', tree, null], ['Convergence', conv, conv === 'Fast' ? C.greenLine : C.roseLine], ['Resources', res, null]];
     rows.forEach(([label, val, dot], ri) => {
       const ry = y + 71 + ri * 16;
       s += txt(x + 14, ry, label, { size: 10, tone: 'muted', weight: 600, anchor: 'start' });
@@ -1174,7 +1178,7 @@ function s7() {
 }
 
 /** Tiny three-node tree glyph used inside the MSTP instance boxes. */
-function miniTree(cx, cy, color) {
+function miniTree(cx: number, cy: number, color: string) {
   return `
     <line x1="${cx}" y1="${cy - 14}" x2="${cx - 15}" y2="${cy + 14}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
     <line x1="${cx}" y1="${cy - 14}" x2="${cx + 15}" y2="${cy + 14}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
