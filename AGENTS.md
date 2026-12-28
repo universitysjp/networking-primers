@@ -5,7 +5,7 @@
 - **Runtime + package manager:** Bun 1.4.4 (`bun install`, `bun add`, `bun run`). Commit `bun.lock`.
 - **Styling:** Tailwind CSS 4 via `@tailwindcss/vite`, imported in `src/styles.css`. Tokens are CSS variables in `:root` / `[data-theme="dark"]` and mapped with `@theme inline`. Tailwind scans `src/`, `amt/`, `shared/` and `dn/` (`@source`).
 - **Toolchain:** Vite+ (`vite-plus` 1.11.1, project-local `vp` CLI): Vite 8 + Rolldown, Vitest 5, Oxlint, Oxfmt, tsgo type checks. Config lives in `vite.config.ts`.
-- **Fonts:** self-hosted `@fontsource/ibm-plex-mono` (no runtime network requests).
+- **Fonts:** self-hosted `@fontsource-variable/roboto` and `@fontsource-variable/roboto-mono` (no runtime network requests).
 
 ## Commands
 
@@ -40,7 +40,7 @@ src/                       shared shell only (state, player, views, styles, shel
 amt/                       Advanced Mobile Technologies (AMT) track
   index.js                 aggregator: validates modules, filters missing/null, reports status
   2g.js 3g.js 4g.js 5g.js  generation lessons, each `export const lesson` (or `null`)
-  guide/                   order and close-ups for the four mobile generations
+  guide/*.ts               typed order and close-ups for the four mobile generations
 shared/icons.js            visual primitive: `icon(name, x, y, size=40)` → centered SVG markup
 shared/motion.js           common travel time from rendered path length
 dn/                        Distributed Networks (DN) track (owned by DN lead)
