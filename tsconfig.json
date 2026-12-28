@@ -17,5 +17,5 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "amt", "shared", "build", "tests", "vite.config.ts"]
 }
