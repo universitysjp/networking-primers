@@ -33,13 +33,16 @@ export function Sidebar(props: SidebarOptions) {
   );
   return (
     <>
-      <div class="sidebar-head">
-        <div class="sidebar-topline">
+      <div class="sidebar-head flex-none border-b border-line px-[13px]">
+        <div class="sidebar-topline flex min-h-[39px] items-center justify-between gap-2">
           <h2 class="panel-heading sidebar-title">
             {isDn ? 'DISTRIBUTED NETWORKS' : 'LESSON LIBRARY'}
           </h2>
           <div class="flex items-center gap-1.5">
-            <span class="sidebar-count" title="Lessons in this track">
+            <span
+              class="sidebar-count inline-flex min-w-[26px] items-center justify-center rounded-[2px] border border-line bg-panel2 px-[7px] py-[3px] text-[9px] font-bold tracking-[0.04em] text-muted"
+              title="Lessons in this track"
+            >
               {pad2(props.lessons.length)}
             </span>
             <Button
@@ -54,7 +57,7 @@ export function Sidebar(props: SidebarOptions) {
         </div>
       </div>
       <div
-        class="lesson-list"
+        class="lesson-list min-h-0 flex-1 overscroll-contain overflow-y-auto px-[9px] pt-[3px] pb-[10px]"
         id="lesson-list"
         role="list"
         aria-label={isDn ? 'Distributed Networks lessons' : 'Advanced Mobile Technologies lessons'}
