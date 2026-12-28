@@ -158,11 +158,11 @@ const STYLE = `
   position:relative;display:flex;align-items:center;justify-content:center;
   width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
   color:var(--text);-webkit-tap-highlight-color:transparent;user-select:none;
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-family:var(--font-sans);
 }
 .g5-root .g5-svg{display:block;width:100%;height:100%;max-height:100%;font-family:inherit}
 .g5-root text{font-family:inherit}
-.g5-root .g5-mono{font-family:ui-monospace,"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace}
+.g5-root .g5-mono{font-family:var(--font-mono)}
 .g5-root .g5-pkt{stroke:var(--panel);stroke-width:1.4}
 .g5-root .g5-mk-accent{fill:var(--g5-accent)}
 .g5-root .g5-mk-access{fill:var(--g5-access)}

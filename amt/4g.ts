@@ -136,7 +136,7 @@ const STYLE = `
 }
 .g4-root .g4-svg{display:block;width:100%;height:100%;max-height:100%;font-family:inherit}
 .g4-root text{font-family:inherit}
-.g4-root .g4-mono{font-family:ui-monospace,"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace}
+.g4-root .g4-mono{font-family:var(--font-mono)}
 @keyframes g4-dash{to{stroke-dashoffset:-10}}
 @keyframes g4-fade{from{opacity:0}to{opacity:1}}
 @keyframes g4-ra{0%{opacity:0}5%{opacity:1}22%{opacity:1}26%,100%{opacity:0}}

@@ -157,7 +157,7 @@ const STYLE = `
 }
 .g2-root .g2-svg{display:block;width:100%;height:100%;max-height:100%;font-family:inherit}
 .g2-root text{font-family:inherit}
-.g2-root .g2-mono{font-family:ui-monospace,"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace}
+.g2-root .g2-mono{font-family:var(--font-mono)}
 .g2-root .is-dim{opacity:.55}
 @keyframes g2-fade{from{opacity:0}to{opacity:1}}
 .g2-root.is-anim .g2-fade{animation:g2-fade .55s ease both}
@@ -189,7 +189,7 @@ function T(x: number, y: number, text: string, o: TextOptions = {}) {
 }
 
 function textW(text: string, size: number, mono = false) {
-  // The shell renders all diagram text in IBM Plex Mono (0.6 em advance per glyph).
+  // Approximate text width for diagram layout; mono labels use Roboto Mono.
   return String(text).length * size * (mono ? 0.62 : 0.6);
 }
 

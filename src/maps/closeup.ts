@@ -126,7 +126,7 @@ const REST_U = 0.56;
 const TRAIL_OPACITY = 0.32;
 
 const STYLE = `
-.clx-root.clx-root{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box;background:var(--diagram-bg,var(--map-surface,#f6f9ff));color:var(--diagram-text,var(--map-ink,#0a2a6b));font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1;-webkit-font-smoothing:antialiased}
+.clx-root.clx-root{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box;background:var(--diagram-bg,var(--map-surface,#f6f9ff));color:var(--diagram-text,var(--map-ink,#0a2a6b));font-family:var(--font-mono);line-height:1;-webkit-font-smoothing:antialiased}
 .clx-root .clx-svg{display:block;width:100%;height:100%;overflow:hidden}
 .clx-root .clx-station{color:var(--map-ink,#315dc5)}
 .clx-root .clx-station[data-open]{color:var(--map-flow,#007a62)}

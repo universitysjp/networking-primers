@@ -189,7 +189,7 @@ const STYLE = `
 }
 .g3-root .g3-svg{display:block;width:100%;height:100%;max-height:100%;font-family:inherit}
 .g3-root text{font-family:inherit}
-.g3-root .g3-mono{font-family:ui-monospace,"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace}
+.g3-root .g3-mono{font-family:var(--font-mono)}
 .g3-root .g3-node.is-dim{opacity:.3}
 .g3-root .g3-glow{fill:none;stroke:var(--tone);stroke-width:8;opacity:.14}
 .g3-root .g3-pkt-halo{fill:var(--tone);opacity:.18}

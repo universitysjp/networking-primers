@@ -113,9 +113,7 @@ g[data-station][data-inspect] {
   display: block;
   margin-bottom: 4px;
   color: var(--accent);
-  font:
-    700 12px/1.35 'IBM Plex Mono',
-    monospace;
+  font: 700 12px/1.35 var(--font-mono);
 }
 .network-tip::after {
   content: '';
