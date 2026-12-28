@@ -38,6 +38,8 @@ Open [localhost:5173](http://127.0.0.1:5173). Use `bun run check` for formatting
 
 ## Architecture
 
+See [architecture and reuse](docs/architecture.md) for the lesson boundaries, current limitations and direction for a reusable starter.
+
 ```text
 index.html                 static metadata and app mount
 src/main.ts                small Vite entrypoint
