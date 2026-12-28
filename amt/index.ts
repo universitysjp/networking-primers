@@ -1,3 +1,10 @@
+/// <reference types="vite/client" />
+
+import type { Lesson, LessonStep } from '../src/types';
+
+type Generation = (typeof AMT_GENERATIONS)[number];
+type Status = { status: string; label: string; file: string; reason?: string };
+
 /**
  * Advanced Mobile Technologies (ITN3152) — lesson aggregator.
  *
@@ -52,15 +59,15 @@ const MODULE_LOADERS = import.meta.glob('./{2g,3g,4g,5g}.js');
 
 const DEFAULT_DURATION = 7600;
 
-function isNonEmptyString(value) {
+function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function validateSteps(rawSteps) {
+function validateSteps(rawSteps: unknown): { steps: LessonStep[]; error: string } {
   if (!Array.isArray(rawSteps) || rawSteps.length === 0) {
     return { steps: [], error: 'steps must be a non-empty array' };
   }
-  const steps = [];
+  const steps: LessonStep[] = [];
   for (let i = 0; i < rawSteps.length; i += 1) {
     const candidate = rawSteps[i];
     if (!candidate || typeof candidate !== 'object') {
@@ -69,7 +76,7 @@ function validateSteps(rawSteps) {
     if (!isNonEmptyString(candidate.title) || !isNonEmptyString(candidate.description)) {
       return { steps: [], error: `step ${i + 1} needs a title and description` };
     }
-    const step = {
+    const step: LessonStep = {
       title: candidate.title.trim(),
       description: candidate.description.trim(),
     };
@@ -83,53 +90,58 @@ function validateSteps(rawSteps) {
  * Validate one module export and enrich optional presentation metadata.
  * Content fields authored by the module are never rewritten.
  */
-export function normalizeAmtLesson(raw, generation) {
-  const gen = generation ?? AMT_GENERATIONS[0];
+export function normalizeAmtLesson(
+  raw: unknown,
+  generation?: Generation,
+): { lesson: Lesson | null; error: string } {
+  const gen = generation ?? AMT_GENERATIONS[0]!;
   if (raw == null)
     return { lesson: null, error: 'module exports lesson = null (pending or blocked)' };
   if (typeof raw !== 'object') return { lesson: null, error: 'lesson export is not an object' };
-  if (!isNonEmptyString(raw.id))
+  const record = raw as Record<string, unknown>;
+  if (!isNonEmptyString(record.id))
     return { lesson: null, error: 'lesson.id must be a non-empty string' };
-  if (!isNonEmptyString(raw.title)) {
+  if (!isNonEmptyString(record.title)) {
     return { lesson: null, error: 'lesson.title must be a non-empty string' };
   }
-  if (raw.subtitle !== undefined && typeof raw.subtitle !== 'string') {
+  if (record.subtitle !== undefined && typeof record.subtitle !== 'string') {
     return { lesson: null, error: 'lesson.subtitle must be a string when present' };
   }
-  if (typeof raw.render !== 'function') {
+  if (typeof record.render !== 'function') {
     return { lesson: null, error: 'lesson.render must be a function' };
   }
-  if (!Array.isArray(raw.sources) || raw.sources.length === 0) {
+  if (!Array.isArray(record.sources) || record.sources.length === 0) {
     return { lesson: null, error: 'lesson.sources must be a non-empty string array' };
   }
-  if (raw.sources.some((source) => !isNonEmptyString(source))) {
+  if (record.sources.some((source) => !isNonEmptyString(source))) {
     return { lesson: null, error: 'every entry in lesson.sources must be a non-empty string' };
   }
-  const { steps, error } = validateSteps(raw.steps);
+  const { steps, error } = validateSteps(record.steps);
   if (error) return { lesson: null, error };
 
-  const sources = raw.sources.map((source) => source.trim());
+  const sources = record.sources.map((source) => source.trim());
   const baseDuration =
-    typeof raw.baseDuration === 'number' && Number.isFinite(raw.baseDuration)
-      ? Math.min(Math.max(Math.round(raw.baseDuration), 1500), 60000)
+    typeof record.baseDuration === 'number' && Number.isFinite(record.baseDuration)
+      ? Math.min(Math.max(Math.round(record.baseDuration), 1500), 60000)
       : DEFAULT_DURATION;
 
-  const lesson = {
-    ...raw,
-    id: raw.id.trim(),
-    title: raw.title.trim(),
-    subtitle: typeof raw.subtitle === 'string' ? raw.subtitle.trim() : '',
+  const lesson: Lesson = {
+    ...record,
+    render: record.render as Lesson['render'],
+    id: record.id.trim(),
+    title: record.title.trim(),
+    subtitle: typeof record.subtitle === 'string' ? record.subtitle.trim() : '',
     sources,
     steps,
     baseDuration,
-    category: isNonEmptyString(raw.category) ? raw.category.trim() : gen.label,
-    era: isNonEmptyString(raw.era) ? raw.era.trim() : gen.era,
-    figure: isNonEmptyString(raw.figure) ? raw.figure.trim() : gen.figure,
+    category: isNonEmptyString(record.category) ? record.category.trim() : gen.label,
+    era: isNonEmptyString(record.era) ? record.era.trim() : gen.era,
+    figure: isNonEmptyString(record.figure) ? record.figure.trim() : gen.figure,
   };
 
-  if (isNonEmptyString(raw.summary)) lesson.summary = raw.summary.trim();
-  if (Array.isArray(raw.gaps)) {
-    const gaps = raw.gaps
+  if (isNonEmptyString(record.summary)) lesson.summary = record.summary.trim();
+  if (Array.isArray(record.gaps)) {
+    const gaps = record.gaps
       .filter((gap) => typeof gap === 'string')
       .map((gap) => gap.trim())
       .filter(Boolean);
@@ -143,9 +155,9 @@ export function normalizeAmtLesson(raw, generation) {
  * @returns {Promise<{lessons: import('../src/types').Lesson[], statuses: Record<string, {status: string, label: string, file: string, reason?: string}>}>}
  */
 export async function loadAmtLessons() {
-  const statuses = {};
-  const lessons = [];
-  const seenIds = new Set();
+  const statuses: Record<string, Status> = {};
+  const lessons: Lesson[] = [];
+  const seenIds = new Set<string>();
 
   for (const gen of AMT_GENERATIONS) {
     const loader = MODULE_LOADERS[gen.path];
@@ -160,11 +172,12 @@ export async function loadAmtLessons() {
     }
     try {
       const mod = await loader();
+      const module = mod as { lesson?: unknown; default?: unknown };
       const raw =
-        mod && typeof mod === 'object'
-          ? mod.lesson !== undefined
-            ? mod.lesson
-            : mod.default
+        module && typeof module === 'object'
+          ? module.lesson !== undefined
+            ? module.lesson
+            : module.default
           : undefined;
       if (raw == null) {
         statuses[gen.key] = {
@@ -216,6 +229,6 @@ export async function loadAmtLessons() {
   return { lessons, statuses };
 }
 
-export function pendingGenerations(statuses) {
+export function pendingGenerations(statuses: Record<string, Status> | null | undefined) {
   return AMT_GENERATIONS.filter((gen) => statuses?.[gen.key]?.status !== 'ready');
 }
