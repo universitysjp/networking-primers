@@ -1,0 +1,236 @@
+import { Button } from '@ui-sdk/solid/button';
+import { For, Show } from 'solid-js';
+import { icon } from '../icons';
+import type { Lesson } from '../types';
+import type { SearchResult } from '../ui';
+import {
+  computeStepDuration,
+  DEFAULT_BASE_DURATION,
+  formatSeconds,
+  formatStepLabel,
+  pad2,
+} from '../util';
+
+function Icon(props: { name: string; size: number }) {
+  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
+}
+
+export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; speed: number }) {
+  return (
+    <Show
+      when={props.lesson}
+      fallback={
+        <tr>
+          <td class="timeline-empty" colspan="5">
+            No steps to show
+          </td>
+        </tr>
+      }
+    >
+      {(lesson) => (
+        <For each={lesson().steps}>
+          {(step, i) => {
+            const ref = step.ref ?? (lesson().sources.length ? 'See brief sources' : '—');
+            const state =
+              i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : '';
+            const duration = formatSeconds(
+              computeStepDuration(
+                step.baseDuration ?? lesson().baseDuration ?? DEFAULT_BASE_DURATION,
+                props.speed,
+              ),
+            );
+            return (
+              <tr class={`timeline-row ${state}`} data-step={i()}>
+                <td class="col-num">
+                  <Button
+                    class="row-jump"
+                    type="button"
+                    data-step={i()}
+                    aria-current={i() === props.stepIndex ? 'step' : undefined}
+                    aria-label={`Go to step ${i() + 1}: ${step.title}`}
+                  >
+                    {i() + 1}
+                  </Button>
+                </td>
+                <td class="col-stage">
+                  <div class="row-title" title={step.title}>
+                    {step.title}
+                  </div>
+                </td>
+                <td>
+                  <div class="row-desc" title={step.description}>
+                    {step.description}
+                  </div>
+                </td>
+                <td class="col-ref">
+                  <div class="row-ref" title={ref}>
+                    {ref}
+                  </div>
+                </td>
+                <td class="col-time">
+                  <span class="row-time">{duration}</span>
+                </td>
+              </tr>
+            );
+          }}
+        </For>
+      )}
+    </Show>
+  );
+}
+
+export function Sequence(props: {
+  lesson: Lesson;
+  stepIndex: number;
+  category: string;
+  durationMs: number;
+}) {
+  const step = props.lesson.steps[props.stepIndex] ?? props.lesson.steps[0];
+  if (!step) return null;
+  const duration = Math.max(1.2, props.durationMs / 1000).toFixed(2);
+  return (
+    <div class="seq-wrap">
+      <div class="seq-rail" role="list" aria-label="Step sequence">
+        <For each={props.lesson.steps}>
+          {(item, i) => (
+            <>
+              <Show when={i() > 0}>
+                <span
+                  class={`seq-link ${i() <= props.stepIndex ? 'is-past' : ''}`}
+                  aria-hidden="true"
+                />
+              </Show>
+              <Button
+                class={`seq-node ${i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : ''}`}
+                type="button"
+                data-step={i()}
+                title={item.title}
+                aria-current={i() === props.stepIndex ? 'step' : undefined}
+              >
+                <span class="seq-node-dot" aria-hidden="true">
+                  <Show when={i() < props.stepIndex} fallback={pad2(i() + 1)}>
+                    <Icon name="check" size={11} />
+                  </Show>
+                </span>
+                <span class="seq-node-name">{item.title}</span>
+              </Button>
+            </>
+          )}
+        </For>
+      </div>
+      <div class="seq-wire" style={{ '--seq-dur': `${duration}s` }} aria-hidden="true">
+        <For each={[0, 1, 2]}>
+          {(i) => (
+            <span
+              class="seq-packet"
+              style={{ 'animation-delay': `-${((i * Number(duration)) / 3).toFixed(2)}s` }}
+            />
+          )}
+        </For>
+      </div>
+      <article class="seq-card" aria-label="Active step detail">
+        <div class="seq-watermark" aria-hidden="true">
+          {pad2(props.stepIndex + 1)}
+        </div>
+        <div class="seq-kicker">
+          <span>SEQUENCE TRACE</span>
+          <span aria-hidden="true">·</span>
+          <span>{props.category}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatStepLabel(props.stepIndex, props.lesson.steps.length)}</span>
+          <Show when={step.ref}>
+            <span class="ref-chip">{step.ref}</span>
+          </Show>
+        </div>
+        <h3 class="seq-title">{step.title}</h3>
+        <p class="seq-desc">{step.description}</p>
+        <div class="seq-foot">
+          <span>
+            <strong>{props.lesson.sources.length}</strong> source citation
+            {props.lesson.sources.length === 1 ? '' : 's'} · <strong>{props.lesson.title}</strong>
+          </span>
+          <span class="seq-hint">
+            <Icon name="play" size={10} /> {pad2(props.stepIndex + 1)} /{' '}
+            {pad2(props.lesson.steps.length)} · {formatSeconds(props.durationMs)}
+          </span>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+export function SearchResults(props: {
+  results: SearchResult[];
+  activeIndex: number;
+  query: string;
+  loadingDn: boolean;
+  counts: { amt: number; dn: number };
+}) {
+  return (
+    <Show
+      when={props.results.length}
+      fallback={
+        <div class="search-empty">
+          {props.query
+            ? `No lessons or steps match “${props.query}”.`
+            : 'Start typing to search every loaded lesson and step.'}
+          <Show when={props.loadingDn}>
+            <br />
+            DN is still loading and will join the index when ready.
+          </Show>
+        </div>
+      }
+    >
+      <For each={props.results}>
+        {(result, i) => (
+          <>
+            <Show when={i() === 0 || props.results[i() - 1]?.track !== result.track}>
+              <div class="search-group-label">
+                <span>
+                  {result.track === 'amt'
+                    ? 'AMT · ADVANCED MOBILE TECHNOLOGIES'
+                    : 'DN · DISTRIBUTED NETWORKS'}
+                </span>
+                <span>{props.counts[result.track]} lessons</span>
+              </div>
+            </Show>
+            <Button
+              class={`search-item ${i() === props.activeIndex ? 'is-active' : ''}`}
+              type="button"
+              role="option"
+              aria-selected={i() === props.activeIndex ? 'true' : 'false'}
+              data-result-index={i()}
+            >
+              <span class="search-item-index">
+                <Show when={result.kind === 'step'} fallback={<Icon name="layers" size={12} />}>
+                  {pad2((result.stepIndex ?? 0) + 1)}
+                </Show>
+              </span>
+              <span class="search-item-body">
+                <span class="search-item-top">
+                  <span class="cat-badge" data-cat={result.category}>
+                    {result.category}
+                  </span>
+                  <span class="search-item-kind">
+                    {result.kind === 'step'
+                      ? `Step ${(result.stepIndex ?? 0) + 1} · ${result.lessonTitle}`
+                      : 'Lesson'}
+                  </span>
+                </span>
+                <span class="search-item-title">{result.title}</span>
+                <span class="search-item-sub">{result.subtitle}</span>
+              </span>
+              <Icon name="arrowRight" size={13} />
+            </Button>
+          </>
+        )}
+      </For>
+      <Show when={props.loadingDn}>
+        <div class="search-group-label">
+          <span>DN · DISTRIBUTED NETWORKS</span>
+          <span>loading…</span>
+        </div>
+      </Show>
+    </Show>
+  );
+}

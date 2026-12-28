@@ -1,3 +1,5 @@
+import { render } from '@solidjs/web';
+import { SearchResults, Sequence, TimelineRows } from './components/dynamic';
 import './styles.css';
 import { loadAmtLessons } from '../amt/index.js';
 import { guidedLesson, type Guide } from './guides';
@@ -82,6 +84,13 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing shell element #${id}`);
   return element as T;
+}
+
+const mountedViews = new WeakMap<HTMLElement, () => void>();
+function renderView(element: HTMLElement, view: () => import('solid-js').JSX.Element): void {
+  mountedViews.get(element)?.();
+  element.replaceChildren();
+  mountedViews.set(element, render(view, element));
 }
 
 const shell = byId('shell');
@@ -552,7 +561,9 @@ function paintStageAndOverview(
     } else {
       diagramHost.hidden = true;
       sequenceView.hidden = false;
-      sequenceView.innerHTML = UI.sequenceMarkup(lesson, stepIndex, cat, player.duration);
+      renderView(sequenceView, () =>
+        Sequence({ lesson, stepIndex, category: cat, durationMs: player.duration }),
+      );
       const rail = sequenceView.querySelector<HTMLElement>('.seq-rail');
       const active = rail?.querySelector<HTMLElement>('.is-current');
       if (rail && active)
@@ -580,7 +591,7 @@ function paintStageAndOverview(
 
   // Timeline table
   const previousTimelineScroll = timelineWrap.scrollTop;
-  timelineBody.innerHTML = UI.timelineRowsMarkup(lesson, stepIndex, player.speed);
+  renderView(timelineBody, () => TimelineRows({ lesson, stepIndex, speed: player.speed }));
   timelineWrap.scrollTop = previousTimelineScroll;
   if (lesson) {
     // scroll active row into view inside the timeline body only
@@ -1115,12 +1126,14 @@ function refreshSearchResults(resetActive = false): void {
   searchResults = buildSearchResults(query);
   if (resetActive) searchActiveIndex = 0;
   else searchActiveIndex = clamp(searchActiveIndex, 0, Math.max(0, searchResults.length - 1));
-  searchResultsEl.innerHTML = UI.searchResultsMarkup(
-    searchResults,
-    searchActiveIndex,
-    query,
-    dnStatus === 'loading' || dnStatus === 'idle',
-    { amt: lessonStore.amt.length, dn: lessonStore.dn.length },
+  renderView(searchResultsEl, () =>
+    SearchResults({
+      results: searchResults,
+      activeIndex: searchActiveIndex,
+      query,
+      loadingDn: dnStatus === 'loading' || dnStatus === 'idle',
+      counts: { amt: lessonStore.amt.length, dn: lessonStore.dn.length },
+    }),
   );
   const total = lessonStore.amt.length + lessonStore.dn.length;
   searchCountEl.textContent = query.trim()
