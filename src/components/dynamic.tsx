@@ -16,66 +16,61 @@ function Icon(props: { name: string; size: number }) {
 }
 
 export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; speed: number }) {
+  const lesson = props.lesson;
+  if (!lesson)
+    return (
+      <tr>
+        <td class="timeline-empty" colspan="5">
+          No steps to show
+        </td>
+      </tr>
+    );
   return (
-    <Show
-      when={props.lesson}
-      fallback={
-        <tr>
-          <td class="timeline-empty" colspan="5">
-            No steps to show
-          </td>
-        </tr>
-      }
-    >
-      {(lesson) => (
-        <For each={lesson().steps}>
-          {(step, i) => {
-            const ref = step.ref ?? (lesson().sources.length ? 'See brief sources' : '—');
-            const state =
-              i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : '';
-            const duration = formatSeconds(
-              computeStepDuration(
-                step.baseDuration ?? lesson().baseDuration ?? DEFAULT_BASE_DURATION,
-                props.speed,
-              ),
-            );
-            return (
-              <tr class={`timeline-row ${state}`} data-step={i()}>
-                <td class="col-num">
-                  <Button
-                    class="row-jump"
-                    type="button"
-                    data-step={i()}
-                    aria-current={i() === props.stepIndex ? 'step' : undefined}
-                    aria-label={`Go to step ${i() + 1}: ${step.title}`}
-                  >
-                    {i() + 1}
-                  </Button>
-                </td>
-                <td class="col-stage">
-                  <div class="row-title" title={step.title}>
-                    {step.title}
-                  </div>
-                </td>
-                <td>
-                  <div class="row-desc" title={step.description}>
-                    {step.description}
-                  </div>
-                </td>
-                <td class="col-ref">
-                  <div class="row-ref" title={ref}>
-                    {ref}
-                  </div>
-                </td>
-                <td class="col-time">
-                  <span class="row-time">{duration}</span>
-                </td>
-              </tr>
-            );
-          }}
-        </For>
-      )}
-    </Show>
+    <>
+      {lesson.steps.map((step, i) => {
+        const ref = step.ref ?? (lesson.sources.length ? 'See brief sources' : '—');
+        const state = i === props.stepIndex ? 'is-current' : i < props.stepIndex ? 'is-past' : '';
+        const duration = formatSeconds(
+          computeStepDuration(
+            step.baseDuration ?? lesson.baseDuration ?? DEFAULT_BASE_DURATION,
+            props.speed,
+          ),
+        );
+        return (
+          <tr class={`timeline-row ${state}`} data-step={i}>
+            <td class="col-num">
+              <Button
+                class="row-jump"
+                type="button"
+                data-step={i}
+                aria-current={i === props.stepIndex ? 'step' : undefined}
+                aria-label={`Go to step ${i + 1}: ${step.title}`}
+              >
+                {i + 1}
+              </Button>
+            </td>
+            <td class="col-stage">
+              <div class="row-title" title={step.title}>
+                {step.title}
+              </div>
+            </td>
+            <td>
+              <div class="row-desc" title={step.description}>
+                {step.description}
+              </div>
+            </td>
+            <td class="col-ref">
+              <div class="row-ref" title={ref}>
+                {ref}
+              </div>
+            </td>
+            <td class="col-time">
+              <span class="row-time">{duration}</span>
+            </td>
+          </tr>
+        );
+      })}
+    </>
   );
 }
 
