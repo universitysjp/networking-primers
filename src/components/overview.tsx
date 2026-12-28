@@ -15,8 +15,10 @@ export function Overview(props: OverviewOptions) {
       <Switch
         fallback={
           <>
-            <h3 class="ov-title">NO LESSON LOADED</h3>
-            <p class="ov-summary">
+            <h3 class="ov-title mt-[18px] [overflow-wrap:anywhere] text-[14px] leading-[1.35] font-bold tracking-[0.025em] text-ink uppercase">
+              NO LESSON LOADED
+            </h3>
+            <p class="ov-summary mt-2 text-[10px] leading-[1.68] text-muted">
               Choose a lesson from the library to see its brief, sources and step notes.
             </p>
           </>
@@ -25,7 +27,9 @@ export function Overview(props: OverviewOptions) {
         <Match
           when={props.track === 'dn' && (props.dnStatus === 'loading' || props.dnStatus === 'idle')}
         >
-          <h3 class="ov-title">PREPARING DISTRIBUTED NETWORKS</h3>
+          <h3 class="ov-title mt-[18px] [overflow-wrap:anywhere] text-[14px] leading-[1.35] font-bold tracking-[0.025em] text-ink uppercase">
+            PREPARING DISTRIBUTED NETWORKS
+          </h3>
           <div class="skeleton-stack" aria-hidden="true">
             <div class="skeleton-line w-10/12" />
             <div class="skeleton-line w-7/12" />
@@ -34,8 +38,10 @@ export function Overview(props: OverviewOptions) {
           </div>
         </Match>
         <Match when={props.track === 'dn'}>
-          <h3 class="ov-title">DN MODULE NOT AVAILABLE YET</h3>
-          <p class="ov-summary">
+          <h3 class="ov-title mt-[18px] [overflow-wrap:anywhere] text-[14px] leading-[1.35] font-bold tracking-[0.025em] text-ink uppercase">
+            DN MODULE NOT AVAILABLE YET
+          </h3>
+          <p class="ov-summary mt-2 text-[10px] leading-[1.68] text-muted">
             The shared shell is ready for the Distributed Networks lessons. It expects{' '}
             <code>dn/index.js</code> to export a named <code>lessons</code> array that follows the
             same contract as AMT: id, title, subtitle, sources, steps and a render function.
@@ -79,8 +85,10 @@ export function Overview(props: OverviewOptions) {
           </ul>
         </Match>
         <Match when={props.track === 'amt' && pending}>
-          <h3 class="ov-title">AMT LESSONS ARE LANDING</h3>
-          <p class="ov-summary">
+          <h3 class="ov-title mt-[18px] [overflow-wrap:anywhere] text-[14px] leading-[1.35] font-bold tracking-[0.025em] text-ink uppercase">
+            AMT LESSONS ARE LANDING
+          </h3>
+          <p class="ov-summary mt-2 text-[10px] leading-[1.68] text-muted">
             Generation modules are authored independently under <code>amt/</code> and aggregated by{' '}
             <code>amt/index.js</code>. Missing, pending or invalid modules are skipped gracefully —
             ready lessons appear in the library as soon as they resolve.
@@ -118,7 +126,9 @@ export function Overview(props: OverviewOptions) {
           {step?.description ?? ''}
         </p>
         <Show when={step?.ref}>
-          <span class="ref-chip">{step?.ref}</span>
+          <span class="ref-chip mt-3 inline-flex items-center rounded-[2px] border border-[color-mix(in_srgb,var(--accent)_26%,var(--border))] bg-[color-mix(in_srgb,var(--panel)_82%,transparent)] px-[5px] py-0.5 text-[9px] leading-[1.35] font-medium tracking-[0.02em] whitespace-normal text-muted normal-case">
+            {step?.ref}
+          </span>
         </Show>
       </section>
       <Show when={lesson.steps[props.stepIndex + 1]}>
@@ -131,28 +141,40 @@ export function Overview(props: OverviewOptions) {
           </Button>
         )}
       </Show>
-      <details class="lesson-notes">
-        <summary>Lesson notes</summary>
-        <h3 class="ov-title">{lesson.title}</h3>
+      <details class="lesson-notes mt-3 border-t border-line pt-3">
+        <summary class="cursor-pointer text-[11px] font-semibold text-muted uppercase">
+          Lesson notes
+        </summary>
+        <h3 class="ov-title mt-[18px] [overflow-wrap:anywhere] text-[14px] leading-[1.35] font-bold tracking-[0.025em] text-ink uppercase">
+          {lesson.title}
+        </h3>
         <Show when={lesson.subtitle}>
-          <p class="ov-sub">{lesson.subtitle}</p>
+          <p class="ov-sub mt-[5px] text-[10.5px] leading-[1.5] font-medium text-ink">
+            {lesson.subtitle}
+          </p>
         </Show>
         <Show when={lesson.summary}>
-          <p class="ov-summary">{lesson.summary}</p>
+          <p class="ov-summary mt-2 text-[10px] leading-[1.68] text-muted">{lesson.summary}</p>
         </Show>
-        <dl class="facts">
+        <dl class="facts mt-3 border-t border-line">
           <For each={factsFor(lesson, props.track)}>
             {(fact) => (
-              <div class="fact-row">
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
+              <div class="fact-row grid grid-cols-[86px_minmax(0,1fr)] gap-2 border-b border-dotted border-b-[color-mix(in_srgb,var(--border-strong)_55%,transparent)] py-[5.5px]">
+                <dt class="m-0 text-[7.5px] leading-[1.55] font-bold tracking-[0.075em] text-faint uppercase">
+                  {fact.label}
+                </dt>
+                <dd class="m-0 [overflow-wrap:anywhere] text-[9px] leading-[1.52] font-medium tracking-[0.015em] text-ink">
+                  {fact.value}
+                </dd>
               </div>
             )}
           </For>
         </dl>
       </details>
-      <details class="lesson-notes">
-        <summary>SOURCES · {lesson.sources.length}</summary>
+      <details class="lesson-notes mt-3 border-t border-line pt-3">
+        <summary class="cursor-pointer text-[11px] font-semibold text-muted uppercase">
+          SOURCES · {lesson.sources.length}
+        </summary>
         <Show
           when={lesson.sources.length}
           fallback={<p class="source-empty">No citation strings were supplied with this module.</p>}

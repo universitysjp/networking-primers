@@ -153,7 +153,9 @@ export function Sequence(props: {
           <span aria-hidden="true">·</span>
           <span>{formatStepLabel(props.stepIndex, props.lesson.steps.length)}</span>
           <Show when={step.ref}>
-            <span class="ref-chip">{step.ref}</span>
+            <span class="ref-chip mt-3 inline-flex items-center rounded-[2px] border border-[color-mix(in_srgb,var(--accent)_26%,var(--border))] bg-[color-mix(in_srgb,var(--panel)_82%,transparent)] px-[5px] py-0.5 text-[9px] leading-[1.35] font-medium tracking-[0.02em] whitespace-normal text-muted normal-case">
+              {step.ref}
+            </span>
           </Show>
         </div>
         <h3 class="seq-title relative mt-2 text-[clamp(18px,2.2vw,25px)] leading-[1.18] font-bold tracking-[0.025em] text-[var(--diagram-text)] uppercase">

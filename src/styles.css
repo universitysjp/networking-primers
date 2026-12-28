@@ -962,82 +962,6 @@
   font-size: 16px;
 }
 
-.ov-title {
-  margin: 18px 0 0;
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.35;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-.ov-sub {
-  margin: 5px 0 0;
-  color: var(--text);
-  font-size: 10.5px;
-  line-height: 1.5;
-  font-weight: 500;
-}
-
-.ov-summary {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.68;
-}
-
-.facts {
-  margin: 12px 0 0;
-  border-top: 1px solid var(--border);
-}
-
-.fact-row {
-  display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
-  gap: 8px;
-  padding: 5.5px 0;
-  border-bottom: 1px dotted color-mix(in srgb, var(--border-strong) 55%, transparent);
-}
-
-.fact-row dt {
-  margin: 0;
-  color: var(--faint);
-  font-size: 7.5px;
-  line-height: 1.55;
-  font-weight: 700;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-.fact-row dd {
-  margin: 0;
-  color: var(--text);
-  font-size: 9px;
-  line-height: 1.52;
-  font-weight: 500;
-  letter-spacing: 0.015em;
-  overflow-wrap: anywhere;
-}
-
-.ref-chip {
-  display: inline-flex;
-  margin-top: 12px;
-  align-items: center;
-  padding: 2px 5px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--panel) 82%, transparent);
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.35;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  white-space: normal;
-}
-
 .next-topic {
   display: block;
   width: 100%;
@@ -1074,19 +998,6 @@
 #flow-toggle[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
-.lesson-notes {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.lesson-notes summary {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  cursor: pointer;
-  color: var(--muted);
-}
-
 .side-label {
   display: flex;
   align-items: center;
