@@ -12,17 +12,21 @@
  * a 1000×620 viewBox using the shared diagram tokens.
  */
 import { content } from './content/qos.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 import { CHIP, txt, rect, circle, wire, pill, tag } from './lib/kit.js';
 
-function packetChip(cx, cy, label, tone, w = 118, h = 46, size = 14) {
+type Tone = keyof typeof CHIP;
+type OrderItem = [string, Tone] | null;
+
+function packetChip(cx: number, cy: number, label: string, tone: Tone, w = 118, h = 46, size = 14) {
   return (
     `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${h / 2}" class="${CHIP[tone]}"/>` +
     txt(cx, cy + Math.round(size * 0.36), label, { size, weight: 700, tone: 'white' })
   );
 }
 
-function slotSvg(x, y, w, h, label, tone) {
+function slotSvg(x: number, y: number, w: number, h: number, label: string, tone: Tone) {
   return (
     rect(x, y, w, h, { rx: 14, fill: 'bg', stroke: 'border', sw: 1.6, dash: '5 6' }) +
     packetChip(x + w / 2, y + h / 2, label, tone, w - 12, 46, 14)
@@ -93,7 +97,7 @@ function llqSvg() {
 /* ---------------------------------------------------------------- */
 
 const SLOT_X = [68, 380, 692];
-const ORDER = [
+const ORDER: OrderItem[][] = [
   [null, null, null],
   [
     ['Data 1', 'sky'],
@@ -115,7 +119,7 @@ const CAPTION = [
   'Voice goes first',
 ];
 
-function orderSlot(x, y, n, item) {
+function orderSlot(x: number, y: number, n: number, item: OrderItem | undefined) {
   if (!item) {
     return (
       rect(x, y, 240, 64, { rx: 16, fill: 'bg', stroke: 'border', sw: 1.6, dash: '7 7' }) +
@@ -132,8 +136,8 @@ function orderSlot(x, y, n, item) {
   );
 }
 
-function timelineSvg(step) {
-  const items = ORDER[step];
+function timelineSvg(step: number) {
+  const items = ORDER[step]!;
   let s = `<rect x="30" y="413" width="944" height="190" rx="22" class="fill-[#0f172a]" fill-opacity="0.06"/>`;
   s += rect(28, 408, 944, 190, { rx: 22, fill: 'panel', stroke: 'border', sw: 2 });
   s += txt(56, 440, 'Send order', {
@@ -143,13 +147,13 @@ function timelineSvg(step) {
     anchor: 'start',
     cap: true,
   });
-  s += pill(932, 438, POLICY[step], { tone: 'slate', size: 12 });
+  s += pill(932, 438, POLICY[step]!, { tone: 'slate', size: 12 });
   SLOT_X.forEach((x, index) => {
     s += orderSlot(x, 460, index + 1, items[index]);
   });
   s += wire('M316 492 H368', { tone: 'muted', w: 2.4, arrow: true });
   s += wire('M628 492 H680', { tone: 'muted', w: 2.4, arrow: true });
-  s += txt(500, 568, CAPTION[step], { size: 18, weight: 700, tone: 'ink' });
+  s += txt(500, 568, CAPTION[step]!, { size: 18, weight: 700, tone: 'ink' });
   return s;
 }
 
@@ -158,8 +162,8 @@ function timelineSvg(step) {
 /* ---------------------------------------------------------------- */
 
 // Three parallel lanes keep the FIFO burst colours distinct.
-const D_IN_FIFO = ['M178 190 H236', 'M178 204 H236', 'M178 218 H236'];
-const D_OUT_FIFO = ['M694 190 H822', 'M694 204 H822', 'M694 218 H822'];
+const D_IN_FIFO = ['M178 190 H236', 'M178 204 H236', 'M178 218 H236'] as const;
+const D_OUT_FIFO = ['M694 190 H822', 'M694 204 H822', 'M694 218 H822'] as const;
 
 const D_IN_DATA1 = 'M178 210 C206 210 206 270 236 270';
 const D_IN_DATA2 = 'M178 222 C210 222 210 296 236 296';
@@ -168,7 +172,7 @@ const D_PRIORITY_OUT = 'M694 130 C748 130 774 160 822 180';
 const D_DATA_OUT1 = 'M694 272 C748 272 776 232 822 218';
 const D_DATA_OUT2 = 'M694 292 C748 292 776 252 822 238';
 
-const FLOWS = [
+const FLOWS: ((flow: DrawFlow) => string)[] = [
   // Step 0: the burst arrives and waits (Data 1, Data 2, Voice packet).
   (flow) =>
     flow('Data 1', D_IN_FIFO[0], 0.04, 0.28, 'sky') +
@@ -197,10 +201,10 @@ const FLOWS = [
     flow('Data 2', D_DATA_OUT2, 0.76, 0.94, 'violet'),
 ];
 
-function draw(i, flow) {
+function draw(i: number, flow: DrawFlow) {
   const step = Math.max(0, Math.min(3, i));
   const queues = step >= 2 ? llqSvg() : fifoSvg();
-  return [ingressSvg, egressSvg, queues, timelineSvg(step), FLOWS[step](flow)].join('');
+  return [ingressSvg, egressSvg, queues, timelineSvg(step), FLOWS[step]!(flow)].join('');
 }
 
 export const lesson = animatedLesson(content, draw);
