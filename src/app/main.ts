@@ -1,7 +1,7 @@
 import { SpeedMenu, StageEmpty } from '@/components/states';
 import { Overview } from '@/components/overview';
 import { Sidebar } from '@/components/sidebar';
-import { render } from '@solidjs/web';
+import { createViewHost } from '@/app/view-host';
 import { SearchResults, Sequence, TimelineRows } from '@/components/dynamic';
 import '@/styles.css';
 import { loadAmtLessons } from '@/amt/index.js';
@@ -87,12 +87,8 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   return element as T;
 }
 
-const mountedViews = new WeakMap<HTMLElement, () => void>();
-function renderView(element: HTMLElement, view: () => import('@solidjs/web').JSX.Element): void {
-  mountedViews.get(element)?.();
-  element.replaceChildren();
-  mountedViews.set(element, render(view, element));
-}
+const views = createViewHost();
+const renderView = views.mount;
 
 const shell = byId('shell');
 const sidebar = byId('sidebar');
@@ -279,9 +275,7 @@ function cleanupCurrent(): void {
     currentCleanup = undefined;
   }
   diagramHost.innerHTML = '';
-  mountedViews.get(sequenceView)?.();
-  mountedViews.delete(sequenceView);
-  sequenceView.replaceChildren();
+  views.clear(sequenceView);
 }
 
 function setLive(message: string): void {
@@ -519,9 +513,7 @@ function paintStageAndOverview(
     );
   } else {
     stageEmpty.hidden = true;
-    mountedViews.get(stageEmpty)?.();
-    mountedViews.delete(stageEmpty);
-    stageEmpty.replaceChildren();
+    views.clear(stageEmpty);
     if (view !== 'sequence') {
       diagramHost.hidden = false;
       sequenceView.hidden = true;
@@ -1431,6 +1423,7 @@ function bindEvents(): void {
   window.addEventListener('beforeunload', () => {
     cleanupCurrent();
     player.destroy();
+    views.dispose();
     ui.dispose();
   });
 }
