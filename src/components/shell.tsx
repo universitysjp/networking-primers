@@ -1,4 +1,5 @@
 import { Button } from '@ui-sdk/solid/button';
+import { For } from 'solid-js';
 import { Header } from './header';
 import { icon } from '../icons';
 
@@ -6,7 +7,42 @@ function Icon(props: { name: string; size: number }) {
   return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
 }
 
-export function Shell(props: { brandMark: string; shortcutsMarkup: string }) {
+const shortcutGroups: Array<{ title: string; rows: Array<[string, string[]]> }> = [
+  {
+    title: 'Playback',
+    rows: [
+      ['Play or pause', ['Space']],
+      ['Next / previous step', ['→', '←']],
+      ['Step forward', ['S']],
+      ['Jump to step 1–9', ['1', '–', '9']],
+      ['Slower / faster', ['[', ']']],
+      ['Reset to step 1', ['R']],
+      ['Reduced motion', ['M']],
+    ],
+  },
+  {
+    title: 'View',
+    rows: [
+      ['Map / diagram / sequence view', ['V']],
+      ['Diagram only', ['D']],
+      ['Show / hide library', ['L']],
+      ['Fullscreen', ['F']],
+      ['Light / dark theme', ['T']],
+      ['Exit focus or close menus', ['Esc']],
+    ],
+  },
+  {
+    title: 'Find',
+    rows: [
+      ['Search lessons & steps', ['⌘', 'K']],
+      ['Search (alternate)', ['/']],
+      ['Next / previous lesson', ['N', 'P']],
+      ['This shortcut sheet', ['?']],
+    ],
+  },
+];
+
+export function Shell(props: { brandMark: string }) {
   return (
     <div
       class="shell"
@@ -386,7 +422,40 @@ export function Shell(props: { brandMark: string; shortcutsMarkup: string }) {
               <Icon name="x" size={14} />
             </Button>
           </div>
-          <div class="shortcuts-body" innerHTML={props.shortcutsMarkup} />
+          <div class="shortcuts-body">
+            <div class="shortcut-groups">
+              <For each={shortcutGroups}>
+                {(group) => (
+                  <section>
+                    <h3 class="shortcut-group-title">{group.title}</h3>
+                    <For each={group.rows}>
+                      {([label, keys]) => (
+                        <div class="shortcut-row">
+                          <span>{label}</span>
+                          <span class="shortcut-keys">
+                            <For each={keys}>
+                              {(key) =>
+                                key === '–' || key === '/' ? (
+                                  <span aria-hidden="true">{key}</span>
+                                ) : (
+                                  <kbd class="kbd">{key}</kbd>
+                                )
+                              }
+                            </For>
+                          </span>
+                        </div>
+                      )}
+                    </For>
+                  </section>
+                )}
+              </For>
+            </div>
+            <p class="shortcuts-tip">
+              Shortcuts pause while you type in a field or a dialog is open. Reduced motion is also
+              detected from your system preference on first visit. Press <kbd class="kbd">?</kbd>{' '}
+              any time to reopen this sheet.
+            </p>
+          </div>
         </div>
       </dialog>
     </div>

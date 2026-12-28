@@ -1,3 +1,39 @@
+import { render, type JSX } from '@solidjs/web';
+import { Sidebar } from '../src/components/sidebar';
+import { Overview } from '../src/components/overview';
+import { SearchResults, Sequence, TimelineRows } from '../src/components/dynamic';
+import { SpeedMenu, StageEmpty } from '../src/components/states';
+
+function markup(view: () => JSX.Element): string {
+  const root = document.createElement('div');
+  const dispose = render(view, root);
+  const html = root.innerHTML;
+  dispose();
+  return html;
+}
+const views = {
+  sidebarMarkup: (options: UI.SidebarOptions) => markup(() => Sidebar(options)),
+  overviewMarkup: (options: UI.OverviewOptions) => markup(() => Overview(options)),
+  timelineRowsMarkup: (lesson: Lesson | null, stepIndex: number, speed: number) =>
+    markup(() => TimelineRows({ lesson, stepIndex, speed })),
+  sequenceMarkup: (lesson: Lesson, stepIndex: number, category: string, durationMs: number) =>
+    markup(() => Sequence({ lesson, stepIndex, category, durationMs })),
+  speedMenuMarkupForBase: (currentSpeed: number, baseMs: number) =>
+    markup(() => SpeedMenu({ currentSpeed, baseMs })),
+  stageEmptyMarkup: (
+    track: UI.SidebarOptions['track'],
+    dnStatus: UI.SidebarOptions['dnStatus'],
+    dnSkipped: number,
+    moduleStatuses?: Record<string, UI.ModuleStatus>,
+  ) => markup(() => StageEmpty({ track, dnStatus, dnSkipped, moduleStatuses })),
+  searchResultsMarkup: (
+    results: UI.SearchResult[],
+    activeIndex: number,
+    query: string,
+    loadingDn: boolean,
+    counts: { amt: number; dn: number },
+  ) => markup(() => SearchResults({ results, activeIndex, query, loadingDn, counts })),
+};
 import { describe, expect, it } from 'vite-plus/test';
 import type { Lesson } from '../src/types';
 import * as UI from '../src/ui';
@@ -57,14 +93,14 @@ describe('pending AMT module handling', () => {
       dnStatus: 'idle',
       dnSkipped: 0,
     };
-    root.innerHTML = UI.sidebarMarkup(options);
+    root.innerHTML = views.sidebarMarkup(options);
     expect(root.querySelector('[data-filter]')).toBeNull();
     expect(root.querySelectorAll('.lesson-row')).toHaveLength(2);
     expect(root.querySelector('[aria-expanded="true"]')?.getAttribute('aria-controls')).toBe(
       'steps-2g',
     );
     expect(root.querySelector('[aria-current="step"]')?.getAttribute('data-step')).toBe('1');
-    root.innerHTML = UI.sidebarMarkup({ ...options, collapsed: true });
+    root.innerHTML = views.sidebarMarkup({ ...options, collapsed: true });
     expect(root.querySelector('.step-list')).toBeNull();
     expect(root.querySelector('.is-active button')?.getAttribute('aria-expanded')).toBe('false');
   });
@@ -87,7 +123,7 @@ describe('pending AMT module handling', () => {
   });
 
   it('shows pending module details in the library when no AMT lesson is loaded', () => {
-    const html = UI.sidebarMarkup({
+    const html = views.sidebarMarkup({
       track: 'amt',
       lessons: [],
       collapsed: false,
@@ -104,7 +140,7 @@ describe('pending AMT module handling', () => {
   });
 
   it('adds a pending strip when some AMT lessons are ready', () => {
-    const html = UI.sidebarMarkup({
+    const html = views.sidebarMarkup({
       track: 'amt',
       lessons: [baseLesson],
       collapsed: false,
@@ -120,11 +156,11 @@ describe('pending AMT module handling', () => {
   });
 
   it('renders friendly empty states for pending AMT and missing DN', () => {
-    const amt = UI.stageEmptyMarkup('amt', 'idle', 0, statuses);
+    const amt = views.stageEmptyMarkup('amt', 'idle', 0, statuses);
     expect(amt).toContain('AMT modules are landing');
     expect(amt).toContain('data-empty-action="retry-amt"');
     expect(amt).toContain('data-empty-action="go-dn"');
-    const dn = UI.stageEmptyMarkup('dn', 'missing', 0);
+    const dn = views.stageEmptyMarkup('dn', 'missing', 0);
     expect(dn).toContain('DN module not integrated yet');
     expect(dn).toContain('data-empty-action="retry-dn"');
   });
@@ -132,7 +168,7 @@ describe('pending AMT module handling', () => {
 
 describe('brief, timeline and sequence markup', () => {
   it('escapes lesson content and shows refs, sources and evidence boundaries', () => {
-    const html = UI.overviewMarkup({
+    const html = views.overviewMarkup({
       track: 'amt',
       lesson: baseLesson,
       stepIndex: 0,
@@ -160,7 +196,7 @@ describe('brief, timeline and sequence markup', () => {
         return undefined;
       },
     };
-    const html = UI.overviewMarkup({
+    const html = views.overviewMarkup({
       track: 'dn',
       lesson: bare,
       stepIndex: 0,
@@ -173,13 +209,13 @@ describe('brief, timeline and sequence markup', () => {
   });
 
   it('builds timeline rows with current/past states and fallback source refs', () => {
-    const html = UI.timelineRowsMarkup(baseLesson, 1, 2);
+    const html = views.timelineRowsMarkup(baseLesson, 1, 2);
     expect(html).toContain('data-step="0"');
     expect(html).toContain('timeline-row is-past');
     expect(html).toContain('timeline-row is-current');
     expect(html).toContain('See brief sources');
     expect(html).toContain('4.0s');
-    expect(UI.timelineRowsMarkup(null, 0, 1)).toContain('No steps to show');
+    expect(views.timelineRowsMarkup(null, 0, 1)).toContain('No steps to show');
   });
 
   it('applies the selected speed separately to measured step times', () => {
@@ -187,14 +223,14 @@ describe('brief, timeline and sequence markup', () => {
       ...baseLesson,
       steps: baseLesson.steps.map((step, i) => ({ ...step, baseDuration: i ? 9300 : 5500 })),
     };
-    const html = UI.timelineRowsMarkup(lesson, 1, 0.5);
+    const html = views.timelineRowsMarkup(lesson, 1, 0.5);
     expect(html).toContain('11.0s');
     expect(html).toContain('18.6s');
-    expect(UI.speedMenuMarkupForBase(0.5, 9300)).toContain('18.6s this step');
+    expect(views.speedMenuMarkupForBase(0.5, 9300)).toContain('18.6s this step');
   });
 
   it('builds an accessible sequence trace from real step text only', () => {
-    const html = UI.sequenceMarkup(baseLesson, 1, '2G', 4000);
+    const html = views.sequenceMarkup(baseLesson, 1, '2G', 4000);
     expect(html).toContain('SEQUENCE TRACE');
     expect(html).toContain('GPRS add-on');
     expect(html).toContain('SGSN and GGSN.');
@@ -205,7 +241,7 @@ describe('brief, timeline and sequence markup', () => {
 
 describe('search results markup', () => {
   it('renders lessons and steps grouped by track with escaped text', () => {
-    const html = UI.searchResultsMarkup(
+    const html = views.searchResultsMarkup(
       [
         {
           track: 'amt',
@@ -244,7 +280,7 @@ describe('search results markup', () => {
   });
 
   it('shows a helpful empty result message', () => {
-    const html = UI.searchResultsMarkup([], 0, 'zzz', true, { amt: 4, dn: 1 });
+    const html = views.searchResultsMarkup([], 0, 'zzz', true, { amt: 4, dn: 1 });
     expect(html).toContain('No lessons or steps match');
     expect(html).toContain('DN is still loading');
   });
