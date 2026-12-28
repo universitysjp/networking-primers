@@ -38,19 +38,22 @@ const SLOTS = [
   { name: 'evolution', candidates: ['./evolution.js'] },
 ];
 
-function isLessonShape(value) {
+type Lesson = { id: string; render: (...args: never[]) => unknown; steps: unknown[] };
+type Slot = { name: string; candidates: string[] };
+
+function isLessonShape(value: unknown): value is Lesson {
+  if (value === null || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
   return (
-    value !== null &&
-    typeof value === 'object' &&
-    typeof value.id === 'string' &&
-    value.id.trim().length > 0 &&
-    typeof value.render === 'function' &&
-    Array.isArray(value.steps) &&
-    value.steps.length > 0
+    typeof candidate.id === 'string' &&
+    candidate.id.trim().length > 0 &&
+    typeof candidate.render === 'function' &&
+    Array.isArray(candidate.steps) &&
+    candidate.steps.length > 0
   );
 }
 
-async function loadSlot(slot) {
+async function loadSlot(slot: Slot): Promise<Lesson | null> {
   for (const path of slot.candidates) {
     let mod;
     try {
