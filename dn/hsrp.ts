@@ -8,6 +8,7 @@
  * all hardware is wrapped in station(mapNodeId, svg).
  */
 import { content } from './content/hsrp.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 import {
   txt,
@@ -36,11 +37,13 @@ const REMOTE = { x: 864, y: 344 };
 
 const PAD = { host: 44, sw: 52, vr: 66, r: 58, remote: 104 };
 
+type Point = { x: number; y: number };
+
 // Theme-safe solid chip: accent maps to the fixed deep blue so white text reads in dark mode.
-const chip = (cx, cy, label, o = {}) =>
+const chip = (cx: number, cy: number, label: string, o: { tone?: string; size?: number; h?: number } = {}) =>
   pill(cx, cy, label, { ...o, tone: o.tone === 'accent' ? 'blue' : o.tone });
 
-function clip(a, b, padA, padB) {
+function clip(a: Point, b: Point, padA: number, padB: number) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -58,13 +61,13 @@ function clip(a, b, padA, padB) {
   };
 }
 
-function pathD(a, b, padA, padB, off = 0) {
+function pathD(a: Point, b: Point, padA: number, padB: number, off = 0) {
   const p = clip(a, b, padA, padB);
   return `M${(p.x1 + p.nx * off).toFixed(1)} ${(p.y1 + p.ny * off).toFixed(1)} L${(p.x2 + p.nx * off).toFixed(1)} ${(p.y2 + p.ny * off).toFixed(1)}`;
 }
 
 // Attach a label chip to the flow group so the arrow and its caption inspect together.
-function addFlow(flow, label, d, start, end, tone, chipPos, chipTone) {
+function addFlow(flow: DrawFlow, label: string, d: string, start: number, end: number, tone: string, chipPos: Point | null, chipTone?: string) {
   let out = flow(label, d, start, end, tone);
   if (!chipPos) return out;
   const badge = chip(chipPos.x, chipPos.y, label, {
@@ -118,7 +121,7 @@ function factsCard() {
   return s;
 }
 
-function timersCard(i) {
+function timersCard(i: number) {
   const filled = i === 0 ? 10 : i === 1 ? 3 : 0;
   const fillTone = i === 0 ? 'teal' : i === 1 ? 'amber' : 'slate';
   const status =
@@ -150,7 +153,7 @@ function timersCard(i) {
   return s;
 }
 
-function linkWire(a, b, padA, padB, failed) {
+function linkWire(a: Point, b: Point, padA: number, padB: number, failed: boolean) {
   const d = pathD(a, b, padA, padB);
   if (!failed) return wire(d, { tone: 'ink', w: 2.6, op: 0.45 });
   return wire(d, { tone: 'rose', w: 2.4, dash: '7 7', op: 0.72 });
@@ -191,7 +194,7 @@ function virtualStation() {
   return station('vr', s);
 }
 
-function r1Station(r1Active) {
+function r1Station(r1Active: boolean) {
   let s = '';
   if (r1Active) {
     s += routerIcon(R1.x, R1.y, { w: 102, tone: 'teal', halo: true });
@@ -213,7 +216,7 @@ function r1Station(r1Active) {
   return station('r1', s);
 }
 
-function r2Station(r2Active) {
+function r2Station(r2Active: boolean) {
   let s = r2Active
     ? routerIcon(R2.x, R2.y, { w: 102, tone: 'teal', halo: true })
     : routerIcon(R2.x, R2.y, { w: 102, tone: 'ink' });
