@@ -2,10 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vite-plus';
 import { rawModulePlugins } from './build/raw-modules';
+import { dnTestResolution } from './build/dn-test-resolution';
 
 export default defineConfig({
   base: './',
-  plugins: [...rawModulePlugins(import.meta.dirname), solid(), tailwindcss()],
+  plugins: [dnTestResolution(), ...rawModulePlugins(import.meta.dirname), solid(), tailwindcss()],
   optimizeDeps: { exclude: ['@ui-sdk/core'] },
   server: { host: '127.0.0.1', port: 5173 },
   preview: { host: '127.0.0.1', port: 4173 },

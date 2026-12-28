@@ -1,4 +1,5 @@
 import { content } from './content/evolution.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 import { at, rect, tag, txt, wire } from './lib/kit.js';
 
@@ -27,6 +28,7 @@ const PANEL = {
   a: { x: 216, w: 224, cx: 328, boxX: 240, boxW: 176 },
   b: { x: 560, w: 224, cx: 672, boxX: 584, boxW: 176 },
 };
+type Panel = (typeof PANEL)[keyof typeof PANEL];
 const CP = { y: 190, h: 122 };
 const DP = { y: 382, h: 96 };
 const TRAD = { y: 64, h: 442 };
@@ -35,7 +37,7 @@ const CTRL = { x: 320, y: 28, w: 360, h: 94 };
 
 const INK = `stroke="${V.text}" stroke-opacity=".78" stroke-width="1.8" stroke-linejoin="round"`;
 
-function isoFaces(cx, ty, rx, ry, h) {
+function isoFaces(cx: number, ty: number, rx: number, ry: number, h: number) {
   const left = `M${cx - rx} ${ty} L${cx} ${ty + ry} L${cx} ${ty + ry + h} L${cx - rx} ${ty + h} Z`;
   const right = `M${cx + rx} ${ty} L${cx} ${ty + ry} L${cx} ${ty + ry + h} L${cx + rx} ${ty + h} Z`;
   const top = `M${cx - rx} ${ty} L${cx} ${ty - ry} L${cx + rx} ${ty} L${cx} ${ty + ry} Z`;
@@ -44,7 +46,7 @@ function isoFaces(cx, ty, rx, ry, h) {
     <path d="${top}" fill="${V.panel}" ${INK}/>`;
 }
 
-function gearGlyph(cx, cy, r, color) {
+function gearGlyph(cx: number, cy: number, r: number, color: string) {
   let teeth = '';
   for (let k = 0; k < 8; k++) {
     const a = (k * Math.PI) / 4;
@@ -63,7 +65,7 @@ function gearGlyph(cx, cy, r, color) {
 
 /* ------------------------------ cards ----------------------------- */
 
-function panelCard(panel, sdn) {
+function panelCard(panel: Panel, sdn: boolean) {
   const { y, h } = sdn ? SDN : TRAD;
   return `
     <rect x="${panel.x + 2}" y="${y + 5}" width="${panel.w}" height="${h}" rx="22" fill="#0f172a" fill-opacity="0.06"/>
@@ -72,8 +74,8 @@ function panelCard(panel, sdn) {
   `;
 }
 
-function switchGlyph(cx, ty, rx, ry, h) {
-  const arrow = (x0, x1, dy) => {
+function switchGlyph(cx: number, ty: number, rx: number, ry: number, h: number) {
+  const arrow = (x0: number, x1: number, dy: number) => {
     const dir = Math.sign(x1 - x0);
     const tipX = cx + x1;
     const backX = tipX - dir * 6;
@@ -87,7 +89,7 @@ function switchGlyph(cx, ty, rx, ry, h) {
     <circle cx="${(cx + rx * 0.5).toFixed(1)}" cy="${(ty + ry * 0.5 + h * 0.5).toFixed(1)}" r="2" fill="${V.accent}"/>`;
 }
 
-function switchStation(panel, sdn) {
+function switchStation(panel: Panel, sdn: boolean) {
   const { cx } = panel;
   const rx = sdn ? 38 : 42;
   const ry = sdn ? 21 : 23;
@@ -100,7 +102,7 @@ function switchStation(panel, sdn) {
   );
 }
 
-function controlPlaneStation(panel) {
+function controlPlaneStation(panel: Panel) {
   const { cx, boxX: x, boxW: w } = panel;
   const { y, h } = CP;
   const id = panel === PANEL.a ? 'cpA' : 'cpB';
@@ -114,7 +116,7 @@ function controlPlaneStation(panel) {
   );
 }
 
-function dataPlaneStation(panel) {
+function dataPlaneStation(panel: Panel) {
   const { cx, boxX: x, boxW: w } = panel;
   const { y, h } = DP;
   const id = panel === PANEL.a ? 'dpA' : 'dpB';
@@ -142,7 +144,7 @@ function sourceStation() {
   const p1x = cx - rx + rx * 0.84;
   const p1y = ty + ry * 0.84 + 5;
   const screen = `M${p0x.toFixed(1)} ${p0y.toFixed(1)} L${p1x.toFixed(1)} ${p1y.toFixed(1)} L${p1x.toFixed(1)} ${(p1y + 14).toFixed(1)} L${p0x.toFixed(1)} ${(p0y + 14).toFixed(1)} Z`;
-  const line = (t0, t1, dy) =>
+  const line = (t0: number, t1: number, dy: number) =>
     `<path d="M${(p0x + (p1x - p0x) * t0).toFixed(1)} ${(p0y + (p1y - p0y) * t0 + dy).toFixed(1)} L${(p0x + (p1x - p0x) * t1).toFixed(1)} ${(p0y + (p1y - p0y) * t1 + dy).toFixed(1)}" stroke="${V.accent}" stroke-width="1.8" stroke-linecap="round"/>`;
   return station(
     'source',
@@ -217,7 +219,7 @@ function idleDataPath() {
     .join('');
 }
 
-function packetFlows(flow) {
+function packetFlows(flow: DrawFlow) {
   return [
     flow('User packet', SEG.one, 0.03, 0.29),
     flow('User packet', SEG.two, 0.31, 0.69),
@@ -233,7 +235,7 @@ function packetTags() {
   ].join('');
 }
 
-function drawEvolution(i, flow) {
+function drawEvolution(i: number, flow: DrawFlow) {
   const sdn = i >= 2;
   const showPackets = i === 1 || i === 4;
 
