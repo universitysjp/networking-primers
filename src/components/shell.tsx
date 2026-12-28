@@ -85,7 +85,11 @@ export function Shell(props: {
             aria-label="Close lesson library"
             tabindex={-1}
           ></Button>
-          <aside class="panel sidebar" id="sidebar" aria-label="Lesson library"></aside>
+          <aside
+            class="sidebar relative flex min-h-0 flex-col overflow-hidden border border-line bg-panel"
+            id="sidebar"
+            aria-label="Lesson library"
+          ></aside>
 
           <section
             class="panel stage-panel"

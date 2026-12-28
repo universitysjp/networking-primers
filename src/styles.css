@@ -440,93 +440,7 @@
   display: none;
 }
 
-/* Sidebar ----------------------------------------------------------- */
-
-.sidebar {
-  background: var(--panel);
-}
-
-.sidebar-title {
-  font-size: 16px;
-  line-height: 1.15;
-  letter-spacing: 0.07em;
-}
-
-.sidebar-close {
-  display: inline-flex;
-}
-
-.lesson-item.is-active {
-  margin-bottom: 7px;
-  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
-  border-left: 3px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
-  box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-.lesson-row:hover {
-  background: color-mix(in srgb, var(--accent) 4%, transparent);
-}
-
-.lesson-item.is-active .lesson-index {
-  color: var(--accent);
-}
-
-.lesson-item.is-active .lesson-title {
-  color: var(--accent);
-}
-
-.lesson-row[aria-expanded='true'] .lesson-chev {
-  color: var(--accent);
-  transform: rotate(180deg);
-}
-
-.step-link:hover {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
-
-.step-link.is-past .step-num {
-  border-color: color-mix(in srgb, var(--good) 55%, var(--border));
-  background: color-mix(in srgb, var(--good) 12%, var(--panel));
-  color: var(--good);
-}
-
-.step-link.is-current {
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-}
-
-.step-link.is-current .step-num {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-.step-link.is-current .step-name {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.motion-toggle:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.motion-toggle .motion-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--good);
-}
-
-.motion-toggle[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
-  color: var(--warn);
-}
-
-.motion-toggle[aria-pressed='true'] .motion-dot {
-  background: var(--warn);
-}
+/* Sidebar */
 
 /* Stage ------------------------------------------------------------- */
 
@@ -1507,7 +1421,7 @@
     border-left: 0;
     transform: translateX(-103%);
     transition: transform 0.22s cubic-bezier(0.22, 0.8, 0.3, 1);
-    box-shadow: 18px 0 50px -30px rgba(0, 0, 0, 0.6);
+
     visibility: hidden;
   }
 
@@ -1521,7 +1435,7 @@
     inset: 0;
     z-index: 55;
     display: block;
-    background: color-mix(in srgb, #020814 58%, transparent);
+    background: var(--ui-overlay);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -1586,14 +1500,8 @@
     height: auto;
     visibility: visible;
     transform: none;
-    box-shadow:
-      0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset,
-      0 12px 28px -24px rgba(var(--shadow), 0.55);
-    transition: none;
-  }
 
-  .sidebar-close {
-    display: none;
+    transition: none;
   }
 
   .drawer-backdrop {
@@ -1724,9 +1632,6 @@
 /* ICTS app surfaces use square controls and restrained, readable metadata. */
 .icon-btn,
 .transport-btn,
-.lesson-item,
-.lesson-row,
-.step-link,
 .cat-badge,
 .kbd {
   border-radius: 0;
@@ -1734,7 +1639,6 @@
 .eyebrow,
 .kbd,
 .cat-badge,
-.step-num,
 .stage-meta {
   font-family: var(--font-mono);
 }
