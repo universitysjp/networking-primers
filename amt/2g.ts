@@ -10,6 +10,7 @@
  * Contract: export const lesson = { id, title, subtitle, sources, steps, render }.
  * `render(container, stepIndex, options)` draws only the responsive diagram.
  */
+import type { DiagramOptions } from '../src/types';
 import { icon } from '../shared/icons.js';
 import {
   liveProgress,
@@ -18,6 +19,86 @@ import {
   resolveBaseDuration,
   syncMotion,
 } from './motion.js';
+
+type Rect = { x: number; y: number; w: number; h: number };
+type TextOptions = {
+  size?: number;
+  weight?: number;
+  fill?: string;
+  anchor?: string;
+  mono?: boolean;
+  spacing?: number;
+  opacity?: number;
+  upper?: boolean;
+  cls?: string;
+};
+type PillOptions = {
+  tone?: string;
+  solid?: boolean;
+  size?: number;
+  mono?: boolean;
+  anchor?: string;
+  h?: number;
+  px?: number;
+  upper?: boolean;
+  opacity?: number;
+  rx?: number;
+};
+type TileOptions = Rect & {
+  name: string;
+  title: string;
+  sub?: string;
+  tone?: string;
+  active?: boolean;
+  dim?: boolean;
+  iconSize?: number;
+  titleSize?: number;
+  subSize?: number;
+  tag?: string;
+  badge?: number;
+};
+type RowOptions = Omit<TileOptions, 'h'> & { h?: number; badge?: number };
+type RegOptions = {
+  name: string;
+  title: string;
+  lines?: string[];
+  tone?: string;
+  active?: boolean;
+};
+type BarOptions = RegOptions & {
+  sub?: string;
+  dim?: boolean;
+  tag?: string;
+  iconSize?: number;
+  badge?: number;
+  titleSize?: number;
+  subSize?: number;
+};
+type LinkOptions = {
+  id: string;
+  d: string;
+  tone?: string;
+  active?: boolean;
+  dashed?: boolean;
+  width?: number;
+  arrow?: boolean;
+  packets?: number;
+  loop?: number;
+  begin?: number;
+  reverse?: boolean;
+  staticAt?: number[];
+  opacity?: number;
+  pktR?: number;
+  dim?: boolean;
+};
+type Header = { kicker: string; title: string; legend?: { tone: string; label: string }[] };
+type Context = ReturnType<typeof makeCtx>;
+type Pair = [number, number];
+type Segment =
+  | { type: 'L'; p0: Pair; p1: Pair }
+  | { type: 'Q'; p0: Pair; p1: Pair; c: Pair }
+  | { type: 'C'; p0: Pair; p1: Pair; c1: Pair; c2: Pair };
+type PathSample = { total: number; at: (fraction: number) => { x: number; y: number } };
 
 /* ------------------------------------------------------------------ */
 /*  Constants & tiny utilities                                         */
@@ -36,7 +117,7 @@ const C = {
   bg: 'var(--bg)',
 };
 
-const TONE_VAR = {
+const TONE_VAR: Record<string, string> = {
   accent: C.accent,
   warm: C.warm,
   teal: C.teal,
@@ -45,16 +126,17 @@ const TONE_VAR = {
   muted: C.muted,
 };
 
-const esc = (value) =>
+const esc = (value: unknown) =>
   String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const n = (value) => Math.round(value * 10) / 10;
-const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
-const mix = (tone, pct, base = 'var(--panel)') => `color-mix(in srgb, ${tone} ${pct}%, ${base})`;
+const n = (value: number) => Math.round(value * 10) / 10;
+const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
+const mix = (tone: string, pct: number, base = 'var(--panel)') =>
+  `color-mix(in srgb, ${tone} ${pct}%, ${base})`;
 
 let UID = 0;
 
@@ -86,7 +168,7 @@ const STYLE = `
 /*  SVG primitives                                                     */
 /* ------------------------------------------------------------------ */
 
-function T(x, y, text, o = {}) {
+function T(x: number, y: number, text: string, o: TextOptions = {}) {
   const {
     size = 14,
     weight = 600,
@@ -106,13 +188,13 @@ function T(x, y, text, o = {}) {
   )}</text>`;
 }
 
-function textW(text, size, mono = false) {
+function textW(text: string, size: number, mono = false) {
   // The shell renders all diagram text in IBM Plex Mono (0.6 em advance per glyph).
   return String(text).length * size * (mono ? 0.62 : 0.6);
 }
 
 /** Rounded pill label. `x` is the left edge when anchor='start', centre when 'middle', right edge when 'end'. */
-function pill(x, y, text, o = {}) {
+function pill(x: number, y: number, text: string, o: PillOptions = {}) {
   const {
     tone = 'muted',
     solid = false,
@@ -129,7 +211,7 @@ function pill(x, y, text, o = {}) {
   const w = Math.ceil(textW(label, size, mono) + px * 2);
   const left = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
   const top = y - h / 2;
-  const color = TONE_VAR[tone] ?? tone;
+  const color = TONE_VAR[tone]! ?? tone;
   const style = solid
     ? `fill:${color};stroke:${color}`
     : `fill:${mix(color, 10)};stroke:${mix(color, 40, 'var(--border)')}`;
@@ -142,7 +224,17 @@ function pill(x, y, text, o = {}) {
   )}</g>`;
 }
 
-function zone(o) {
+function zone(
+  o: Rect & {
+    label?: string;
+    tone?: string;
+    dashed?: boolean;
+    rx?: number;
+    caption?: string;
+    captionX?: number;
+    captionY?: number;
+  },
+) {
   const {
     x,
     y,
@@ -156,7 +248,7 @@ function zone(o) {
     captionX,
     captionY,
   } = o;
-  const color = TONE_VAR[tone] ?? tone;
+  const color = TONE_VAR[tone]! ?? tone;
   const stroke = tone === 'muted' ? 'var(--border)' : mix(color, 42, 'var(--border)');
   const fill =
     tone === 'muted'
@@ -186,7 +278,7 @@ function zone(o) {
 }
 
 /** Stacked node tile: icon badge over title/subtitle. */
-function tile(o) {
+function tile(o: TileOptions) {
   const {
     x,
     y,
@@ -203,7 +295,7 @@ function tile(o) {
     subSize,
     tag = '',
   } = o;
-  const color = TONE_VAR[tone] ?? tone;
+  const color = TONE_VAR[tone]! ?? tone;
   const cx = x + w / 2;
   const compact = h < 102;
   const bs = Math.round(clamp(h * (compact ? 0.34 : 0.4), 28, 58));
@@ -244,7 +336,7 @@ function tile(o) {
 }
 
 /** Horizontal row tile (icon left, text right) for compact / narrow layouts. */
-function rowTile(o) {
+function rowTile(o: RowOptions) {
   const {
     x,
     y,
@@ -262,7 +354,7 @@ function rowTile(o) {
     badge = 42,
     tag = '',
   } = o;
-  const color = TONE_VAR[tone] ?? tone;
+  const color = TONE_VAR[tone]! ?? tone;
   const cy = y + h / 2;
   const bx = x + 12;
   const by = cy - badge / 2;
@@ -299,7 +391,20 @@ function rowTile(o) {
 }
 
 /** Info card with optional kicker, title and explicit lines. */
-function card(o) {
+function card(
+  o: Rect & {
+    tag?: string;
+    title?: string;
+    lines?: (string | { text: string; tone: string })[];
+    tone?: string;
+    active?: boolean;
+    dim?: boolean;
+    titleSize?: number;
+    lineSize?: number;
+    lineGap?: number;
+    iconName?: string;
+  },
+) {
   const {
     x,
     y,
@@ -316,7 +421,7 @@ function card(o) {
     lineGap = 19,
     iconName = '',
   } = o;
-  const color = TONE_VAR[tone] ?? tone;
+  const color = TONE_VAR[tone]! ?? tone;
   const stroke = active ? color : 'var(--border)';
   const fill = active ? mix(color, 6) : 'var(--panel)';
   const hasBar = tone !== 'muted';
@@ -349,7 +454,7 @@ function card(o) {
   }
   lines.forEach((line, index) => {
     const text = typeof line === 'string' ? line : line.text;
-    const lc = typeof line === 'string' ? C.muted : (TONE_VAR[line.tone] ?? line.tone ?? C.muted);
+    const lc = typeof line === 'string' ? C.muted : (TONE_VAR[line.tone]! ?? line.tone ?? C.muted);
     s += T(left, cy + index * lineGap + 10, text, { size: lineSize, weight: 550, fill: lc });
   });
   s += `</g>`;
@@ -360,9 +465,9 @@ function card(o) {
 /*  Path sampling, links & packets                                     */
 /* ------------------------------------------------------------------ */
 
-const PATH_CACHE = new Map();
+const PATH_CACHE = new Map<string, PathSample>();
 
-function parsePath(d) {
+function parsePath(d: string): Segment[] {
   const toks = d.match(/[MLHVQCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [];
   let i = 0;
   let cmd = '';
@@ -370,10 +475,10 @@ function parsePath(d) {
   let cy = 0;
   let sx = 0;
   let sy = 0;
-  const segs = [];
-  const next = () => parseFloat(toks[i++]);
+  const segs: Segment[] = [];
+  const next = () => parseFloat(toks[i++]!);
   while (i < toks.length) {
-    if (/[A-Za-z]/.test(toks[i])) cmd = toks[i++].toUpperCase();
+    if (/[A-Za-z]/.test(toks[i]!)) cmd = toks[i++]!.toUpperCase();
     if (cmd === 'M') {
       cx = next();
       cy = next();
@@ -423,11 +528,11 @@ function parsePath(d) {
   return segs;
 }
 
-function samplePath(d) {
+function samplePath(d: string) {
   let cached = PATH_CACHE.get(d);
   if (cached) return cached;
   const segs = parsePath(d);
-  const poly = [];
+  const poly: Pair[] = [];
   const steps = 18;
   for (const seg of segs) {
     for (let k = 0; k <= steps; k += 1) {
@@ -460,25 +565,27 @@ function samplePath(d) {
   }
   const cum = [0];
   for (let k = 1; k < poly.length; k += 1) {
-    cum.push(cum[k - 1] + Math.hypot(poly[k][0] - poly[k - 1][0], poly[k][1] - poly[k - 1][1]));
+    cum.push(
+      cum[k - 1]! + Math.hypot(poly[k]![0] - poly[k - 1]![0], poly[k]![1] - poly[k - 1]![1]),
+    );
   }
   const total = cum[cum.length - 1] || 1;
   cached = {
     total,
-    at(t) {
+    at(t: number) {
       const target = clamp(t, 0, 1) * total;
       let lo = 0;
       let hi = cum.length - 1;
       while (lo < hi - 1) {
         const mid = (lo + hi) >> 1;
-        if (cum[mid] <= target) lo = mid;
+        if (cum[mid]! <= target) lo = mid;
         else hi = mid;
       }
-      const span = cum[hi] - cum[lo] || 1;
-      const f = (target - cum[lo]) / span;
+      const span = cum[hi]! - cum[lo]! || 1;
+      const f = (target - cum[lo]!) / span;
       return {
-        x: poly[lo][0] + (poly[hi][0] - poly[lo][0]) * f,
-        y: poly[lo][1] + (poly[hi][1] - poly[lo][1]) * f,
+        x: poly[lo]![0] + (poly[hi]![0] - poly[lo]![0]) * f,
+        y: poly[lo]![1] + (poly[hi]![1] - poly[lo]![1]) * f,
       };
     },
   };
@@ -486,7 +593,7 @@ function samplePath(d) {
   return cached;
 }
 
-function arrowPath(d, size = 9) {
+function arrowPath(d: string, size = 9) {
   const s = samplePath(d);
   const p1 = s.at(1);
   const p0 = s.at(0.965);
@@ -506,7 +613,7 @@ function arrowPath(d, size = 9) {
  * inactive links are muted and dashed. When paused / reduced-motion the packets
  * are drawn as static dots along the path.
  */
-function link(ctx, o) {
+function link(ctx: Context, o: LinkOptions) {
   const {
     id,
     d,
@@ -524,7 +631,7 @@ function link(ctx, o) {
     pktR = 5,
     dim = false,
   } = o;
-  const color = TONE_VAR[tone] ?? tone;
+  const color = TONE_VAR[tone]! ?? tone;
   const strokeColor = active ? color : 'var(--muted)';
   const pathId = `${ctx.u}-p-${id}`;
   const sw = width ?? (active ? 2.6 : 1.8);
@@ -560,7 +667,7 @@ function link(ctx, o) {
 }
 
 /** Straight link helper: returns a path string trimmed by `pad` at both ends. */
-function line(x1, y1, x2, y2, padA = 0, padB = 0) {
+function line(x1: number, y1: number, x2: number, y2: number, padA = 0, padB = 0) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
@@ -573,12 +680,18 @@ function line(x1, y1, x2, y2, padA = 0, padB = 0) {
 /*  Headers, legends, backgrounds                                      */
 /* ------------------------------------------------------------------ */
 
-function legendW(xRight, y, items, size = 13, gap = 20) {
+function legendW(
+  xRight: number,
+  y: number,
+  items: NonNullable<Header['legend']>,
+  size = 13,
+  gap = 20,
+) {
   let x = xRight;
   let s = '';
   for (let i = items.length - 1; i >= 0; i -= 1) {
-    const item = items[i];
-    const color = TONE_VAR[item.tone] ?? item.tone;
+    const item = items[i]!;
+    const color = TONE_VAR[item.tone]! ?? item.tone;
     const w = textW(item.label, size) + 20;
     x -= w;
     s += `<circle cx="${n(x + 5)}" cy="${n(y - size * 0.34)}" r="4.6" fill="${color}"/>`;
@@ -589,7 +702,7 @@ function legendW(xRight, y, items, size = 13, gap = 20) {
 }
 
 /** Compact landscape header: kicker + legend on one line, title below. */
-function headerC(ctx, { kicker, title, legend = [] }) {
+function headerC(ctx: Context, { kicker, title, legend = [] }: Header) {
   let s = '';
   s += T(24, 28, kicker, {
     size: 10.5,
@@ -604,7 +717,7 @@ function headerC(ctx, { kicker, title, legend = [] }) {
   return s;
 }
 
-function headerW(ctx, { kicker, title, legend = [] }) {
+function headerW(ctx: Context, { kicker, title, legend = [] }: Header) {
   let s = '';
   s += T(32, 36, kicker, {
     size: 11.5,
@@ -619,7 +732,7 @@ function headerW(ctx, { kicker, title, legend = [] }) {
   return s;
 }
 
-function backdrop(ctx, w, h) {
+function backdrop(ctx: Context, w: number, h: number) {
   return `<defs>
     <pattern id="${ctx.u}-dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="var(--border)" opacity="0.65"/></pattern>
     <radialGradient id="${ctx.u}-glow" cx="82%" cy="6%" r="62%"><stop offset="0%" stop-color="${C.accent}" stop-opacity="0.11"/><stop offset="100%" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>
@@ -650,7 +763,10 @@ const NODE = {
   internet: { name: 'internet', title: 'Internet', sub: 'Packet data', tone: 'teal' },
 };
 
-function nodeTile(key, o) {
+function nodeTile(
+  key: keyof typeof NODE,
+  o: Omit<TileOptions, 'name' | 'title'> & Partial<Pick<TileOptions, 'name' | 'title'>>,
+) {
   return tile({ ...NODE[key], ...o });
 }
 
@@ -658,7 +774,7 @@ function nodeTile(key, o) {
 /*  Animation context                                                  */
 /* ------------------------------------------------------------------ */
 
-function makeCtx(options, index) {
+function makeCtx(options: Partial<DiagramOptions>, index: number) {
   const o = options || {};
   const m = motionState(o, 7600);
   const baseSec = m.durS * m.speed;
@@ -669,7 +785,7 @@ function makeCtx(options, index) {
     fallbackDurMs: m.durMs,
     explicitDuration: Number(o.duration) > 0,
     defaultBaseMs: 7600,
-    setBaseDuration: typeof o.setBaseDuration === 'function' ? o.setBaseDuration : null,
+    setBaseDuration: typeof o.setBaseDuration === 'function' ? o.setBaseDuration : undefined,
     speed: m.speed,
     progress: m.progress,
     animate: m.animate,
@@ -689,7 +805,7 @@ function makeCtx(options, index) {
 /*  Step 1 — The GSM network at a glance                               */
 /* ------------------------------------------------------------------ */
 
-function s1Wide(ctx) {
+function s1Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -776,7 +892,7 @@ function s1Wide(ctx) {
 
   // bottom interface strip
   s += `<rect x="32" y="572" width="1136" height="68" rx="16" fill="var(--panel)" stroke="var(--border)" stroke-width="1.3"/>`;
-  const ifaces = [
+  const ifaces: [string, string, string, string][] = [
     ['Um', 'air interface', 'MS ↔ BTS · LAPDm', 'accent'],
     ['Abis', 'BTS ↔ BSC', 'LAPD', 'accent'],
     ['A', 'BSC ↔ MSC', 'BSSAP / SCCP', 'warm'],
@@ -794,8 +910,18 @@ function s1Wide(ctx) {
 /*  Step 2 — Air interface (Um)                                        */
 /* ------------------------------------------------------------------ */
 
-function specCard(x, y, w, h, tag, value, sub, tone = 'accent', compact = false) {
-  const color = TONE_VAR[tone];
+function specCard(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tag: string,
+  value: string,
+  sub: string,
+  tone = 'accent',
+  compact = false,
+) {
+  const color = TONE_VAR[tone]!;
   const ts = compact ? 16.5 : 21;
   const ss = compact ? 11 : 12.5;
   const tagY = compact ? 17 : 22;
@@ -814,7 +940,7 @@ function specCard(x, y, w, h, tag, value, sub, tone = 'accent', compact = false)
   return s;
 }
 
-function tdmaWide(ctx, x, y, w, h) {
+function tdmaWide(ctx: Context, x: number, y: number, w: number, h: number) {
   const gap = 7;
   const sw = (w - gap * 7) / 8;
   const activeIndex = 3;
@@ -835,7 +961,7 @@ function tdmaWide(ctx, x, y, w, h) {
     s += `<rect x="${xs[0]}" y="${n(y)}" width="${n(sw)}" height="${n(h)}" rx="10" fill="${mix(C.warm, 13)}" stroke="${C.warm}" stroke-width="2.8"><animate attributeName="x" values="${xs.join(
       ';',
     )}" keyTimes="0;0.125;0.25;0.375;0.5;0.625;0.75;0.875;1" calcMode="discrete" dur="${ctx.D.toFixed(2)}s" repeatCount="indefinite"/></rect>`;
-    s += `<text x="${n(xs[0] + sw / 2)}" y="${n(y - 12)}" font-size="11" font-weight="700" fill="${C.warm}" text-anchor="middle" class="g2-mono">TCH · 577 µs<animate attributeName="x" values="${xs
+    s += `<text x="${n(xs[0]! + sw / 2)}" y="${n(y - 12)}" font-size="11" font-weight="700" fill="${C.warm}" text-anchor="middle" class="g2-mono">TCH · 577 µs<animate attributeName="x" values="${xs
       .map((v) => n(v + sw / 2))
       .join(
         ';',
@@ -854,7 +980,7 @@ function tdmaWide(ctx, x, y, w, h) {
   return s;
 }
 
-function s2Wide(ctx) {
+function s2Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -980,8 +1106,15 @@ function s2Wide(ctx) {
 /*  Step 3 — Inside the BSS: BTS + BSC                                 */
 /* ------------------------------------------------------------------ */
 
-function cellCircle(cx, cy, r, label, tone = 'accent', o = {}) {
-  const color = TONE_VAR[tone];
+function cellCircle(
+  cx: number,
+  cy: number,
+  r: number,
+  label: string,
+  tone = 'accent',
+  o: { fill?: number } = {},
+) {
+  const color = TONE_VAR[tone]!;
   let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${mix(color, o.fill ?? 5, 'transparent')}" stroke="${mix(
     color,
     42,
@@ -1000,9 +1133,20 @@ function cellCircle(cx, cy, r, label, tone = 'accent', o = {}) {
   return s;
 }
 
-function miniPhone(x, y, o = {}) {
+function miniPhone(
+  x: number,
+  y: number,
+  o: {
+    tone?: string;
+    label?: string;
+    r?: number;
+    size?: number;
+    active?: boolean;
+    labelSize?: number;
+  } = {},
+) {
   const { tone = 'accent', label = 'MS', r = 21, size = 27, active = true, labelSize = 13 } = o;
-  const color = TONE_VAR[tone];
+  const color = TONE_VAR[tone]!;
   let s = `<circle cx="${x}" cy="${y}" r="${r + 4}" fill="${color}" opacity="0.1"/>`;
   s += `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--panel)" stroke="${color}" stroke-width="${active ? 2 : 1.4}"/>`;
   s += `<g style="color:${color}">${icon('phone', x, y, size)}</g>`;
@@ -1016,7 +1160,7 @@ function miniPhone(x, y, o = {}) {
   return s;
 }
 
-function s3Wide(ctx) {
+function s3Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -1180,7 +1324,7 @@ function s3Wide(ctx) {
 /*  Step 4 — Switching core: MSC / VLR → PSTN                          */
 /* ------------------------------------------------------------------ */
 
-function s4Wide(ctx) {
+function s4Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -1359,9 +1503,9 @@ function s4Wide(ctx) {
 /*  Step 5 — Subscriber data & security (HLR, AuC, EIR)                */
 /* ------------------------------------------------------------------ */
 
-function regCard(x, y, w, h, o) {
+function regCard(x: number, y: number, w: number, h: number, o: RegOptions) {
   const { name, title, lines = [], tone = 'warm', active = false } = o;
-  const color = TONE_VAR[tone];
+  const color = TONE_VAR[tone]!;
   const compact = h < 100;
   const bs = compact ? 42 : 50;
   const bx = x + (compact ? 13 : 16);
@@ -1397,8 +1541,17 @@ function regCard(x, y, w, h, o) {
   return s;
 }
 
-function authBox(x, y, w, h, num, title, sub, tone) {
-  const color = TONE_VAR[tone];
+function authBox(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  num: number,
+  title: string,
+  sub: string,
+  tone: string,
+) {
+  const color = TONE_VAR[tone]!;
   let s = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="12" fill="${mix(color, 7)}" stroke="${mix(color, 34, 'var(--border)')}" stroke-width="1.3"/>`;
   s += `<circle cx="${n(x + 26)}" cy="${n(y + h / 2)}" r="13" fill="${color}"/>`;
   s += T(x + 26, y + h / 2 + 4.5, String(num), {
@@ -1413,7 +1566,7 @@ function authBox(x, y, w, h, num, title, sub, tone) {
   return s;
 }
 
-function s5Wide(ctx) {
+function s5Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -1552,8 +1705,17 @@ function s5Wide(ctx) {
 /*  Step 6 — Mobility: location update, paging, handover               */
 /* ------------------------------------------------------------------ */
 
-function miniNote(x, y, w, h, tag, lines, tone = 'muted', active = false) {
-  const color = TONE_VAR[tone] ?? tone;
+function miniNote(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tag: string,
+  lines: string[],
+  tone = 'muted',
+  active = false,
+) {
+  const color = TONE_VAR[tone]! ?? tone;
   let s = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="12" fill="${active ? mix(color, 6) : 'var(--panel)'}" stroke="${
     active ? color : 'var(--border)'
   }" stroke-width="${active ? 1.8 : 1.2}"/>`;
@@ -1576,7 +1738,7 @@ function miniNote(x, y, w, h, tag, lines, tone = 'muted', active = false) {
   return s;
 }
 
-function s6Wide(ctx) {
+function s6Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -1838,7 +2000,7 @@ function s6Wide(ctx) {
 /*  Step 7 — 2.5G packet data: GPRS + EDGE                             */
 /* ------------------------------------------------------------------ */
 
-function barTile(x, y, w, h, o) {
+function barTile(x: number, y: number, w: number, h: number, o: BarOptions) {
   const {
     name,
     title,
@@ -1852,7 +2014,7 @@ function barTile(x, y, w, h, o) {
     titleSize = 15.5,
     subSize = 12,
   } = o;
-  const color = TONE_VAR[tone];
+  const color = TONE_VAR[tone]!;
   const cy = y + h / 2;
   const bx = x + 10;
   const by = cy - badge / 2;
@@ -1884,7 +2046,7 @@ function barTile(x, y, w, h, o) {
   return s;
 }
 
-function rateStrip(ctx, x, y, w, h, compact = false) {
+function rateStrip(ctx: Context, x: number, y: number, w: number, h: number, compact = false) {
   let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="var(--panel)" stroke="var(--border)" stroke-width="1.3"/>`;
   if (compact) {
     s += T(x + 14, y + 19, 'PEAK RATES · kbps, log scale', {
@@ -1900,7 +2062,7 @@ function rateStrip(ctx, x, y, w, h, compact = false) {
       fill: C.warm,
       anchor: 'end',
     });
-    const rows = [
+    const rows: [string, number, string, number][] = [
       ['GSM CSD', 14, 'accent', 0.229],
       ['GPRS', 171, 'teal', 0.447],
       ['EDGE', 474, 'teal', 0.535],
@@ -1909,7 +2071,7 @@ function rateStrip(ctx, x, y, w, h, compact = false) {
     const trackW = w - 96 - 78;
     rows.forEach(([label, val, tone, frac], i) => {
       const cy = y + 40 + i * 21;
-      const color = TONE_VAR[tone];
+      const color = TONE_VAR[tone]!;
       const bw = Math.max(8, trackW * frac);
       s += T(x + 14, cy + 4, label, { size: 11.5, weight: 700, fill: i === 0 ? C.muted : C.text });
       s += `<rect x="${trackX}" y="${cy - 5.5}" width="${trackW}" height="11" rx="5.5" fill="${mix(color, 12)}"/>`;
@@ -1939,7 +2101,7 @@ function rateStrip(ctx, x, y, w, h, compact = false) {
     spacing: 1.3,
     mono: true,
   });
-  const rows = [
+  const rows: [string, string, number, string][] = [
     ['GSM CSD', 'accent', 0.229, '14 kbps'],
     ['GPRS', 'teal', 0.447, '171 kbps'],
     ['EDGE', 'teal', 0.535, '474 kbps · 8-PSK, ~3× GPRS'],
@@ -1948,7 +2110,7 @@ function rateStrip(ctx, x, y, w, h, compact = false) {
   const bwMax = 356;
   rows.forEach(([label, tone, frac, valText], i) => {
     const cy = y + 46 + i * 19;
-    const color = TONE_VAR[tone];
+    const color = TONE_VAR[tone]!;
     const bw = Math.max(10, bwMax * frac);
     s += T(x + 22, cy + 4, label, {
       size: 12,
@@ -1983,7 +2145,7 @@ function rateStrip(ctx, x, y, w, h, compact = false) {
   return s;
 }
 
-function s7Wide(ctx) {
+function s7Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -2156,7 +2318,7 @@ function s7Wide(ctx) {
 /*  Step 8 — Putting it together: circuit voice + packet data          */
 /* ------------------------------------------------------------------ */
 
-function s8Wide(ctx) {
+function s8Wide(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 1200, 680);
   s += headerW(ctx, {
@@ -2362,7 +2524,7 @@ function s8Wide(ctx) {
 
   // bottom summary strip
   s += `<rect x="36" y="574" width="1128" height="66" rx="16" fill="var(--panel)" stroke="var(--border)" stroke-width="1.3"/>`;
-  const cols = [
+  const cols: [string, string, string][] = [
     ['CIRCUIT VOICE', 'MS → BTS → BSC → MSC/VLR → PSTN', 'warm'],
     ['PACKET DATA', 'MS → BTS → BSC + PCU → SGSN → GGSN → Internet', 'teal'],
     ['PEAK DATA RATES', 'CSD 14 · GPRS 171 · EDGE 474 kbps', 'accent'],
@@ -2372,7 +2534,7 @@ function s8Wide(ctx) {
     s += T(x, 598, tag, {
       size: 10.5,
       weight: 700,
-      fill: TONE_VAR[tone],
+      fill: TONE_VAR[tone]!,
       spacing: 1.2,
       mono: true,
     });
@@ -2388,8 +2550,17 @@ function s8Wide(ctx) {
 /*  and phones in the shell's landscape stage.                         */
 /* ================================================================== */
 
-function statTile(x, y, w, h, tag, value, sub, tone = 'accent') {
-  const color = TONE_VAR[tone];
+function statTile(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tag: string,
+  value: string,
+  sub: string,
+  tone = 'accent',
+) {
+  const color = TONE_VAR[tone]!;
   let s = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="11" fill="var(--panel)" stroke="var(--border)" stroke-width="1.2"/>`;
   s += `<rect x="${n(x + 8)}" y="${n(y + 10)}" width="3.5" height="${n(h - 20)}" rx="1.7" fill="${color}"/>`;
   s += T(x + 20, y + 18, tag, { size: 9.5, weight: 700, fill: color, spacing: 1.1, mono: true });
@@ -2398,8 +2569,17 @@ function statTile(x, y, w, h, tag, value, sub, tone = 'accent') {
   return s;
 }
 
-function compactAuthBox(x, y, w, h, num, title, sub, tone) {
-  const color = TONE_VAR[tone];
+function compactAuthBox(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  num: number,
+  title: string,
+  sub: string,
+  tone: string,
+) {
+  const color = TONE_VAR[tone]!;
   let s = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="10" fill="${mix(color, 7)}" stroke="${mix(color, 34, 'var(--border)')}" stroke-width="1.2"/>`;
   s += `<circle cx="${n(x + 20)}" cy="${n(y + h / 2)}" r="10.5" fill="${color}"/>`;
   s += T(x + 20, y + h / 2 + 4, String(num), {
@@ -2414,9 +2594,9 @@ function compactAuthBox(x, y, w, h, num, title, sub, tone) {
   return s;
 }
 
-function miniReg(x, y, w, h, o) {
+function miniReg(x: number, y: number, w: number, h: number, o: RegOptions) {
   const { name, title, lines = [], tone = 'warm', active = false } = o;
-  const color = TONE_VAR[tone];
+  const color = TONE_VAR[tone]!;
   const bs = 32;
   let s = `<g class="g2-fade">`;
   if (active) {
@@ -2439,7 +2619,7 @@ function miniReg(x, y, w, h, o) {
   return s;
 }
 
-function rateStripC(x, y, w, h) {
+function rateStripC(x: number, y: number, w: number, h: number) {
   let s = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="13" fill="var(--panel)" stroke="var(--border)" stroke-width="1.2"/>`;
   s += T(x + 14, y + 20, 'PEAK DATA RATES · kbps (LOG SCALE)', {
     size: 9.5,
@@ -2454,7 +2634,7 @@ function rateStripC(x, y, w, h) {
     fill: C.muted,
     anchor: 'end',
   });
-  const cols = [
+  const cols: [string, string, string, string, number][] = [
     ['GSM CSD', '14 kbps', 'circuit data', 'accent', 0.229],
     ['GPRS', '171 kbps', '4 schemes, 8 slots', 'teal', 0.447],
     ['EDGE', '474 kbps', '8-PSK · ~3× GPRS', 'teal', 0.535],
@@ -2462,7 +2642,7 @@ function rateStripC(x, y, w, h) {
   cols.forEach(([label, value, sub, tone, frac], i) => {
     const cx = x + 14 + i * ((w - 28) / 3);
     const cw = (w - 28) / 3 - 14;
-    const color = TONE_VAR[tone];
+    const color = TONE_VAR[tone]!;
     s += T(cx, y + 40, label, {
       size: 11,
       weight: 700,
@@ -2481,7 +2661,7 @@ function rateStripC(x, y, w, h) {
 
 /* ---------- C1: GSM architecture ---------- */
 
-function s1C(ctx) {
+function s1C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -2608,13 +2788,13 @@ function s1C(ctx) {
     s += `<path d="M${x} 231 l-7 -4 v8 Z" fill="var(--muted)" opacity="0.65"/>`;
   });
   s += T(448, 205, 'queries', { size: 11, weight: 600, fill: C.muted });
-  const regs = [
+  const regs: [number, string, string, string, string, string, boolean][] = [
     [20, 'database', 'HLR', 'Permanent profile', 'current location', 'warm', true],
     [225, 'server', 'AuC', 'Keys & algorithms', 'RAND / SRES check', 'violet', true],
     [430, 'database', 'EIR', 'IMEI lists: white,', 'grey and black', 'violet', false],
   ];
   regs.forEach(([x, name, title, l1, l2, tone, active]) => {
-    const color = TONE_VAR[tone];
+    const color = TONE_VAR[tone]!;
     s += `<rect x="${x}" y="234" width="190" height="76" rx="12" fill="${active ? mix(color, 7) : 'var(--panel)'}" stroke="${
       active ? color : 'var(--border)'
     }" stroke-width="${active ? 1.8 : 1.2}"/>`;
@@ -2627,7 +2807,7 @@ function s1C(ctx) {
 
   // interfaces strip
   s += `<rect x="20" y="330" width="600" height="86" rx="14" fill="var(--panel)" stroke="var(--border)" stroke-width="1.2"/>`;
-  const ifaces = [
+  const ifaces: [string, string, string, string][] = [
     ['Um', 'accent', 'air interface', 'MS ↔ BTS · LAPDm'],
     ['Abis', 'accent', 'BTS ↔ BSC', 'LAPD'],
     ['A', 'warm', 'BSC ↔ MSC', 'BSSAP / SCCP'],
@@ -2648,7 +2828,7 @@ function s1C(ctx) {
 
 /* ---------- C2: Um air interface ---------- */
 
-function tdmaC(ctx, x, y, w, h) {
+function tdmaC(ctx: Context, x: number, y: number, w: number, h: number) {
   const gap = 5;
   const sw = (w - gap * 7) / 8;
   let s = '';
@@ -2675,7 +2855,7 @@ function tdmaC(ctx, x, y, w, h) {
   return s;
 }
 
-function s2C(ctx) {
+function s2C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -2776,7 +2956,7 @@ function s2C(ctx) {
     { size: 12, weight: 550, fill: C.muted },
   );
 
-  const cards = [
+  const cards: [string, string, string, string][] = [
     ['CARRIER', '200 kHz', 'FDMA spacing', 'accent'],
     ['MODULATION', 'GMSK', '270.8 kbit/s', 'accent'],
     ['SPEECH CODEC', '13 kbit/s', 'RPE-LTP codec', 'warm'],
@@ -2790,7 +2970,7 @@ function s2C(ctx) {
 
 /* ---------- C3: BSS — BTS + BSC ---------- */
 
-function s3C(ctx) {
+function s3C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -2942,7 +3122,7 @@ function s3C(ctx) {
 
 /* ---------- C4: switching core ---------- */
 
-function s4C(ctx) {
+function s4C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -3089,7 +3269,7 @@ function s4C(ctx) {
 
 /* ---------- C5: subscriber data & security ---------- */
 
-function s5C(ctx) {
+function s5C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -3219,7 +3399,7 @@ function s5C(ctx) {
 
 /* ---------- C6: mobility ---------- */
 
-function s6C(ctx) {
+function s6C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -3420,7 +3600,7 @@ function s6C(ctx) {
 
 /* ---------- C7: GPRS + EDGE ---------- */
 
-function s7C(ctx) {
+function s7C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -3613,7 +3793,7 @@ function s7C(ctx) {
 
 /* ---------- C8: voice + data paths ---------- */
 
-function s8C(ctx) {
+function s8C(ctx: Context) {
   const k = ctx.loop;
   let s = backdrop(ctx, 640, 440);
   s += headerC(ctx, {
@@ -3922,8 +4102,14 @@ const STEPS = [
 
 const WIDE_MIN = 1120;
 
-function drawStep(container, index, options, ctx, mode) {
-  const step = STEPS[index];
+function drawStep(
+  container: HTMLElement,
+  index: number,
+  options: Partial<DiagramOptions>,
+  ctx: Context,
+  mode: string,
+) {
+  const step = STEPS[index]!;
   const body = mode === 'wide' ? step.wide(ctx) : step.narrow(ctx);
   const view = mode === 'wide' ? '0 0 1200 680' : '0 0 640 440';
   const label = `${step.title}. ${step.description}`;
@@ -3937,7 +4123,7 @@ function drawStep(container, index, options, ctx, mode) {
 </div>`;
 }
 
-function render(container, stepIndex, options = {}) {
+function render(container: HTMLElement, stepIndex: number, options: Partial<DiagramOptions> = {}) {
   if (!container || typeof container !== 'object') return () => {};
   const index = clamp(Math.round(Number(stepIndex) || 0), 0, STEPS.length - 1);
   const opts = options || {};
@@ -3945,7 +4131,7 @@ function render(container, stepIndex, options = {}) {
   let lastMode = '';
   let lastDurS = 1;
   let motionCleanup = () => {};
-  let observer = null;
+  let observer: ResizeObserver | null = null;
   let disposed = false;
 
   const paint = () => {
@@ -3959,7 +4145,7 @@ function render(container, stepIndex, options = {}) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const reducedMotion = opts.reducedMotion ?? prefersReduced;
-    const build = (duration) =>
+    const build = (duration?: number) =>
       makeCtx(
         { ...opts, progress, reducedMotion, ...(duration !== undefined ? { duration } : {}) },
         index,
@@ -3973,10 +4159,10 @@ function render(container, stepIndex, options = {}) {
         ctx = build(resolved);
         drawStep(container, index, opts, ctx, mode);
       }
-      lastDurS = ctx.durS;
+      lastDurS = ctx.D;
       motionCleanup = syncMotion(container, ctx);
     } else {
-      lastDurS = ctx.durS;
+      lastDurS = ctx.D;
       motionCleanup = () => {};
     }
   };
