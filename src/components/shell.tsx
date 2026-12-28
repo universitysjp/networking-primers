@@ -1,3 +1,5 @@
+import { Tabs, TabsList, TabsTab } from '@ui-sdk/solid/tabs';
+import type { TrackId, ViewMode } from '../types';
 import { Button } from '@ui-sdk/solid/button';
 import { For } from 'solid-js';
 import { Header } from './header';
@@ -38,7 +40,13 @@ const shortcutGroups: Array<{ title: string; rows: Array<[string, string[]]> }> 
   },
 ];
 
-export function Shell(props: { brandMark: string }) {
+export function Shell(props: {
+  brandMark: string;
+  selectedTrack: () => TrackId;
+  selectedView: () => ViewMode;
+  onTrackChange?: (track: TrackId) => void;
+  onViewChange?: (view: ViewMode) => void;
+}) {
   return (
     <div
       class="shell flex min-h-dvh flex-col bg-canvas"
@@ -49,7 +57,11 @@ export function Shell(props: { brandMark: string }) {
       data-playing="false"
       data-reduced="false"
     >
-      <Header brandMark={props.brandMark} />
+      <Header
+        brandMark={props.brandMark}
+        selectedTrack={props.selectedTrack}
+        onTrackChange={props.onTrackChange}
+      />
 
       <main
         class="workspace relative flex w-full flex-1 flex-col gap-3 px-3 pb-[14px]"
@@ -66,43 +78,48 @@ export function Shell(props: { brandMark: string }) {
 
         <section class="panel stage-panel" id="stage-panel" aria-label="Interactive stage">
           <div class="stage-head flex h-10 flex-none items-center justify-between gap-2 border-b border-line bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-2)_65%,transparent),transparent)] pr-[9px] pl-[11px]">
-            <div
-              class="view-tabs flex min-w-0 items-center gap-[5px]"
-              id="view-tabs"
-              role="tablist"
-              aria-label="Stage view"
+            <Tabs
+              class="contents"
+              value={props.selectedView()}
+              onValueChange={(value) => {
+                if (value === 'map' || value === 'diagram' || value === 'sequence')
+                  props.onViewChange?.(value);
+              }}
             >
-              <Button
-                class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
-                type="button"
-                role="tab"
-                data-view="map"
-                aria-selected="true"
+              <TabsList
+                class="view-tabs flex min-w-0 items-center gap-[5px]"
+                id="view-tabs"
+                aria-label="Stage view"
               >
-                <Icon name="layers" size={13} />
-                <span>MAP</span>
-              </Button>
-              <Button
-                class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
-                type="button"
-                role="tab"
-                data-view="diagram"
-                aria-selected="false"
-              >
-                <Icon name="network" size={13} />
-                <span>DIAGRAM</span>
-              </Button>
-              <Button
-                class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
-                type="button"
-                role="tab"
-                data-view="sequence"
-                aria-selected="false"
-              >
-                <Icon name="list" size={13} />
-                <span>SEQUENCE</span>
-              </Button>
-            </div>
+                <TabsTab
+                  class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
+                  type="button"
+                  value="map"
+                  data-view="map"
+                >
+                  <Icon name="layers" size={13} />
+                  <span>MAP</span>
+                </TabsTab>
+                <TabsTab
+                  class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
+                  type="button"
+                  value="diagram"
+                  data-view="diagram"
+                >
+                  <Icon name="network" size={13} />
+                  <span>DIAGRAM</span>
+                </TabsTab>
+                <TabsTab
+                  class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
+                  type="button"
+                  value="sequence"
+                  data-view="sequence"
+                >
+                  <Icon name="list" size={13} />
+                  <span>SEQUENCE</span>
+                </TabsTab>
+              </TabsList>
+            </Tabs>
             <div class="stage-meta flex min-w-0 items-center gap-[7px] text-[8px] leading-[1.2] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase">
               <span
                 class="stage-fig max-w-[112px] overflow-hidden text-ellipsis font-bold text-[var(--gen)]"

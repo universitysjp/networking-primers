@@ -1,6 +1,7 @@
 import { render } from '@solidjs/web';
+import { createSignal } from 'solid-js';
 import { Shell } from './components/shell';
-import type { Lesson, TrackId } from './types';
+import type { Lesson, TrackId, ViewMode } from './types';
 
 export const BRAND_MARK = `
 <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true" focusable="false">
@@ -12,8 +13,18 @@ export const BRAND_MARK = `
   <path d="M9.5 27.2 19 22l9.5 5.2M6 9.5h4M28 28.5h4M6 28.5h3M29 9.5h3" stroke="var(--accent)" stroke-width="1" opacity=".55"/>
 </svg>`;
 
-export function mountShell(root: HTMLElement): void {
-  render(() => Shell({ brandMark: BRAND_MARK }), root);
+const [selectedTrack, setSelectedTrack] = createSignal<TrackId>('amt');
+const [selectedView, setSelectedView] = createSignal<ViewMode>('map');
+export { setSelectedTrack, setSelectedView };
+
+export function mountShell(
+  root: HTMLElement,
+  callbacks: {
+    onTrackChange?: (track: TrackId) => void;
+    onViewChange?: (view: ViewMode) => void;
+  } = {},
+): void {
+  render(() => Shell({ brandMark: BRAND_MARK, selectedTrack, selectedView, ...callbacks }), root);
 }
 
 export interface ModuleStatus {

@@ -285,3 +285,36 @@ describe('search results markup', () => {
     expect(html).toContain('DN is still loading');
   });
 });
+
+describe('SDK tabs', () => {
+  it('routes selection changes through the controlled track and view state', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    UI.setSelectedTrack('amt');
+    UI.setSelectedView('map');
+    UI.mountShell(root, { onTrackChange: UI.setSelectedTrack, onViewChange: UI.setSelectedView });
+    root.querySelector<HTMLButtonElement>('[data-track-tab="dn"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(root.querySelector('[data-track-tab="dn"]')?.getAttribute('aria-selected')).toBe('true');
+    root.querySelector<HTMLButtonElement>('#view-tabs [data-view="sequence"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      root.querySelector('#view-tabs [data-view="sequence"]')?.getAttribute('aria-selected'),
+    ).toBe('true');
+    UI.setSelectedView('diagram');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const diagram = root.querySelector<HTMLButtonElement>('#view-tabs [data-view="diagram"]')!;
+    diagram.focus();
+    diagram.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      root.querySelector('#view-tabs [data-view="sequence"]')?.getAttribute('aria-selected'),
+    ).toBe('true');
+    UI.setSelectedView('diagram');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      root.querySelector('#view-tabs [data-view="diagram"]')?.getAttribute('aria-selected'),
+    ).toBe('true');
+    root.remove();
+  });
+});

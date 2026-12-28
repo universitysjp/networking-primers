@@ -1,3 +1,5 @@
+import { Tabs, TabsList, TabsTab } from '@ui-sdk/solid/tabs';
+import type { TrackId } from '../types';
 import { Button } from '@ui-sdk/solid/button';
 import { Icon } from './icon';
 
@@ -6,7 +8,11 @@ const iconButton =
 const trackButton =
   'min-w-[68px] px-3 py-2 text-xs font-medium text-muted hover:bg-panel2 hover:text-ink aria-selected:bg-accent aria-selected:text-accentink';
 
-export function Header(props: { brandMark: string }) {
+export function Header(props: {
+  brandMark: string;
+  selectedTrack: () => TrackId;
+  onTrackChange?: (track: TrackId) => void;
+}) {
   return (
     <header
       id="topbar"
@@ -22,34 +28,39 @@ export function Header(props: { brandMark: string }) {
         <span class="whitespace-nowrap text-lg font-medium tracking-tight">Networking Primers</span>
       </a>
       <span class="h-8 w-px shrink-0 bg-line" aria-hidden="true" />
-      <nav
-        class="flex shrink-0 items-center border border-line bg-panel p-0.5"
-        aria-label="Course track"
-        role="tablist"
+      <Tabs
+        class="contents"
+        value={props.selectedTrack()}
+        onValueChange={(value) => {
+          if (value === 'amt' || value === 'dn') props.onTrackChange?.(value);
+        }}
       >
-        <Button
-          class={trackButton}
-          type="button"
-          role="tab"
-          data-track-tab="amt"
-          aria-selected="true"
-          aria-controls="workspace"
-          title="Advanced Mobile Technologies"
+        <TabsList
+          class="flex shrink-0 items-center border border-line bg-panel p-0.5"
+          aria-label="Course track"
         >
-          AMT
-        </Button>
-        <Button
-          class={trackButton}
-          type="button"
-          role="tab"
-          data-track-tab="dn"
-          aria-selected="false"
-          aria-controls="workspace"
-          title="Distributed Networks"
-        >
-          DN
-        </Button>
-      </nav>
+          <TabsTab
+            class={trackButton}
+            type="button"
+            value="amt"
+            data-track-tab="amt"
+            aria-controls="workspace"
+            title="Advanced Mobile Technologies"
+          >
+            AMT
+          </TabsTab>
+          <TabsTab
+            class={trackButton}
+            type="button"
+            value="dn"
+            data-track-tab="dn"
+            aria-controls="workspace"
+            title="Distributed Networks"
+          >
+            DN
+          </TabsTab>
+        </TabsList>
+      </Tabs>
       <div class="ml-auto flex items-center gap-1.5">
         <Button
           id="search-open"

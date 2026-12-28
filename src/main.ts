@@ -81,7 +81,7 @@ const GEN_ACCENTS: Record<ThemeName, Record<string, string>> = {
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Networking Primers root element #app was not found');
 const appRoot: HTMLElement = root;
-UI.mountShell(appRoot);
+UI.mountShell(appRoot, { onTrackChange: switchTrack, onViewChange: setView });
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -680,9 +680,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   applyDiagramTokens(lesson);
 
   // Topbar state
-  document.querySelectorAll<HTMLButtonElement>('[data-track-tab]').forEach((tab) => {
-    tab.setAttribute('aria-selected', String(tab.dataset.trackTab === track));
-  });
+  UI.setSelectedTrack(track);
 
   // Library toggle state
   const isDrawerViewport = window.matchMedia('(max-width: 1239px)').matches;
@@ -695,9 +693,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   renderSidebar({ contentChanged });
 
   // View tabs and focus buttons
-  document.querySelectorAll<HTMLButtonElement>('#view-tabs [data-view]').forEach((tab) => {
-    tab.setAttribute('aria-selected', String(tab.dataset.view === view));
-  });
+  UI.setSelectedView(view);
   const focusBtn = byId('stage-focus-btn');
   focusBtn.setAttribute('aria-pressed', String(focus));
   focusBtn.setAttribute('aria-label', focus ? 'Exit diagram only' : 'Diagram only');
@@ -1205,12 +1201,6 @@ function openShortcuts(): void {
 
 function bindEvents(): void {
   // Topbar
-  document.querySelectorAll<HTMLButtonElement>('[data-track-tab]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const next = tab.dataset.trackTab;
-      if (next === 'amt' || next === 'dn') switchTrack(next);
-    });
-  });
   byId('search-open').addEventListener('click', openSearch);
   byId('shortcuts-open').addEventListener('click', openShortcuts);
   libraryToggle.addEventListener('click', toggleLibrary);
@@ -1262,16 +1252,6 @@ function bindEvents(): void {
   });
 
   // Stage tabs + buttons
-  byId('view-tabs').addEventListener('click', (event) => {
-    const tab = (event.target as Element | null)?.closest<HTMLElement>('[data-view]');
-    if (
-      tab?.dataset.view === 'map' ||
-      tab?.dataset.view === 'diagram' ||
-      tab?.dataset.view === 'sequence'
-    ) {
-      setView(tab.dataset.view);
-    }
-  });
   byId('stage-focus-btn').addEventListener('click', toggleFocus);
   byId('stage-fullscreen-btn').addEventListener('click', () => {
     void toggleFullscreen();
