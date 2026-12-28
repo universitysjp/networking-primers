@@ -42,8 +42,6 @@ const DIAGRAM_TOKENS: Record<ThemeName, Record<string, string>> = {
     '--accent': '#1847cf',
     '--good': '#087f55',
     '--warn': '#a86700',
-    '--grid-major': 'rgba(24, 71, 207, 0.09)',
-    '--grid-minor': 'rgba(24, 71, 207, 0.045)',
   },
   dark: {
     '--bg': '#081428',
@@ -54,8 +52,6 @@ const DIAGRAM_TOKENS: Record<ThemeName, Record<string, string>> = {
     '--accent': '#72adff',
     '--good': '#46d7a2',
     '--warn': '#ffc857',
-    '--grid-major': 'rgba(114, 173, 255, 0.12)',
-    '--grid-minor': 'rgba(114, 173, 255, 0.055)',
   },
 };
 

@@ -31,8 +31,6 @@
   --violet: #6246d2;
   --teal: #067d76;
   --shadow: 8, 32, 84;
-  --grid-major: rgba(24, 71, 207, 0.09);
-  --grid-minor: rgba(24, 71, 207, 0.045);
   --diagram-bg: #f6f9ff;
   --diagram-panel: #ffffff;
   --diagram-text: #0a2a6b;
@@ -87,8 +85,6 @@
   --violet: #b3a0ff;
   --teal: #49d8ca;
   --shadow: 0, 0, 0;
-  --grid-major: rgba(114, 173, 255, 0.12);
-  --grid-minor: rgba(114, 173, 255, 0.055);
   --diagram-bg: #081428;
   --diagram-panel: #0d1c39;
   --diagram-text: #e9f2ff;
@@ -318,15 +314,6 @@
     --gen: var(--cat-dn);
   }
 
-  .hud-dot {
-    width: 6px;
-    height: 6px;
-    flex: none;
-    border-radius: 999px;
-    background: var(--gen);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gen) 18%, transparent);
-  }
-
   .shell[data-playing='true'] .hud-dot {
     animation: hud-pulse 1.4s ease-in-out infinite;
   }
@@ -352,10 +339,6 @@
 /* Sidebar */
 
 /* Stage ------------------------------------------------------------- */
-
-.stage-panel {
-  min-width: 0;
-}
 
 #scenarios:not([hidden]) {
   display: flex;
@@ -432,51 +415,8 @@
   max-height: 72vh;
   aspect-ratio: 780 / 540;
   overflow: hidden;
-  background: var(--diagram-bg);
+  background: var(--panel-2);
   isolation: isolate;
-}
-
-.blueprint-grid {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
-    radial-gradient(
-      circle at 1px 1px,
-      color-mix(in srgb, var(--diagram-accent) 15%, transparent) 1px,
-      transparent 1.3px
-    );
-  background-size:
-    112px 112px,
-    112px 112px,
-    28px 28px,
-    28px 28px,
-    28px 28px;
-  background-position:
-    -1px -1px,
-    -1px -1px,
-    -1px -1px,
-    -1px -1px,
-    0 0;
-  opacity: 0.95;
-  pointer-events: none;
-}
-
-.blueprint-grid::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      transparent 45%,
-      color-mix(in srgb, var(--diagram-bg) 78%, transparent) 100%
-    ),
-    linear-gradient(180deg, color-mix(in srgb, var(--diagram-bg) 80%, transparent), transparent 14%);
 }
 
 .stage-overlay-status.is-visible {
@@ -520,23 +460,6 @@
   display: grid;
   place-items: center;
   padding: 12px;
-}
-
-.stage-controls {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 9;
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  max-width: calc(100% - 28px);
-  padding: 6px;
-  border: 1px solid var(--diagram-border);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--diagram-panel) 96%, transparent);
-  box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.55);
 }
 
 /* Timeline / step flow --------------------------------------------- */
@@ -643,25 +566,6 @@
     padding: 0 9px 12px;
   }
 
-  .stage-head {
-    height: 38px;
-    padding: 0 7px 0 8px;
-  }
-
-  .stage-fig {
-    max-width: 66px;
-  }
-
-  .stage-meta {
-    gap: 5px;
-    font-size: 7.5px;
-  }
-
-  .stage-meta-divider,
-  .stage-step-label {
-    display: none;
-  }
-
   .stage-body {
     min-height: 330px;
     max-height: none;
@@ -677,18 +581,6 @@
 
   .sequence-view {
     inset: 30px 6px 6px;
-  }
-
-  .stage-hud {
-    height: 30px;
-    padding: 0 9px;
-    font-size: 7.5px;
-  }
-
-  .stage-controls {
-    right: 8px;
-    bottom: 8px;
-    padding: 5px;
   }
 
   .overview-body {

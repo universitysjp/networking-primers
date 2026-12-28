@@ -183,13 +183,9 @@ function draw(
   host.innerHTML = `<div class="map relative min-w-0 overflow-hidden">
     <svg class="map-canvas block h-full w-full" role="group" aria-label="${paths.map((beat) => beat.map((h) => `${h.from.name} to ${h.to.name}: ${h.label}`).join(', ')).join('; ')}">
       <defs>
-        <pattern id="map-grid" patternUnits="userSpaceOnUse" width="80" height="44.8">
-          <path d="M0 0 80 44.8M80 0 0 44.8" stroke="var(--map-grid)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        </pattern>
         ${ArrowMarker()}
       </defs>
       <g class="map-camera">
-        <rect x="-3000" y="-3000" width="6000" height="6000" fill="url(#map-grid)"/>
         ${lines}
         ${Array.from({ length: count }, () => Trail()).join('')}
         ${stations}

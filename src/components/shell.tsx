@@ -7,7 +7,7 @@ import { Header } from './header';
 import { Icon } from './icon';
 
 const viewTabClass =
-  'inline-flex h-7 items-center gap-1.5 px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap data-[selected]:border-accent data-[selected]:text-accent max-[639px]:px-2 max-[639px]:text-[8px]';
+  'inline-flex h-9 items-center gap-2 px-3 text-sm font-medium whitespace-nowrap hover:bg-panel2 data-[selected]:border-accent data-[selected]:text-accent';
 
 const shortcutGroups: Array<{ title: string; rows: Array<[string, string[]]> }> = [
   {
@@ -92,12 +92,12 @@ export function Shell(props: {
           ></aside>
 
           <section
-            class="panel stage-panel"
+            class="panel stage-panel min-w-0"
             id="stage-panel"
             role="tabpanel"
             aria-labelledby={`view-tab-${props.selectedView()}`}
           >
-            <div class="stage-head flex h-10 flex-none items-center justify-between gap-2 border-b border-line bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-2)_65%,transparent),transparent)] pr-[9px] pl-[11px]">
+            <div class="stage-head flex min-h-14 flex-none items-center justify-between gap-3 border-b border-line bg-panel px-4">
               <Tabs
                 class="contents"
                 value={props.selectedView()}
@@ -107,7 +107,7 @@ export function Shell(props: {
                 }}
               >
                 <TabsList
-                  class="view-tabs flex min-w-0 items-center gap-[5px]"
+                  class="view-tabs flex min-w-0 items-center gap-1"
                   id="view-tabs"
                   aria-label="Stage view"
                 >
@@ -146,19 +146,19 @@ export function Shell(props: {
                   </TabsTab>
                 </TabsList>
               </Tabs>
-              <div class="stage-meta flex min-w-0 items-center gap-[7px] text-[8px] leading-[1.2] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase">
+              <div class="stage-meta flex min-w-0 items-center gap-3 whitespace-nowrap text-sm text-muted">
                 <span
-                  class="stage-fig max-w-[112px] overflow-hidden text-ellipsis font-bold text-[var(--gen)]"
+                  class="stage-fig max-w-28 overflow-hidden text-ellipsis font-semibold text-[var(--gen)]"
                   id="stage-fig"
                 >
                   FIG. —
                 </span>
-                <span class="stage-meta-divider h-[14px] w-px bg-line" aria-hidden="true"></span>
-                <span class="stage-step-label text-muted" id="stage-step-label">
+                <span class="stage-meta-divider h-5 w-px bg-line" aria-hidden="true"></span>
+                <span class="stage-step-label text-muted max-[639px]:hidden" id="stage-step-label">
                   STEP 00 OF 00
                 </span>
                 <Button
-                  class="icon-btn sm"
+                  class="size-8 p-0"
                   id="stage-focus-btn"
                   type="button"
                   aria-label="Diagram only"
@@ -168,7 +168,7 @@ export function Shell(props: {
                   <Icon name="maximize" size={13} />
                 </Button>
                 <Button
-                  class="icon-btn sm"
+                  class="size-8 p-0"
                   id="stage-fullscreen-btn"
                   type="button"
                   aria-label="Fullscreen"
@@ -179,26 +179,28 @@ export function Shell(props: {
               </div>
             </div>
             <div class="stage-body" id="stage-body">
-              <div class="blueprint-grid" aria-hidden="true"></div>
-              <div class="stage-hud pointer-events-none absolute inset-x-0 top-0 z-[6] flex h-8 items-center justify-between gap-[10px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--diagram-bg)_94%,transparent),transparent)] px-3 text-[8px] leading-[1.2] font-semibold tracking-[0.11em] text-[var(--diagram-muted)] uppercase">
-                <div class="hud-left flex min-w-0 items-center gap-[7px]">
-                  <span class="hud-dot" aria-hidden="true"></span>
-                  <span class="hud-cat font-bold text-[var(--gen)]" id="hud-category">
+              <div class="stage-hud pointer-events-none absolute inset-x-0 top-0 z-[6] flex h-8 items-center justify-between gap-3 border-b border-line bg-panel px-4 text-sm text-muted">
+                <div class="hud-left flex min-w-0 items-center gap-2">
+                  <span
+                    class="hud-dot inline-block size-2 flex-none rounded-full bg-[var(--gen)]"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="hud-cat font-semibold text-[var(--gen)]" id="hud-category">
                     AMT
                   </span>
-                  <span class="hud-sep text-strong" aria-hidden="true">
+                  <span class="hud-sep text-muted" aria-hidden="true">
                     /
                   </span>
                   <span
-                    class="hud-name overflow-hidden text-ellipsis whitespace-nowrap"
+                    class="hud-name min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
                     id="hud-lesson"
                   >
                     LESSON LIBRARY
                   </span>
                 </div>
-                <div class="hud-right flex-none tabular-nums text-[var(--diagram-muted)]">
+                <div class="hud-right flex flex-none items-center gap-2 tabular-nums text-muted">
                   <span
-                    class="stage-overlay-status hidden flex-none items-center gap-[5px] rounded-[2px] border border-[color-mix(in_srgb,var(--warn)_44%,var(--diagram-border))] bg-[color-mix(in_srgb,var(--diagram-bg)_80%,transparent)] px-1.5 py-[3px] text-[7.5px] tracking-[0.08em] text-warn"
+                    class="stage-overlay-status hidden flex-none items-center gap-2 border border-warn/50 bg-panel px-2 py-1 text-xs text-warn"
                     id="stage-status-pill"
                   ></span>
                   <span id="hud-step">00 / 00</span>
@@ -210,7 +212,7 @@ export function Shell(props: {
               <div class="stage-empty" id="stage-empty" hidden></div>
 
               <div
-                class="stage-controls"
+                class="stage-controls absolute right-3 bottom-3 z-[9] hidden max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 border border-line bg-panel p-2"
                 id="stage-controls"
                 role="group"
                 aria-label="Stage playback controls"

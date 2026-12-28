@@ -19,6 +19,18 @@ describe('Network map', () => {
     }
   });
 
+  it('keeps the canvas clear of decoration while retaining map content', () => {
+    const host = document.createElement('div');
+    const map = mountMap(host, maps['2g']![0]!, false);
+    try {
+      expect(host.querySelector('pattern#map-grid')).toBeNull();
+      expect(host.querySelector('.map-station')).toBeTruthy();
+      expect(host.querySelector('.map-wire')).toBeTruthy();
+    } finally {
+      map.destroy();
+    }
+  });
+
   it('uses valid stations and never sends a packet along a blocked link', () => {
     for (const scene of Object.values(maps).flat()) {
       for (const layout of [scene.nodes, scene.portrait].filter((nodes) => nodes !== undefined)) {

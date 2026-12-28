@@ -33,7 +33,6 @@
 }
 .map {
   --map-ink: #315dc5;
-  --map-grid: #dce6f6;
   --map-top: #f6faff;
   --map-left: #dceaff;
   --map-right: #c5daf8;
@@ -47,7 +46,6 @@
 }
 [data-theme='dark'] .map {
   --map-ink: #759aff;
-  --map-grid: #1b2a43;
   --map-top: #172746;
   --map-left: #12203b;
   --map-right: #0e192f;
