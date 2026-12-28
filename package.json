@@ -13,7 +13,11 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@ui-sdk/core": "0.1.0-beta.26"
+    "@phosphor-icons/core": "^2",
+    "@solidjs/web": "^2",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/solid": "0.1.0-beta.26",
+    "solid-js": "^2"
   },
   "devDependencies": {
     "@fontsource-variable/roboto": "^6.0.1",
