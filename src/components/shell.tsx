@@ -1,0 +1,394 @@
+import { Button } from '@ui-sdk/solid/button';
+import { Header } from './header';
+import { icon } from '../icons';
+
+function Icon(props: { name: string; size: number }) {
+  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
+}
+
+export function Shell(props: { brandMark: string; shortcutsMarkup: string }) {
+  return (
+    <div
+      class="shell"
+      id="shell"
+      data-track="amt"
+      data-view="map"
+      data-gen="EVO"
+      data-playing="false"
+      data-reduced="false"
+    >
+      <Header brandMark={props.brandMark} />
+
+      <main class="workspace" id="workspace">
+        <Button
+          class="drawer-backdrop"
+          id="drawer-backdrop"
+          type="button"
+          aria-label="Close lesson library"
+          tabindex={-1}
+        ></Button>
+        <aside class="panel sidebar" id="sidebar" aria-label="Lesson library"></aside>
+
+        <section class="panel stage-panel" id="stage-panel" aria-label="Interactive stage">
+          <div class="stage-head">
+            <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Stage view">
+              <Button
+                class="view-tab"
+                type="button"
+                role="tab"
+                data-view="map"
+                aria-selected="true"
+              >
+                <Icon name="layers" size={13} />
+                <span>MAP</span>
+              </Button>
+              <Button
+                class="view-tab"
+                type="button"
+                role="tab"
+                data-view="diagram"
+                aria-selected="false"
+              >
+                <Icon name="network" size={13} />
+                <span>DIAGRAM</span>
+              </Button>
+              <Button
+                class="view-tab"
+                type="button"
+                role="tab"
+                data-view="sequence"
+                aria-selected="false"
+              >
+                <Icon name="list" size={13} />
+                <span>SEQUENCE</span>
+              </Button>
+            </div>
+            <div class="stage-meta">
+              <span class="stage-fig" id="stage-fig">
+                FIG. —
+              </span>
+              <span class="stage-meta-divider" aria-hidden="true"></span>
+              <span class="stage-step-label" id="stage-step-label">
+                STEP 00 OF 00
+              </span>
+              <Button
+                class="icon-btn sm"
+                id="stage-focus-btn"
+                type="button"
+                aria-label="Diagram only"
+                aria-pressed="false"
+                title="Diagram only (D)"
+              >
+                <Icon name="maximize" size={13} />
+              </Button>
+              <Button
+                class="icon-btn sm"
+                id="stage-fullscreen-btn"
+                type="button"
+                aria-label="Fullscreen"
+                title="Fullscreen (F)"
+              >
+                <Icon name="fullscreen" size={13} />
+              </Button>
+            </div>
+          </div>
+          <div class="stage-body" id="stage-body">
+            <div class="blueprint-grid" aria-hidden="true"></div>
+            <div class="stage-hud">
+              <div class="hud-left">
+                <span class="hud-dot" aria-hidden="true"></span>
+                <span class="hud-cat" id="hud-category">
+                  AMT
+                </span>
+                <span class="hud-sep" aria-hidden="true">
+                  /
+                </span>
+                <span class="hud-name" id="hud-lesson">
+                  LESSON LIBRARY
+                </span>
+              </div>
+              <div class="hud-right">
+                <span class="stage-overlay-status" id="stage-status-pill"></span>
+                <span id="hud-step">00 / 00</span>
+              </div>
+            </div>
+            <div class="diagram-host" id="diagram-host"></div>
+            <div id="figure-tools" hidden></div>
+            <div class="sequence-view" id="sequence-view" hidden></div>
+            <div class="stage-empty" id="stage-empty" hidden></div>
+
+            <div
+              class="stage-controls"
+              id="stage-controls"
+              role="group"
+              aria-label="Stage playback controls"
+            >
+              <Button
+                class="transport-btn icon-only"
+                type="button"
+                data-player-action="prev"
+                aria-label="Previous step"
+              >
+                <Icon name="prev" size={13} />
+              </Button>
+              <Button
+                class="transport-btn primary"
+                type="button"
+                data-player-action="toggle-play"
+                aria-label="Play or pause"
+              >
+                <span class="js-play-icon">
+                  <Icon name="play" size={12} />
+                </span>
+                <span class="js-play-label">PLAY</span>
+              </Button>
+              <Button
+                class="transport-btn icon-only"
+                type="button"
+                data-player-action="next"
+                aria-label="Next step"
+              >
+                <Icon name="next" size={13} />
+              </Button>
+              <Button
+                class="transport-btn icon-only"
+                type="button"
+                data-player-action="reset"
+                aria-label="Reset to first step"
+              >
+                <Icon name="reset" size={13} />
+              </Button>
+              <Button
+                class="focus-speed"
+                type="button"
+                data-player-action="cycle-speed"
+                id="stage-speed-chip"
+                aria-label="Cycle playback speed"
+                title="Cycle speed ([ / ])"
+              >
+                1×
+              </Button>
+              <Button
+                class="transport-btn"
+                type="button"
+                data-player-action="exit-focus"
+                aria-label="Exit diagram only mode"
+              >
+                <Icon name="x" size={12} />
+                <span>EXIT</span>
+              </Button>
+            </div>
+          </div>
+          <div id="scenarios" role="group" aria-label="Run a scenario" hidden></div>
+        </section>
+
+        <aside class="panel overview-panel" id="overview-panel" aria-label="Lesson brief">
+          <div class="overview-head">
+            <h2 class="panel-heading">LESSON BRIEF</h2>
+          </div>
+          <div class="overview-body" id="overview-body"></div>
+        </aside>
+
+        <section
+          class="panel timeline-panel"
+          id="timeline-panel"
+          aria-label="Step timeline and playback controls"
+        >
+          <div class="timeline-head">
+            <div class="timeline-title-wrap">
+              <h2 class="panel-heading timeline-title">
+                <Button
+                  id="flow-toggle"
+                  type="button"
+                  aria-controls="timeline-table-wrap"
+                  aria-expanded="false"
+                >
+                  STEP FLOW <Icon name="chevronDown" size={14} />
+                </Button>
+              </h2>
+              <div class="timeline-legend" aria-hidden="true">
+                <span>
+                  <span class="legend-dot" style={{ background: 'var(--accent)' }}></span>Active
+                </span>
+                <span>
+                  <span class="legend-dot" style={{ background: 'var(--good)' }}></span>Done
+                </span>
+                <span>
+                  <span class="legend-dot" style={{ background: 'var(--border-strong)' }}></span>Up
+                  next
+                </span>
+                <span class="time-readout" id="time-readout">
+                  0.0 / 0.0s
+                </span>
+              </div>
+            </div>
+            <div class="transport" role="group" aria-label="Playback controls">
+              <div class="speed-wrap">
+                <Button
+                  class="transport-btn"
+                  id="speed-btn"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="speed-menu"
+                  title="Playback speed ([ / ])"
+                >
+                  <span id="speed-label">1×</span>
+                  <Icon name="chevronDown" size={11} />
+                </Button>
+                <div
+                  class="speed-menu"
+                  id="speed-menu"
+                  role="menu"
+                  aria-label="Playback speed"
+                  hidden
+                ></div>
+              </div>
+              <Button
+                class="transport-btn icon-only"
+                type="button"
+                data-player-action="prev"
+                aria-label="Previous step"
+                title="Previous step (←)"
+              >
+                <Icon name="prev" size={13} />
+              </Button>
+              <Button
+                class="transport-btn primary"
+                id="play-btn"
+                type="button"
+                data-player-action="toggle-play"
+                aria-label="Play or pause"
+                title="Play or pause (Space)"
+              >
+                <span class="js-play-icon">
+                  <Icon name="play" size={12} />
+                </span>
+                <span class="js-play-label">PLAY</span>
+              </Button>
+              <Button
+                class="transport-btn"
+                type="button"
+                data-player-action="next"
+                aria-label="Next step"
+                title="Next step (→ or S)"
+              >
+                STEP <Icon name="next" size={12} />
+              </Button>
+              <Button
+                class="transport-btn"
+                id="reset-btn"
+                type="button"
+                data-player-action="reset"
+                aria-label="Reset to first step"
+                title="Reset (R)"
+              >
+                <Icon name="reset" size={12} />
+                <span>RESET</span>
+              </Button>
+            </div>
+          </div>
+          <div
+            class="timeline-progress"
+            id="timeline-progress"
+            role="progressbar"
+            aria-label="Step progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="timeline-progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="timeline-table-wrap" id="timeline-table-wrap" hidden>
+            <table class="timeline-table">
+              <thead>
+                <tr>
+                  <th class="col-num" scope="col">
+                    #
+                  </th>
+                  <th class="col-stage" scope="col">
+                    Stage
+                  </th>
+                  <th scope="col">What happens</th>
+                  <th class="col-ref" scope="col">
+                    Source ref
+                  </th>
+                  <th class="col-time" scope="col">
+                    Time
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="timeline-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+      <dialog class="atlas-dialog" id="search-dialog" aria-labelledby="search-title">
+        <div class="dialog-card">
+          <div class="dialog-head">
+            <span class="search-field">
+              <Icon name="search" size={17} />
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search lessons, steps, sources…"
+                aria-label="Search lessons and steps"
+                autocomplete="off"
+                spellcheck={false}
+              />
+            </span>
+            <span id="search-title" class="sr-only">
+              Search Networking Primers
+            </span>
+            <Button
+              class="icon-btn sm dialog-close"
+              id="search-close"
+              type="button"
+              aria-label="Close search"
+            >
+              <Icon name="x" size={14} />
+            </Button>
+          </div>
+          <div
+            class="search-results"
+            id="search-results"
+            role="listbox"
+            aria-label="Search results"
+          ></div>
+          <div class="dialog-foot">
+            <span>
+              <kbd class="kbd">↑</kbd>
+              <kbd class="kbd">↓</kbd> navigate <kbd class="kbd">↵</kbd> open
+            </span>
+            <span id="search-count"></span>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="atlas-dialog" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+        <div class="dialog-card narrow">
+          <div class="dialog-head">
+            <div>
+              <h2 class="dialog-title" id="shortcuts-title">
+                KEYBOARD SHORTCUTS
+              </h2>
+              <p class="dialog-sub">Drive Networking Primers without leaving the keyboard</p>
+            </div>
+            <Button
+              class="icon-btn sm dialog-close"
+              id="shortcuts-close"
+              type="button"
+              aria-label="Close keyboard shortcuts"
+            >
+              <Icon name="x" size={14} />
+            </Button>
+          </div>
+          <div class="shortcuts-body" innerHTML={props.shortcutsMarkup} />
+        </div>
+      </dialog>
+    </div>
+  );
+}
