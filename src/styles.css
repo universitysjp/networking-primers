@@ -277,24 +277,6 @@
     border-radius: 2px;
   }
 
-  .cat-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 28px;
-    padding: 2px 5px;
-    border: 1px solid color-mix(in srgb, var(--cat, var(--accent)) 44%, var(--border));
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--cat, var(--accent)) 9%, transparent);
-    color: var(--cat, var(--accent));
-    font-size: 8px;
-    line-height: 1.25;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
   [data-cat='2G'] {
     --cat: var(--cat-2g);
   }
@@ -783,17 +765,6 @@
   display: none;
   -webkit-appearance: none;
   appearance: none;
-}
-
-.search-item:hover,
-.search-item.is-active {
-  border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
-  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
-}
-
-.search-item.is-active .search-item-index {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 .dialog-foot {

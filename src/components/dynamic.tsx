@@ -181,7 +181,7 @@ export function SearchResults(props: {
     <Show
       when={props.results.length}
       fallback={
-        <div class="search-empty px-[14px] py-7 text-center text-[10px] leading-[1.7] text-muted">
+        <div class="search-empty px-4 py-8 text-center text-sm leading-6 text-muted">
           {props.query
             ? `No lessons or steps match “${props.query}”.`
             : 'Start typing to search every loaded lesson and step.'}
@@ -196,7 +196,7 @@ export function SearchResults(props: {
         {(result, i) => (
           <>
             <Show when={i() === 0 || props.results[i() - 1]?.track !== result.track}>
-              <div class="search-group-label flex items-center justify-between gap-2 px-[7px] pt-2 pb-1 text-[7.5px] leading-[1.3] font-bold tracking-[0.1em] text-faint uppercase">
+              <div class="search-group-label flex items-center justify-between gap-3 px-2 py-2 text-xs font-semibold text-muted uppercase">
                 <span>
                   {result.track === 'amt'
                     ? 'AMT · ADVANCED MOBILE TECHNOLOGIES'
@@ -206,43 +206,50 @@ export function SearchResults(props: {
               </div>
             </Show>
             <Button
-              class={`search-item flex h-auto w-full items-start gap-[9px] rounded-[2px] border border-transparent p-2 text-left ${i() === props.activeIndex ? 'is-active' : ''}`}
+              class={`search-item group flex h-auto w-full items-start gap-3 border border-transparent p-3 text-left hover:bg-panel2 aria-selected:border-accent aria-selected:bg-panel2 ${i() === props.activeIndex ? 'is-active' : ''}`}
               type="button"
               role="option"
               aria-selected={i() === props.activeIndex ? 'true' : 'false'}
               id={`search-result-${i()}`}
               data-result-index={i()}
             >
-              <span class="search-item-index grid size-6 flex-none place-items-center rounded-[2px] border border-line bg-panel2 text-[8px] font-semibold text-faint">
+              <span class="search-item-index grid size-8 flex-none place-items-center border border-line bg-panel2 text-sm font-medium text-muted group-aria-selected:border-accent group-aria-selected:text-accent">
                 <Show when={result.kind === 'step'} fallback={<Icon name="layers" size={12} />}>
                   {pad2((result.stepIndex ?? 0) + 1)}
                 </Show>
               </span>
               <span class="search-item-body flex min-w-0 flex-1 flex-col gap-0.5">
-                <span class="search-item-top flex flex-wrap items-center gap-[5px]">
-                  <span class="cat-badge" data-cat={result.category}>
+                <span class="search-item-top flex flex-wrap items-center gap-2">
+                  <span
+                    class="cat-badge inline-flex min-w-8 items-center justify-center border border-line bg-panel2 px-2 py-1 text-xs font-medium tracking-wide whitespace-nowrap text-[var(--cat)] uppercase"
+                    data-cat={result.category}
+                  >
                     {result.category}
                   </span>
-                  <span class="search-item-kind text-[7.5px] leading-[1.3] tracking-[0.06em] whitespace-nowrap text-faint uppercase">
+                  <span class="search-item-kind text-xs whitespace-nowrap text-muted">
                     {result.kind === 'step'
                       ? `Step ${(result.stepIndex ?? 0) + 1} · ${result.lessonTitle}`
                       : 'Lesson'}
                   </span>
                 </span>
-                <span class="search-item-title text-[10px] leading-[1.4] font-bold tracking-[0.035em] text-ink">
+                <span class="search-item-title text-base leading-6 font-semibold text-ink">
                   {result.title}
                 </span>
-                <span class="search-item-sub line-clamp-1 text-[9px] leading-[1.45] text-muted">
+                <span class="search-item-sub line-clamp-2 text-sm leading-5 text-muted">
                   {result.subtitle}
                 </span>
               </span>
-              <Icon name="arrowRight" size={13} />
+              <Icon
+                class="mt-1 size-4 flex-none text-muted group-aria-selected:text-accent"
+                name="arrowRight"
+                size={16}
+              />
             </Button>
           </>
         )}
       </For>
       <Show when={props.loadingDn}>
-        <div class="search-group-label flex items-center justify-between gap-2 px-[7px] pt-2 pb-1 text-[7.5px] leading-[1.3] font-bold tracking-[0.1em] text-faint uppercase">
+        <div class="search-group-label flex items-center justify-between gap-3 px-2 py-2 text-xs font-semibold text-muted uppercase">
           <span>DN · DISTRIBUTED NETWORKS</span>
           <span>loading…</span>
         </div>
