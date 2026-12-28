@@ -1,3 +1,5 @@
+import { SpeedMenu, StageEmpty } from './components/states';
+import { Overview } from './components/overview';
 import { Sidebar } from './components/sidebar';
 import { render } from '@solidjs/web';
 import { SearchResults, Sequence, TimelineRows } from './components/dynamic';
@@ -514,10 +516,14 @@ function paintStageAndOverview(
     diagramHost.hidden = true;
     sequenceView.hidden = true;
     stageEmpty.hidden = false;
-    stageEmpty.innerHTML = UI.stageEmptyMarkup(track, dnStatus, dnSkipped, amtStatuses);
+    renderView(stageEmpty, () =>
+      StageEmpty({ track, dnStatus, dnSkipped, moduleStatuses: amtStatuses }),
+    );
   } else {
     stageEmpty.hidden = true;
-    stageEmpty.innerHTML = '';
+    mountedViews.get(stageEmpty)?.();
+    mountedViews.delete(stageEmpty);
+    stageEmpty.replaceChildren();
     if (view !== 'sequence') {
       diagramHost.hidden = false;
       sequenceView.hidden = true;
@@ -529,7 +535,9 @@ function paintStageAndOverview(
             const time = timelineBody.querySelector('.is-current .row-time');
             if (time) time.textContent = formatSeconds(player.duration);
             timeReadout.textContent = `${formatSeconds(player.elapsed)} / ${formatSeconds(player.duration)}`;
-            speedMenu.innerHTML = UI.speedMenuMarkupForBase(player.speed, player.baseDuration);
+            renderView(speedMenu, () =>
+              SpeedMenu({ currentSpeed: player.speed, baseMs: player.baseDuration }),
+            );
           });
           mapScene = scene;
           mapReduced = player.reducedMotion;
@@ -578,14 +586,16 @@ function paintStageAndOverview(
   // Overview
   const ovScroll = contentChanged ? 0 : overviewBody.scrollTop;
   const expanded = Array.from(overviewBody.querySelectorAll('details'), (el) => el.open);
-  overviewBody.innerHTML = UI.overviewMarkup({
-    track,
-    lesson,
-    stepIndex,
-    dnStatus,
-    dnSkipped,
-    moduleStatuses: amtStatuses,
-  });
+  renderView(overviewBody, () =>
+    Overview({
+      track,
+      lesson,
+      stepIndex,
+      dnStatus,
+      dnSkipped,
+      moduleStatuses: amtStatuses,
+    }),
+  );
   if (!contentChanged)
     overviewBody.querySelectorAll('details').forEach((el, i) => {
       el.open = !!expanded[i];
@@ -614,7 +624,9 @@ function paintStageAndOverview(
   // Speed menu + labels
   speedLabel.textContent = formatSpeed(player.speed);
   stageSpeedChip.textContent = formatSpeed(player.speed);
-  speedMenu.innerHTML = UI.speedMenuMarkupForBase(player.speed, player.baseDuration);
+  renderView(speedMenu, () =>
+    SpeedMenu({ currentSpeed: player.speed, baseMs: player.baseDuration }),
+  );
   paintPlayButtons();
   paintProgress(player.progress, player.elapsed, player.duration);
 }
