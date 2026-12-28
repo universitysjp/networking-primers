@@ -126,11 +126,9 @@ const speedMenu = byId('speed-menu');
 const speedLabel = byId('speed-label');
 const stageSpeedChip = byId('stage-speed-chip');
 const liveRegion = byId('live-region');
-const searchDialog = byId<HTMLDialogElement>('search-dialog');
 const searchInput = byId<HTMLInputElement>('search-input');
 const searchResultsEl = byId('search-results');
 const searchCountEl = byId('search-count');
-const shortcutsDialog = byId<HTMLDialogElement>('shortcuts-dialog');
 const themeToggle = byId('theme-toggle');
 const libraryToggle = byId('library-toggle');
 const timeReadout = byId('time-readout');
@@ -869,7 +867,7 @@ async function ensureDnLoaded(): Promise<void> {
   dnStatus = 'loading';
   dnSkipped = 0;
   if (track === 'dn' && !player.lesson) syncAll('ui');
-  else if (searchDialog.open) refreshSearchResults();
+  else if (UI.searchOpen()) refreshSearchResults();
 
   dnPromise = (async () => {
     let rawLessons: unknown;
@@ -928,7 +926,7 @@ async function ensureDnLoaded(): Promise<void> {
     } else {
       syncAll('ui');
     }
-    if (searchDialog.open) refreshSearchResults();
+    if (UI.searchOpen()) refreshSearchResults();
   })();
 
   return dnPromise;
@@ -1159,21 +1157,18 @@ function refreshSearchResults(resetActive = false): void {
 }
 
 function openSearch(): void {
-  if (searchDialog.open) return;
+  if (UI.searchOpen()) return;
   closeSpeedMenu();
   closeLibrary();
   searchInput.value = '';
   searchActiveIndex = 0;
   refreshSearchResults(true);
-  searchInput.setAttribute('aria-expanded', 'true');
-  searchDialog.showModal();
-  window.setTimeout(() => searchInput.focus(), 20);
+  UI.setSearchOpen(true);
   if (dnStatus === 'idle') void ensureDnLoaded();
 }
 
 function closeSearch(): void {
-  if (searchDialog.open) searchDialog.close();
-  searchInput.setAttribute('aria-expanded', 'false');
+  UI.setSearchOpen(false);
 }
 
 function moveSearchActive(delta: number): void {
@@ -1196,9 +1191,9 @@ function chooseSearchResult(index: number): void {
 }
 
 function openShortcuts(): void {
-  if (shortcutsDialog.open) return;
+  if (UI.shortcutsOpen()) return;
   closeSpeedMenu();
-  shortcutsDialog.showModal();
+  UI.setShortcutsOpen(true);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1391,24 +1386,6 @@ function bindEvents(): void {
       });
     }
   });
-  byId('search-close').addEventListener('click', closeSearch);
-  searchDialog.addEventListener('click', (event) => {
-    if (event.target === searchDialog) closeSearch();
-  });
-  searchDialog.addEventListener('close', () => {
-    searchInput.setAttribute('aria-expanded', 'false');
-    byId('search-open').focus({ preventScroll: true });
-  });
-
-  // Shortcuts dialog
-  byId('shortcuts-close').addEventListener('click', () => shortcutsDialog.close());
-  shortcutsDialog.addEventListener('click', (event) => {
-    if (event.target === shortcutsDialog) shortcutsDialog.close();
-  });
-  shortcutsDialog.addEventListener('close', () => {
-    byId('shortcuts-open').focus({ preventScroll: true });
-  });
-
   // Global keyboard shortcuts
   document.addEventListener('keydown', handleKeydown);
 
@@ -1469,9 +1446,9 @@ function setView(nextView: ViewMode): void {
 function handleKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented) return;
   const target = event.target instanceof Element ? event.target : null;
-  const inDialog = searchDialog.open || shortcutsDialog.open;
+  const inDialog = UI.searchOpen() || UI.shortcutsOpen();
   if (event.key === 'Escape') {
-    if (inDialog) return; // native dialog handles Esc
+    if (inDialog) return; // SDK dialog handles Esc
     // Let the SDK's layer handler dismiss the tip before exiting focus mode.
     if (diagramHost.querySelector('[data-inspect][data-open]')) return;
     if (speedMenuOpen) {

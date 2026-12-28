@@ -215,7 +215,7 @@ export function SearchResults(props: {
               </div>
             </Show>
             <Button
-              class={`search-item flex w-full items-start gap-[9px] rounded-[2px] border border-transparent p-2 text-left ${i() === props.activeIndex ? 'is-active' : ''}`}
+              class={`search-item flex h-auto w-full items-start gap-[9px] rounded-[2px] border border-transparent p-2 text-left ${i() === props.activeIndex ? 'is-active' : ''}`}
               type="button"
               role="option"
               aria-selected={i() === props.activeIndex ? 'true' : 'false'}

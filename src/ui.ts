@@ -15,7 +15,16 @@ export const BRAND_MARK = `
 
 const [selectedTrack, setSelectedTrack] = createSignal<TrackId>('amt');
 const [selectedView, setSelectedView] = createSignal<ViewMode>('map');
-export { setSelectedTrack, setSelectedView };
+const [searchOpen, setSearchOpen] = createSignal(false);
+const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
+export {
+  setSelectedTrack,
+  setSelectedView,
+  searchOpen,
+  setSearchOpen,
+  shortcutsOpen,
+  setShortcutsOpen,
+};
 
 export function mountShell(
   root: HTMLElement,
@@ -24,7 +33,20 @@ export function mountShell(
     onViewChange?: (view: ViewMode) => void;
   } = {},
 ): void {
-  render(() => Shell({ brandMark: BRAND_MARK, selectedTrack, selectedView, ...callbacks }), root);
+  render(
+    () =>
+      Shell({
+        brandMark: BRAND_MARK,
+        selectedTrack,
+        selectedView,
+        searchOpen,
+        setSearchOpen,
+        shortcutsOpen,
+        setShortcutsOpen,
+        ...callbacks,
+      }),
+    root,
+  );
 }
 
 export interface ModuleStatus {

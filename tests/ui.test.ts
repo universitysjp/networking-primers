@@ -299,10 +299,21 @@ describe('SDK tabs', () => {
     expect(root.querySelector('#workspace')?.getAttribute('role')).toBe('tabpanel');
     expect(root.querySelector('#view-tab-map')?.getAttribute('aria-controls')).toBe('stage-panel');
     expect(root.querySelector('#stage-panel')?.getAttribute('role')).toBe('tabpanel');
-    expect(root.querySelector('#search-input')?.getAttribute('role')).toBe('combobox');
-    expect(root.querySelector('#search-input')?.getAttribute('aria-controls')).toBe(
+    expect(document.querySelector('#search-input')?.getAttribute('role')).toBe('combobox');
+    expect(document.querySelector('#search-input')?.getAttribute('aria-controls')).toBe(
       'search-results',
     );
+    expect(document.querySelector('#search-input')?.getAttribute('aria-expanded')).toBe('false');
+
+    UI.setSearchOpen(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(UI.searchOpen()).toBe(true);
+    expect(document.querySelector('#search-input')?.getAttribute('aria-expanded')).toBe('true');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(UI.searchOpen()).toBe(false);
+    expect(document.querySelector('#search-input')?.getAttribute('aria-expanded')).toBe('false');
+
     root.querySelector<HTMLButtonElement>('[data-track-tab="dn"]')!.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(root.querySelector('[data-track-tab="dn"]')?.getAttribute('aria-selected')).toBe('true');

@@ -1,9 +1,13 @@
+import { Dialog, DialogBackdrop, DialogClose, DialogContent } from '@ui-sdk/solid/dialog';
 import { Tabs, TabsList, TabsTab } from '@ui-sdk/solid/tabs';
 import type { TrackId, ViewMode } from '../types';
 import { Button } from '@ui-sdk/solid/button';
 import { For } from 'solid-js';
 import { Header } from './header';
 import { Icon } from './icon';
+
+const viewTabClass =
+  'inline-flex h-7 items-center gap-1.5 px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap data-[selected]:border-accent data-[selected]:text-accent max-[639px]:px-2 max-[639px]:text-[8px]';
 
 const shortcutGroups: Array<{ title: string; rows: Array<[string, string[]]> }> = [
   {
@@ -46,6 +50,10 @@ export function Shell(props: {
   selectedView: () => ViewMode;
   onTrackChange?: (track: TrackId) => void;
   onViewChange?: (view: ViewMode) => void;
+  searchOpen: () => boolean;
+  setSearchOpen: (open: boolean) => void;
+  shortcutsOpen: () => boolean;
+  setShortcutsOpen: (open: boolean) => void;
 }) {
   return (
     <div
@@ -100,7 +108,7 @@ export function Shell(props: {
                   aria-label="Stage view"
                 >
                   <TabsTab
-                    class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
+                    class={viewTabClass}
                     type="button"
                     id="view-tab-map"
                     aria-controls="stage-panel"
@@ -111,7 +119,7 @@ export function Shell(props: {
                     <span>MAP</span>
                   </TabsTab>
                   <TabsTab
-                    class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
+                    class={viewTabClass}
                     type="button"
                     id="view-tab-diagram"
                     aria-controls="stage-panel"
@@ -122,7 +130,7 @@ export function Shell(props: {
                     <span>DIAGRAM</span>
                   </TabsTab>
                   <TabsTab
-                    class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
+                    class={viewTabClass}
                     type="button"
                     id="view-tab-sequence"
                     aria-controls="stage-panel"
@@ -418,8 +426,16 @@ export function Shell(props: {
 
       <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
 
-      <dialog class="atlas-dialog" id="search-dialog" aria-labelledby="search-title">
-        <div class="dialog-card">
+      <Dialog open={props.searchOpen()} onOpenChange={(open) => props.setSearchOpen(open)}>
+        <DialogBackdrop />
+        <DialogContent
+          keepMounted
+          class="w-[min(690px,calc(100vw-28px))] max-h-[86dvh] gap-0 overflow-hidden p-0 sm:max-h-[82dvh]"
+          id="search-dialog"
+          aria-labelledby="search-title"
+          initialFocus="#search-input"
+          finalFocus="#search-open"
+        >
           <div class="dialog-head">
             <span class="search-field">
               <Icon name="search" size={17} />
@@ -428,7 +444,7 @@ export function Shell(props: {
                 role="combobox"
                 aria-autocomplete="list"
                 aria-controls="search-results"
-                aria-expanded="false"
+                aria-expanded={props.searchOpen() ? 'true' : 'false'}
                 type="search"
                 placeholder="Search lessons, steps, sources…"
                 aria-label="Search lessons and steps"
@@ -439,14 +455,14 @@ export function Shell(props: {
             <span id="search-title" class="sr-only">
               Search Networking Primers
             </span>
-            <Button
+            <DialogClose
               class="icon-btn sm dialog-close"
               id="search-close"
               type="button"
               aria-label="Close search"
             >
               <Icon name="x" size={14} />
-            </Button>
+            </DialogClose>
           </div>
           <div
             class="search-results min-h-20 flex-1 overscroll-contain overflow-y-auto p-[7px]"
@@ -461,11 +477,19 @@ export function Shell(props: {
             </span>
             <span id="search-count"></span>
           </div>
-        </div>
-      </dialog>
+        </DialogContent>
+      </Dialog>
 
-      <dialog class="atlas-dialog" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
-        <div class="dialog-card narrow">
+      <Dialog open={props.shortcutsOpen()} onOpenChange={(open) => props.setShortcutsOpen(open)}>
+        <DialogBackdrop />
+        <DialogContent
+          keepMounted
+          class="w-[min(680px,calc(100vw-28px))] max-h-[86dvh] gap-0 overflow-hidden p-0 sm:max-h-[82dvh]"
+          id="shortcuts-dialog"
+          aria-labelledby="shortcuts-title"
+          initialFocus="content"
+          finalFocus="#shortcuts-open"
+        >
           <div class="dialog-head">
             <div>
               <h2 class="dialog-title" id="shortcuts-title">
@@ -473,14 +497,14 @@ export function Shell(props: {
               </h2>
               <p class="dialog-sub">Drive Networking Primers without leaving the keyboard</p>
             </div>
-            <Button
+            <DialogClose
               class="icon-btn sm dialog-close"
               id="shortcuts-close"
               type="button"
               aria-label="Close keyboard shortcuts"
             >
               <Icon name="x" size={14} />
-            </Button>
+            </DialogClose>
           </div>
           <div class="shortcuts-body min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4">
             <div class="shortcut-groups mt-3 grid grid-cols-1 gap-x-[26px] gap-y-4">
@@ -518,8 +542,8 @@ export function Shell(props: {
               any time to reopen this sheet.
             </p>
           </div>
-        </div>
-      </dialog>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -3,10 +3,8 @@ import type { TrackId } from '../types';
 import { Button } from '@ui-sdk/solid/button';
 import { Icon } from './icon';
 
-const iconButton =
-  'inline-flex size-9 shrink-0 items-center justify-center border border-line bg-panel text-ink transition-colors hover:bg-panel2 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-const trackButton =
-  'min-w-[68px] px-3 py-2 text-xs font-medium text-muted hover:bg-panel2 hover:text-ink aria-selected:bg-accent aria-selected:text-accentink';
+const trackTabClass =
+  'min-w-[68px] px-3 py-2 text-xs font-medium data-[selected]:border-accent data-[selected]:text-accent';
 
 export function Header(props: {
   brandMark: string;
@@ -35,12 +33,9 @@ export function Header(props: {
           if (value === 'amt' || value === 'dn') props.onTrackChange?.(value);
         }}
       >
-        <TabsList
-          class="flex shrink-0 items-center border border-line bg-panel p-0.5"
-          aria-label="Course track"
-        >
+        <TabsList class="flex shrink-0 items-center" aria-label="Course track">
           <TabsTab
-            class={trackButton}
+            class={trackTabClass}
             type="button"
             id="track-tab-amt"
             value="amt"
@@ -51,7 +46,7 @@ export function Header(props: {
             AMT
           </TabsTab>
           <TabsTab
-            class={trackButton}
+            class={trackTabClass}
             type="button"
             id="track-tab-dn"
             value="dn"
@@ -66,7 +61,7 @@ export function Header(props: {
       <div class="ml-auto flex items-center gap-1.5">
         <Button
           id="search-open"
-          class={`${iconButton} w-auto gap-2 px-2 text-muted`}
+          class="h-9 w-auto gap-2 px-2"
           type="button"
           aria-label="Search lessons and steps"
           aria-haspopup="dialog"
@@ -77,7 +72,7 @@ export function Header(props: {
         </Button>
         <Button
           id="library-toggle"
-          class={iconButton}
+          class="size-9 p-0"
           type="button"
           aria-label="Toggle lesson library"
           aria-pressed="false"
@@ -87,7 +82,7 @@ export function Header(props: {
         </Button>
         <Button
           id="shortcuts-open"
-          class={`${iconButton} hidden sm:inline-flex`}
+          class="hidden size-9 p-0 sm:inline-flex"
           type="button"
           aria-label="Keyboard shortcuts"
           aria-haspopup="dialog"
@@ -97,7 +92,7 @@ export function Header(props: {
         </Button>
         <Button
           id="theme-toggle"
-          class={iconButton}
+          class="size-9 p-0"
           type="button"
           aria-label="Switch colour theme"
           title="Light or dark theme (T)"

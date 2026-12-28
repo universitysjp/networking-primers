@@ -1,7 +1,7 @@
-import { icon } from '../icons';
+import { icon, type IconName } from '../icons';
 
 /** Phosphor icon markup is bundled at build time and never contains user input. */
-export function Icon(props: { name: string; size?: number; class?: string; hidden?: boolean }) {
+export function Icon(props: { name: IconName; size?: number; class?: string; hidden?: boolean }) {
   return (
     <span
       class={`inline-flex shrink-0 ${props.class ?? ''}`}

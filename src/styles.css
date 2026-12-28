@@ -48,19 +48,23 @@
   --cat-dn: #0b766f;
   --cat-amt: #1847cf;
 
-  /* UI SDK's default components consume these semantic ICTS app tokens. */
-  --ui-background: var(--bg);
+  --ui-background: var(--panel);
   --ui-foreground: var(--text);
   --ui-muted: var(--panel-2);
   --ui-muted-foreground: var(--muted);
   --ui-border: var(--border);
-  --ui-input: var(--border-strong);
+  --ui-input: var(--muted);
   --ui-primary: var(--accent);
   --ui-primary-foreground: var(--accent-ink);
   --ui-ring: var(--accent);
   --ui-ring-border: var(--accent);
   --ui-destructive: var(--hot);
+  --ui-overlay: rgb(2 8 20 / 60%);
+  --ui-shadow: 0 30px 90px -28px rgb(var(--shadow) / 60%);
   --ui-radius: 0px;
+  --ui-spacing: 0.25rem;
+  --ui-font-size: 0.8125rem;
+  --ui-line-height: 1.5;
   --ui-font-sans: 'Roboto Variable', sans-serif;
   --ui-font-mono: 'Roboto Mono Variable', monospace;
 }
@@ -595,18 +599,6 @@
     justify-content: center;
     width: 100%;
   }
-}
-
-.view-tab:hover {
-  background: var(--panel-2);
-  color: var(--text);
-}
-
-.view-tab[aria-selected='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 3px 10px -6px var(--accent);
 }
 
 .stage-body {
@@ -1215,46 +1207,6 @@
 /* Dialogs                                                             */
 /* ------------------------------------------------------------------ */
 
-dialog.atlas-dialog {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 9vh 14px 22px;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-}
-
-dialog.atlas-dialog[open] {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-dialog.atlas-dialog::backdrop {
-  background: color-mix(in srgb, #020814 60%, transparent);
-  backdrop-filter: blur(5px);
-}
-
-.dialog-card {
-  display: flex;
-  flex-direction: column;
-  width: min(690px, 100%);
-  max-height: 82dvh;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--panel);
-  box-shadow: 0 30px 90px -28px rgba(0, 0, 0, 0.6);
-}
-
-.dialog-card.narrow {
-  width: min(680px, 100%);
-}
-
 .dialog-head {
   display: flex;
   flex: none;
@@ -1439,11 +1391,6 @@ dialog.atlas-dialog::backdrop {
     padding: 0 7px 0 8px;
   }
 
-  .view-tab {
-    padding: 0 8px;
-    font-size: 8px;
-  }
-
   .stage-fig {
     max-width: 66px;
   }
@@ -1535,14 +1482,6 @@ dialog.atlas-dialog::backdrop {
 
   .overview-body {
     overflow: visible;
-  }
-
-  .dialog-card {
-    max-height: 86dvh;
-  }
-
-  dialog.atlas-dialog {
-    padding: 4vh 8px 12px;
   }
 }
 
@@ -1788,7 +1727,6 @@ dialog.atlas-dialog::backdrop {
 .lesson-item,
 .lesson-row,
 .step-link,
-.view-tab,
 .cat-badge,
 .kbd {
   border-radius: 0;
