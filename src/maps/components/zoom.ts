@@ -1,6 +1,6 @@
 import { definePrimitive } from '@ui-sdk/core';
 import { applyRenderAttrs, attrs, bind, releaseAttrs } from '@ui-sdk/core/renderer';
-import { icon } from '../../icons';
+import { icon } from '@/icons';
 
 export type ZoomAction = 'in' | 'out' | 'fit';
 export type ZoomMode = 'map' | 'diagram';

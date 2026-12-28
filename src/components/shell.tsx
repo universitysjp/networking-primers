@@ -1,6 +1,6 @@
 import { Dialog, DialogBackdrop, DialogClose, DialogContent } from '@ui-sdk/solid/dialog';
 import { Tabs, TabsList, TabsTab } from '@ui-sdk/solid/tabs';
-import type { TrackId, ViewMode } from '../types';
+import type { TrackId, ViewMode } from '@/types';
 import { Button } from '@ui-sdk/solid/button';
 import { For } from 'solid-js';
 import { Header } from './header';

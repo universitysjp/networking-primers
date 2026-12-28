@@ -1,4 +1,4 @@
-import { esc } from '../../util';
+import { esc } from '@/util';
 import { describeRoute } from '../descriptions';
 import type { Station, wire } from '../scene';
 import { defineElement } from './element';

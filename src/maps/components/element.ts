@@ -1,6 +1,6 @@
 import { bindLayer, definePrimitive, position } from '@ui-sdk/core';
 import { applyRenderAttrs, attrs, bind, releaseAttrs } from '@ui-sdk/core/renderer';
-import { esc } from '../../util';
+import { esc } from '@/util';
 
 type Copy = { title: string; description: string };
 type Mode = 'hover' | 'focus' | 'pinned' | null;

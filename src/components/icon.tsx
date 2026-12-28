@@ -1,4 +1,4 @@
-import { icon, type IconName } from '../icons';
+import { icon, type IconName } from '@/icons';
 
 /** Phosphor icon markup is bundled at build time and never contains user input. */
 export function Icon(props: { name: IconName; size?: number; class?: string; hidden?: boolean }) {

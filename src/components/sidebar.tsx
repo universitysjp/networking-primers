@@ -1,8 +1,8 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Show, Switch, Match } from 'solid-js';
 import { Icon } from './icon';
-import type { ModuleStatus, SidebarOptions } from '../ui';
-import { pad2 } from '../util';
+import type { ModuleStatus, SidebarOptions } from '@/components/types';
+import { pad2 } from '@/util';
 
 export function PendingModules(props: { statuses?: Record<string, ModuleStatus> }) {
   const pending = Object.values(props.statuses ?? {}).filter((entry) => entry.status !== 'ready');

@@ -1,5 +1,5 @@
-import type { Lesson } from './types';
-import { esc } from './util';
+import type { Lesson } from '@/types';
+import { esc } from '@/util';
 
 // DTP pairings are individually addressable so a copied link restores both selectors.
 const pairings = [

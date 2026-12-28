@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { loadAmtLessons } from '../amt/index.js';
-import { lessons, guides } from '../dn/index.js';
+import { loadAmtLessons } from '@/amt/index.js';
+import { lessons, guides } from '@/dn/index.js';
 import { guidedLesson } from '../src/guides';
 import { describeStation, describeSignal } from '../src/maps/descriptions';
 import { scenarioControls } from '../src/scenarios';

@@ -4,7 +4,7 @@ import {
   loadAmtLessons,
   normalizeAmtLesson,
   pendingGenerations,
-} from '../amt/index.js';
+} from '@/amt/index.js';
 
 const GEN_2G = AMT_GENERATIONS[0]!;
 

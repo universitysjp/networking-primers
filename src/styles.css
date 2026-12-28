@@ -7,9 +7,9 @@
 
 /* Tailwind scans every lesson module (AMT, shared visual helpers, DN) so
    utility classes authored in those folders are generated for production. */
-@source "../amt";
-@source "../shared";
-@source "../dn";
+@source "./amt";
+@source "./utils";
+@source "./dn";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

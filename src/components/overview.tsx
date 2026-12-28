@@ -1,8 +1,8 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Match, Show, Switch } from 'solid-js';
 import { Icon } from './icon';
-import type { OverviewOptions } from '../ui';
-import { factsFor, formatStepLabel } from '../util';
+import type { OverviewOptions } from '@/components/types';
+import { factsFor, formatStepLabel } from '@/util';
 import { PendingModules } from './sidebar';
 
 export function Overview(props: OverviewOptions) {

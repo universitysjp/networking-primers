@@ -1,6 +1,6 @@
 import { bindDrag } from '@ui-sdk/core';
-import { travelMs } from '../../shared/motion.js';
-import { esc } from '../util';
+import { travelMs } from '@/utils/motion.js';
+import { esc } from '@/util';
 import { ArrowMarker } from './components/arrow';
 import { mountInspection } from './components/element';
 import { NetworkLink } from './components/link';

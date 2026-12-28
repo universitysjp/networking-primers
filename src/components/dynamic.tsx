@@ -1,15 +1,15 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import { Icon } from './icon';
-import type { Lesson } from '../types';
-import type { SearchResult } from '../ui';
+import type { SearchResult } from '@/components/types';
+import type { Lesson } from '@/types';
 import {
   computeStepDuration,
   DEFAULT_BASE_DURATION,
   formatSeconds,
   formatStepLabel,
   pad2,
-} from '../util';
+} from '@/util';
 
 export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; speed: number }) {
   const lesson = props.lesson;

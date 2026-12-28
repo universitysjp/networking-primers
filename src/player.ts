@@ -1,5 +1,5 @@
-import type { DiagramOptions, Lesson } from './types';
-import { clamp, computeStepDuration, DEFAULT_BASE_DURATION } from './util';
+import type { DiagramOptions, Lesson } from '@/types';
+import { clamp, computeStepDuration, DEFAULT_BASE_DURATION } from '@/util';
 
 export type PlayerChangeReason =
   | 'lesson'

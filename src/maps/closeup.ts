@@ -1,6 +1,6 @@
-import { travelMs } from '../../shared/motion.js';
-import type { DiagramOptions } from '../types';
-import { esc } from '../util';
+import { travelMs } from '@/utils/motion.js';
+import type { DiagramOptions } from '@/types';
+import { esc } from '@/util';
 import { ArrowMarker } from './components/arrow';
 import { device } from './devices';
 import type { Hop, Point, Scene, Station } from './scene';

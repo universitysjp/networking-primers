@@ -1,8 +1,8 @@
-import type { DiagramOptions } from '../types';
-import { esc } from '../util';
+import type { DiagramOptions } from '@/types';
+import { esc } from '@/util';
 import { device } from './devices';
 import type { Point, Scene, Station } from './scene';
-import { travelMs } from '../../shared/motion.js';
+import { travelMs } from '@/utils/motion.js';
 import './gsm-overview.css';
 
 type NodeId =

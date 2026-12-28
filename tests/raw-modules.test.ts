@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
-import { rawModulePlugins } from '../build/raw-modules';
+import { rawModulePlugins } from '../tools/build/raw-modules';
 
 type Request = { method?: string; url?: string };
 type Response = {
@@ -55,12 +55,12 @@ afterEach(() => {
 describe('raw module build plugins', () => {
   it('serves raw and typed modules, blocks symlink escapes, and treats missing roots as 404', async () => {
     const root = tempRoot();
-    mkdirSync(join(root, 'dn'));
-    writeFileSync(join(root, 'dn', 'index.js'), 'export const lessons = [];');
-    writeFileSync(join(root, 'dn', 'typed.ts'), 'export const answer: number = 42;');
+    mkdirSync(join(root, 'src', 'dn'), { recursive: true });
+    writeFileSync(join(root, 'src', 'dn', 'index.js'), 'export const lessons = [];');
+    writeFileSync(join(root, 'src', 'dn', 'typed.ts'), 'export const answer: number = 42;');
     const outside = join(root, 'private.js');
     writeFileSync(outside, 'private');
-    symlinkSync(outside, join(root, 'dn', 'outside.js'));
+    symlinkSync(outside, join(root, 'src', 'dn', 'outside.js'));
 
     const handler = serveHandler(root);
     const result = await request(handler, '/dn/index.js?raw=1');
@@ -72,27 +72,30 @@ describe('raw module build plugins', () => {
     expect(typed.response.body?.toString()).toContain('answer = 42');
     expect(typed.response.headers['Content-Type']).toBe('text/javascript; charset=utf-8');
     expect((await request(handler, '/dn/outside.js')).response.statusCode).toBe(403);
-    expect((await request(handler, '/shared/icons.js')).response.statusCode).toBe(404);
+    expect((await request(handler, '/utils/diagram-icons.js')).response.statusCode).toBe(404);
   });
 
   it('copies raw files and compiles TypeScript to browser JS paths', async () => {
     const root = tempRoot();
     const output = join(root, 'output');
-    mkdirSync(join(root, 'shared'));
-    writeFileSync(join(root, 'shared', 'icons.js'), 'export const icon = () => null;');
-    writeFileSync(join(root, 'shared', '.DS_Store'), 'ignore');
-    writeFileSync(join(root, 'shared', 'typed.ts'), 'export const answer: number = 42;');
+    mkdirSync(join(root, 'src', 'utils'), { recursive: true });
+    writeFileSync(
+      join(root, 'src', 'utils', 'diagram-icons.js'),
+      'export const icon = () => null;',
+    );
+    writeFileSync(join(root, 'src', 'utils', '.DS_Store'), 'ignore');
+    writeFileSync(join(root, 'src', 'utils', 'typed.ts'), 'export const answer: number = 42;');
     const [, plugin] = rawModulePlugins(root, output);
 
     if (!plugin) throw new Error('copy plugin was not created');
     await (plugin.closeBundle as unknown as () => Promise<void>)();
 
-    expect(readFileSync(join(output, 'shared', 'icons.js'), 'utf8')).toBe(
+    expect(readFileSync(join(output, 'utils', 'diagram-icons.js'), 'utf8')).toBe(
       'export const icon = () => null;',
     );
-    expect(readFileSync(join(output, 'shared', 'typed.js'), 'utf8')).toContain('answer = 42');
-    expect(() => readFileSync(join(output, 'shared', 'typed.ts'))).toThrow();
-    expect(() => readFileSync(join(output, 'shared', '.DS_Store'))).toThrow();
+    expect(readFileSync(join(output, 'utils', 'typed.js'), 'utf8')).toContain('answer = 42');
+    expect(() => readFileSync(join(output, 'utils', 'typed.ts'))).toThrow();
+    expect(() => readFileSync(join(output, 'utils', '.DS_Store'))).toThrow();
     expect(() => readFileSync(join(output, 'dn', 'index.js'))).toThrow();
   });
 });

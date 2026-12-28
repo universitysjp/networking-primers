@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { content } from '../dn/content/vlans.js';
+import { content } from '@/dn/content/vlans.js';
 import { scenarioControls } from '../src/scenarios';
 
 describe('Scenario controls', () => {

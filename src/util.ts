@@ -1,4 +1,4 @@
-import type { Lesson, LessonFact, LessonStep, TrackId } from './types';
+import type { Lesson, LessonFact, LessonStep, TrackId } from '@/types';
 
 export const DEFAULT_BASE_DURATION = 6500;
 

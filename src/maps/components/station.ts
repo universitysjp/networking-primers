@@ -1,4 +1,4 @@
-import { esc } from '../../util';
+import { esc } from '@/util';
 import { describeStation } from '../descriptions';
 import { device, type Device } from '../devices';
 import type { Station } from '../scene';

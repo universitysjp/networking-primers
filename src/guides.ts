@@ -1,15 +1,15 @@
-import type { Lesson, LessonStep } from './types';
-import { maps } from './maps/map';
-import { gsmOverview } from './maps/gsm';
-import { renderGsmOverview } from './maps/gsm-overview';
-import { renderCloseup } from './maps/closeup';
-import { portrait, route, scene, type Scene } from './maps/scene';
+import type { Lesson, LessonStep } from '@/types';
+import { maps } from '@/maps/map';
+import { gsmOverview } from '@/maps/gsm';
+import { renderGsmOverview } from '@/maps/gsm-overview';
+import { renderCloseup } from '@/maps/closeup';
+import { portrait, route, scene, type Scene } from '@/maps/scene';
 
 type Introduction = LessonStep & { base: number };
 type Closeup = Introduction & { path: string; labels: string[] };
 export type Guide = { overview: Introduction; build: Closeup[]; explore: number[] };
 
-const mobile = import.meta.glob<Guide>('../amt/guide/*.ts', { eager: true, import: 'guide' });
+const mobile = import.meta.glob<Guide>('./amt/guide/*.ts', { eager: true, import: 'guide' });
 
 // Reuse the authored devices, including their lesson-specific inspection text.
 // Each step adds just one exchange; previous links stay visible for context.
@@ -34,7 +34,7 @@ function closeup(source: Scene, step: Closeup): Scene {
 
 export function guidedLesson(
   lesson: Lesson,
-  guide = mobile[`../amt/guide/${lesson.id}.ts`],
+  guide = mobile[`./amt/guide/${lesson.id}.ts`],
 ): Lesson {
   const originals = maps[lesson.id];
   if (!guide || !originals) return lesson;

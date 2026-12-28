@@ -12,8 +12,8 @@ function markup(view: () => JSX.Element): string {
   return html;
 }
 const views = {
-  sidebarMarkup: (options: UI.SidebarOptions) => markup(() => Sidebar(options)),
-  overviewMarkup: (options: UI.OverviewOptions) => markup(() => Overview(options)),
+  sidebarMarkup: (options: SidebarOptions) => markup(() => Sidebar(options)),
+  overviewMarkup: (options: OverviewOptions) => markup(() => Overview(options)),
   timelineRowsMarkup: (lesson: Lesson | null, stepIndex: number, speed: number) =>
     markup(() => TimelineRows({ lesson, stepIndex, speed })),
   sequenceMarkup: (lesson: Lesson, stepIndex: number, category: string, durationMs: number) =>
@@ -21,13 +21,13 @@ const views = {
   speedMenuMarkupForBase: (currentSpeed: number, baseMs: number) =>
     markup(() => SpeedMenu({ currentSpeed, baseMs })),
   stageEmptyMarkup: (
-    track: UI.SidebarOptions['track'],
-    dnStatus: UI.SidebarOptions['dnStatus'],
+    track: SidebarOptions['track'],
+    dnStatus: SidebarOptions['dnStatus'],
     dnSkipped: number,
-    moduleStatuses?: Record<string, UI.ModuleStatus>,
+    moduleStatuses?: Record<string, ModuleStatus>,
   ) => markup(() => StageEmpty({ track, dnStatus, dnSkipped, moduleStatuses })),
   searchResultsMarkup: (
-    results: UI.SearchResult[],
+    results: SearchResult[],
     activeIndex: number,
     query: string,
     loadingDn: boolean,
@@ -35,8 +35,14 @@ const views = {
   ) => markup(() => SearchResults({ results, activeIndex, query, loadingDn, counts })),
 };
 import { describe, expect, it } from 'vite-plus/test';
-import type { Lesson } from '../src/types';
-import * as UI from '../src/ui';
+import type { Lesson } from '@/types';
+import type {
+  ModuleStatus,
+  OverviewOptions,
+  SearchResult,
+  SidebarOptions,
+} from '@/components/types';
+import * as UI from '@/app/ui';
 
 const baseLesson: Lesson = {
   id: '2g',
@@ -60,7 +66,7 @@ const baseLesson: Lesson = {
 };
 
 describe('pending AMT module handling', () => {
-  const statuses: Record<string, UI.ModuleStatus> = {
+  const statuses: Record<string, ModuleStatus> = {
     '2g': { status: 'ready', label: '2G', file: '2g.js' },
     '3g': {
       status: 'pending',
@@ -84,7 +90,7 @@ describe('pending AMT module handling', () => {
       ['AMT', 'DN'],
     );
     expect(root.querySelector('#gen-lens, .brand-sub, #track-note')).toBeNull();
-    const options: UI.SidebarOptions = {
+    const options: SidebarOptions = {
       track: 'amt',
       lessons: [baseLesson, { ...baseLesson, id: '3g' }],
       collapsed: false,

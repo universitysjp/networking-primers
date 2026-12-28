@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTab } from '@ui-sdk/solid/tabs';
-import type { TrackId } from '../types';
+import type { TrackId } from '@/types';
 import { Button } from '@ui-sdk/solid/button';
 import { Icon } from './icon';
 

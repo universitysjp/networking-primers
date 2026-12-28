@@ -1,8 +1,8 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import { Icon } from './icon';
-import type { SidebarOptions } from '../ui';
-import { computeStepDuration, formatSpeed, SPEED_OPTIONS } from '../util';
+import type { SidebarOptions } from '@/components/types';
+import { computeStepDuration, formatSpeed, SPEED_OPTIONS } from '@/util';
 import { PendingModules } from './sidebar';
 
 export function SpeedMenu(props: { currentSpeed: number; baseMs: number }) {
