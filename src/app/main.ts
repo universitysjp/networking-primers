@@ -78,7 +78,7 @@ const GEN_ACCENTS: Record<ThemeName, Record<string, string>> = {
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Networking Primers root element #app was not found');
 const appRoot: HTMLElement = root;
-UI.mountShell(appRoot, { onTrackChange: switchTrack, onViewChange: setView });
+const ui = UI.mountShell(appRoot, { onTrackChange: switchTrack, onViewChange: setView });
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -675,7 +675,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   applyDiagramTokens(lesson);
 
   // Topbar state
-  UI.setSelectedTrack(track);
+  ui.setSelectedTrack(track);
 
   // Library toggle state
   const isDrawerViewport = window.matchMedia('(max-width: 1239px)').matches;
@@ -688,7 +688,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   renderSidebar({ contentChanged });
 
   // View tabs and focus buttons
-  UI.setSelectedView(view);
+  ui.setSelectedView(view);
   const focusBtn = byId('stage-focus-btn');
   focusBtn.setAttribute('aria-pressed', String(focus));
   focusBtn.setAttribute('aria-label', focus ? 'Exit diagram only' : 'Diagram only');
@@ -864,7 +864,7 @@ async function ensureDnLoaded(): Promise<void> {
   dnStatus = 'loading';
   dnSkipped = 0;
   if (track === 'dn' && !player.lesson) syncAll('ui');
-  else if (UI.searchOpen()) refreshSearchResults();
+  else if (ui.searchOpen()) refreshSearchResults();
 
   dnPromise = (async () => {
     let rawLessons: unknown;
@@ -923,7 +923,7 @@ async function ensureDnLoaded(): Promise<void> {
     } else {
       syncAll('ui');
     }
-    if (UI.searchOpen()) refreshSearchResults();
+    if (ui.searchOpen()) refreshSearchResults();
   })();
 
   return dnPromise;
@@ -1154,18 +1154,18 @@ function refreshSearchResults(resetActive = false): void {
 }
 
 function openSearch(): void {
-  if (UI.searchOpen()) return;
+  if (ui.searchOpen()) return;
   closeSpeedMenu();
   closeLibrary();
   searchInput.value = '';
   searchActiveIndex = 0;
   refreshSearchResults(true);
-  UI.setSearchOpen(true);
+  ui.setSearchOpen(true);
   if (dnStatus === 'idle') void ensureDnLoaded();
 }
 
 function closeSearch(): void {
-  UI.setSearchOpen(false);
+  ui.setSearchOpen(false);
 }
 
 function moveSearchActive(delta: number): void {
@@ -1188,9 +1188,9 @@ function chooseSearchResult(index: number): void {
 }
 
 function openShortcuts(): void {
-  if (UI.shortcutsOpen()) return;
+  if (ui.shortcutsOpen()) return;
   closeSpeedMenu();
-  UI.setShortcutsOpen(true);
+  ui.setShortcutsOpen(true);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1430,6 +1430,7 @@ function bindEvents(): void {
   window.addEventListener('beforeunload', () => {
     cleanupCurrent();
     player.destroy();
+    ui.dispose();
   });
 }
 
@@ -1443,7 +1444,7 @@ function setView(nextView: ViewMode): void {
 function handleKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented) return;
   const target = event.target instanceof Element ? event.target : null;
-  const inDialog = UI.searchOpen() || UI.shortcutsOpen();
+  const inDialog = ui.searchOpen() || ui.shortcutsOpen();
   if (event.key === 'Escape') {
     if (inDialog) return; // SDK dialog handles Esc
     // Let the SDK's layer handler dismiss the tip before exiting focus mode.

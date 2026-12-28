@@ -13,27 +13,19 @@ export const BRAND_MARK = `
   <path d="M9.5 27.2 19 22l9.5 5.2M6 9.5h4M28 28.5h4M6 28.5h3M29 9.5h3" stroke="var(--accent)" stroke-width="1" opacity=".55"/>
 </svg>`;
 
-const [selectedTrack, setSelectedTrack] = createSignal<TrackId>('amt');
-const [selectedView, setSelectedView] = createSignal<ViewMode>('map');
-const [searchOpen, setSearchOpen] = createSignal(false);
-const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
-export {
-  setSelectedTrack,
-  setSelectedView,
-  searchOpen,
-  setSearchOpen,
-  shortcutsOpen,
-  setShortcutsOpen,
-};
-
 export function mountShell(
   root: HTMLElement,
   callbacks: {
     onTrackChange?: (track: TrackId) => void;
     onViewChange?: (view: ViewMode) => void;
   } = {},
-): void {
-  render(
+) {
+  const [selectedTrack, setSelectedTrack] = createSignal<TrackId>('amt');
+  const [selectedView, setSelectedView] = createSignal<ViewMode>('map');
+  const [searchOpen, setSearchOpen] = createSignal(false);
+  const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
+
+  const dispose = render(
     () =>
       Shell({
         brandMark: BRAND_MARK,
@@ -47,4 +39,13 @@ export function mountShell(
       }),
     root,
   );
+  return {
+    setSelectedTrack,
+    setSelectedView,
+    searchOpen,
+    setSearchOpen,
+    shortcutsOpen,
+    setShortcutsOpen,
+    dispose,
+  };
 }

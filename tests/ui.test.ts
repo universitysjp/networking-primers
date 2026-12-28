@@ -85,11 +85,12 @@ describe('pending AMT module handling', () => {
 
   it('keeps the track switch and uses lesson rows for navigation', () => {
     const root = document.createElement('div');
-    UI.mountShell(root);
+    const shell = UI.mountShell(root);
     expect(Array.from(root.querySelectorAll('[data-track-tab]'), (tab) => tab.textContent)).toEqual(
       ['AMT', 'DN'],
     );
     expect(root.querySelector('#gen-lens, .brand-sub, #track-note')).toBeNull();
+    shell.dispose();
     const options: SidebarOptions = {
       track: 'amt',
       lessons: [baseLesson, { ...baseLesson, id: '3g' }],
@@ -113,7 +114,7 @@ describe('pending AMT module handling', () => {
 
   it('keeps shell actions available through the Solid header buttons', () => {
     const root = document.createElement('div');
-    UI.mountShell(root);
+    const shell = UI.mountShell(root);
     const search = root.querySelector<HTMLButtonElement>('#search-open');
     const track = root.querySelector<HTMLButtonElement>('[data-track-tab="dn"]');
     expect(search).not.toBeNull();
@@ -126,6 +127,7 @@ describe('pending AMT module handling', () => {
     expect(clicks).toBe(1);
     track?.setAttribute('aria-selected', 'true');
     expect(track?.getAttribute('aria-selected')).toBe('true');
+    shell.dispose();
   });
 
   it('shows pending module details in the library when no AMT lesson is loaded', () => {
@@ -292,13 +294,37 @@ describe('search results markup', () => {
   });
 });
 
+describe('shell lifecycle', () => {
+  it('keeps state independent for each mount and disposes its DOM', async () => {
+    const firstRoot = document.createElement('div');
+    const secondRoot = document.createElement('div');
+    const first = UI.mountShell(firstRoot);
+    const second = UI.mountShell(secondRoot);
+
+    first.setSelectedTrack('dn');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(firstRoot.querySelector('[data-track-tab="dn"]')?.getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(secondRoot.querySelector('[data-track-tab="amt"]')?.getAttribute('aria-selected')).toBe(
+      'true',
+    );
+
+    first.dispose();
+    expect(firstRoot.childElementCount).toBe(0);
+    expect(secondRoot.querySelector('[data-track-tab="amt"]')).not.toBeNull();
+    second.dispose();
+  });
+});
+
 describe('SDK tabs', () => {
   it('routes selection changes through the controlled track and view state', async () => {
     const root = document.createElement('div');
     document.body.append(root);
-    UI.setSelectedTrack('amt');
-    UI.setSelectedView('map');
-    UI.mountShell(root, { onTrackChange: UI.setSelectedTrack, onViewChange: UI.setSelectedView });
+    const shell = UI.mountShell(root, {
+      onTrackChange: (track) => shell.setSelectedTrack(track),
+      onViewChange: (view) => shell.setSelectedView(view),
+    });
     expect(root.querySelector('[data-track-tab="amt"]')?.getAttribute('aria-controls')).toBe(
       'workspace',
     );
@@ -311,13 +337,13 @@ describe('SDK tabs', () => {
     );
     expect(document.querySelector('#search-input')?.getAttribute('aria-expanded')).toBe('false');
 
-    UI.setSearchOpen(true);
+    shell.setSearchOpen(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(UI.searchOpen()).toBe(true);
+    expect(shell.searchOpen()).toBe(true);
     expect(document.querySelector('#search-input')?.getAttribute('aria-expanded')).toBe('true');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(UI.searchOpen()).toBe(false);
+    expect(shell.searchOpen()).toBe(false);
     expect(document.querySelector('#search-input')?.getAttribute('aria-expanded')).toBe('false');
 
     root.querySelector<HTMLButtonElement>('[data-track-tab="dn"]')!.click();
@@ -328,7 +354,7 @@ describe('SDK tabs', () => {
     expect(
       root.querySelector('#view-tabs [data-view="sequence"]')?.getAttribute('aria-selected'),
     ).toBe('true');
-    UI.setSelectedView('diagram');
+    shell.setSelectedView('diagram');
     await new Promise((resolve) => setTimeout(resolve, 0));
     const diagram = root.querySelector<HTMLButtonElement>('#view-tabs [data-view="diagram"]')!;
     diagram.focus();
@@ -337,11 +363,12 @@ describe('SDK tabs', () => {
     expect(
       root.querySelector('#view-tabs [data-view="sequence"]')?.getAttribute('aria-selected'),
     ).toBe('true');
-    UI.setSelectedView('diagram');
+    shell.setSelectedView('diagram');
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(
       root.querySelector('#view-tabs [data-view="diagram"]')?.getAttribute('aria-selected'),
     ).toBe('true');
+    shell.dispose();
     root.remove();
   });
 });
