@@ -4,7 +4,7 @@ import { travelMs } from '../../shared/motion.js';
 type Flow = { start: number; tone: string };
 type FlowSlot = { start: number; duration: number };
 type LessonContent = { steps: { title: string; description: string }[] };
-type DrawFlow = (label: string, d: string, start?: number, end?: number, tone?: string) => string;
+export type DrawFlow = (label: string, d: string, start?: number, end?: number, tone?: string) => string;
 type MotionApi = {
   qa: (selector: string) => SVGElement[];
   q: (selector: string) => SVGPathElement;

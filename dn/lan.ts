@@ -1,4 +1,5 @@
 import { content } from './content/lan.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 import { at, blockMark, pcIcon, rect, tag, txt, wire } from './lib/kit.js';
 
@@ -24,6 +25,8 @@ const BANDS = {
   distribution: { title: 'DISTRIBUTION', fact: 'Combines traffic', y: 192 },
   access: { title: 'ACCESS', fact: 'Connects users', y: 348 },
 };
+
+type Tier = keyof typeof BANDS;
 
 const USERS = { y: 496, h: 96 };
 
@@ -53,14 +56,14 @@ const DEVICE = {
 
 const STROKE_INK = `stroke="${V.text}" stroke-opacity=".76" stroke-width="1.8" stroke-linejoin="round"`;
 
-function topGlyph(cx, ty) {
+function topGlyph(cx: number, ty: number) {
   return `<g fill="none" stroke="${V.accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
       <path d="M${cx - 27} ${ty - 8} H${cx + 21} M${cx + 15} ${ty - 13} L${cx + 22} ${ty - 8} L${cx + 15} ${ty - 3}"/>
       <path d="M${cx + 27} ${ty + 8} H${cx - 21} M${cx - 15} ${ty + 3} L${cx - 22} ${ty + 8} L${cx - 15} ${ty + 13}"/>
     </g>`;
 }
 
-function isoSwitch(tier) {
+function isoSwitch(tier: Tier) {
   const { cx, ty, rx, ry, h } = DEVICE[tier];
   const left = `M${cx - rx} ${ty} L${cx} ${ty + ry} L${cx} ${ty + ry + h} L${cx - rx} ${ty + h} Z`;
   const right = `M${cx + rx} ${ty} L${cx} ${ty + ry} L${cx} ${ty + ry + h} L${cx + rx} ${ty + h} Z`;
@@ -92,7 +95,7 @@ function isoSwitch(tier) {
   `;
 }
 
-function bandCard(tier) {
+function bandCard(tier: Tier) {
   const { title, fact, y } = BANDS[tier];
   return `
     <rect x="74" y="${y + 5}" width="856" height="120" rx="18" fill="#0f172a" fill-opacity="0.06"/>
@@ -103,7 +106,7 @@ function bandCard(tier) {
   `;
 }
 
-function ghostBand(tier) {
+function ghostBand(tier: Tier) {
   const { title, fact, y } = BANDS[tier];
   return `
     ${rect(72, y, 856, 120, { rx: 18, fill: 'panel', stroke: 'border', sw: 1.4, dash: '7 8', fo: 0.32, so: 0.75 })}
@@ -112,7 +115,7 @@ function ghostBand(tier) {
   `;
 }
 
-function layerStation(tier) {
+function layerStation(tier: Tier) {
   const d = DEVICE[tier];
   return station(
     d.id,
@@ -120,7 +123,7 @@ function layerStation(tier) {
   );
 }
 
-function ghostStation(tier) {
+function ghostStation(tier: Tier) {
   const d = DEVICE[tier];
   return station(
     d.id,
@@ -143,7 +146,7 @@ function usersZone() {
 }
 
 /* Move a cut wire: two rose dashes with a blocked ring between them. */
-function cutWire(x, yTop, yBottom) {
+function cutWire(x: number, yTop: number, yBottom: number) {
   const mid = (yTop + yBottom) / 2;
   return {
     wire: `<path d="M${x} ${yTop} L${x} ${mid - 11} M${x} ${mid + 13} L${x} ${yBottom}" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/>`,
@@ -151,13 +154,13 @@ function cutWire(x, yTop, yBottom) {
   };
 }
 
-function drawLan(i, flow) {
+function drawLan(i: number, flow: DrawFlow) {
   const hasDistribution = i >= 1;
   const hasCore = i >= 2;
   const solid = { access: true, distribution: hasDistribution, core: hasCore };
 
   let sceneSvg = '';
-  for (const tier of ['core', 'distribution', 'access']) {
+  for (const tier of ['core', 'distribution', 'access'] as const) {
     if (solid[tier]) {
       const t = tier === 'access' ? 0.02 : tier === 'distribution' ? 0.05 : 0.08;
       sceneSvg += at(`${bandCard(tier)}${layerStation(tier)}`, t);
