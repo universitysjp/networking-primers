@@ -1,14 +1,26 @@
+import type { DiagramOptions } from '../src/types';
+
+type MotionContext = Partial<DiagramOptions> & {
+  defaultBaseMs?: number;
+  explicitDuration?: boolean;
+  fallbackDurMs?: number;
+  durMs?: number;
+  animate?: boolean;
+  frozen?: boolean;
+  timeS?: number;
+};
+
 import { travelMs } from '../shared/motion.js';
 
-const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
-const mod1 = (value) => ((value % 1) + 1) % 1;
+const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
+const mod1 = (value: number) => ((value % 1) + 1) % 1;
 
 /**
  * Shared animation clock for the AMT SVG renderers.
  * options.duration is real step time at the current speed; options.speed is
  * applied to travel times, never to distances.
  */
-export function motionState(options, baseDurationMs) {
+export function motionState(options: Partial<DiagramOptions>, baseDurationMs: number) {
   const o = options || {};
   const speed = clamp(Number(o.speed) > 0 ? Number(o.speed) : 1, 0.1, 10);
   const raw = Number(o.duration);
@@ -30,7 +42,7 @@ export function motionState(options, baseDurationMs) {
 }
 
 /** Current fraction of the mounted step, read back from the SVG clock when available. */
-export function liveProgress(container, durS, fallback = 0) {
+export function liveProgress(container: Element, durS: number, fallback = 0) {
   try {
     const svg = container?.querySelector?.('svg');
     if (svg && typeof svg.getCurrentTime === 'function' && durS > 0) {
@@ -43,10 +55,10 @@ export function liveProgress(container, durS, fallback = 0) {
   return clamp(Number(fallback) || 0, 0, 1);
 }
 
-const LENGTH_CACHE = new Map();
+const LENGTH_CACHE = new Map<string, number>();
 
 /** Distance of an SVG path string in user units. */
-export function pathLength(d) {
+export function pathLength(d: string) {
   if (!d) return 0;
   const cached = LENGTH_CACHE.get(d);
   if (cached !== undefined) return cached;
@@ -58,15 +70,15 @@ export function pathLength(d) {
   let sx = 0;
   let sy = 0;
   let total = 0;
-  const next = () => parseFloat(toks[i++]);
-  const line = (x, y) => {
+  const next = () => parseFloat(toks[i++]!);
+  const line = (x: number, y: number) => {
     total += Math.hypot(x - cx, y - cy);
     cx = x;
     cy = y;
   };
   const steps = 24;
   while (i < toks.length) {
-    if (/[A-Za-z]/.test(toks[i])) cmd = toks[i++].toUpperCase();
+    if (/[A-Za-z]/.test(toks[i]!)) cmd = toks[i++]!.toUpperCase();
     if (cmd === 'M') {
       cx = next();
       cy = next();
@@ -129,9 +141,9 @@ export function pathLength(d) {
   return total;
 }
 
-function matrixScale(node) {
+function matrixScale(node: SVGGraphicsElement | SVGSVGElement | null) {
   if (!node) return 0;
-  for (const method of ['getCTM', 'getScreenCTM']) {
+  for (const method of ['getCTM', 'getScreenCTM'] as const) {
     try {
       if (typeof node[method] !== 'function') continue;
       const m = node[method]();
@@ -145,7 +157,7 @@ function matrixScale(node) {
   return 0;
 }
 
-function viewBoxScale(svg) {
+function viewBoxScale(svg: SVGSVGElement) {
   const raw = svg?.getAttribute?.('viewBox');
   if (!raw) return 0;
   const parts = raw
@@ -167,11 +179,11 @@ function viewBoxScale(svg) {
   return w > 0 && h > 0 ? Math.min(w / parts[2], h / parts[3]) : 0;
 }
 
-function scaleOf(node, svg) {
+function scaleOf(node: SVGGraphicsElement | SVGSVGElement | null, svg: SVGSVGElement) {
   return matrixScale(node) || matrixScale(svg) || viewBoxScale(svg) || 1;
 }
 
-function elementCssLength(target, svg) {
+function elementCssLength(target: SVGGeometryElement, svg: SVGSVGElement) {
   let user = 0;
   try {
     if (typeof target.getTotalLength === 'function') user = target.getTotalLength();
@@ -182,7 +194,7 @@ function elementCssLength(target, svg) {
   return Math.max(0, user * scaleOf(target, svg));
 }
 
-function motionCssLength(el, svg) {
+function motionCssLength(el: Element, svg: SVGSVGElement) {
   const mpath = Array.from(el.children || []).find(
     (child) => child.tagName?.toLowerCase() === 'mpath',
   );
@@ -195,19 +207,22 @@ function motionCssLength(el, svg) {
         : '');
     if (href && href.charAt(0) === '#') {
       const id = href.slice(1).replace(/["\\]/g, '\\$&');
-      const target = svg.querySelector?.(`[id="${id}"]`);
+      const target = svg.querySelector<SVGGeometryElement>(`[id="${id}"]`);
       if (target) return elementCssLength(target, svg);
     }
     return 0;
   }
   const d = el.getAttribute('path');
   if (!d) return 0;
-  return Math.max(0, pathLength(d) * scaleOf(el.parentElement || svg, svg));
+  return Math.max(
+    0,
+    pathLength(d) * scaleOf((el.parentElement as SVGGraphicsElement | null) || svg, svg),
+  );
 }
 
-const isSequence = (el) => el.getAttribute('data-motion') === 'sequence';
+const isSequence = (el: Element) => el.getAttribute('data-motion') === 'sequence';
 
-function sequenceItems(seqs, svg, authoredBaseMs) {
+function sequenceItems(seqs: Element[], svg: SVGSVGElement, authoredBaseMs: number) {
   const base = Number(authoredBaseMs) || 8400;
   return seqs
     .map((el, order) => {
@@ -220,18 +235,18 @@ function sequenceItems(seqs, svg, authoredBaseMs) {
     .map((it, i, list) => ({
       ...it,
       lead: i === 0 ? it.t0 * base : 0,
-      gap: i === 0 ? 0 : Math.max(0, it.t0 - list[i - 1].t1) * base,
+      gap: i === 0 ? 0 : Math.max(0, it.t0 - list[i - 1]!.t1) * base,
       tail: i === list.length - 1 ? Math.max(0, 1 - it.t1) * base : 0,
     }));
 }
 
-function svgOf(container) {
+function svgOf(container: Element) {
   if (!container || typeof container.querySelector !== 'function') return null;
   return container.querySelector('svg');
 }
 
 /** Full step time at 1x needed by the measured scene (longest travel / sequence). */
-export function measureBaseMs(container, ctx) {
+export function measureBaseMs(container: Element, ctx: MotionContext) {
   const svg = svgOf(container);
   if (!svg) return 5500;
   const motions = Array.from(svg.querySelectorAll('animateMotion'));
@@ -252,7 +267,7 @@ export function measureBaseMs(container, ctx) {
 }
 
 /** Report the 1x step length to the shell and take back the scaled duration. */
-export function resolveBaseDuration(ctx, baseMs) {
+export function resolveBaseDuration(ctx: MotionContext, baseMs: number) {
   const speed = Number(ctx?.speed) > 0 ? Number(ctx.speed) : 1;
   if (typeof ctx?.setBaseDuration === 'function') {
     try {
@@ -267,15 +282,15 @@ export function resolveBaseDuration(ctx, baseMs) {
   return baseMs / speed;
 }
 
-function applySequence(seqs, svg, ctx) {
+function applySequence(seqs: Element[], svg: SVGSVGElement, ctx: MotionContext) {
   const speed = Number(ctx.speed) > 0 ? Number(ctx.speed) : 1;
   const durMs = Number(ctx.durMs) || 0;
   const baseStepMs = durMs > 0 ? durMs * speed : 8400;
   const authoredBaseMs = Number(ctx.defaultBaseMs) || 8400;
   const items = sequenceItems(seqs, svg, authoredBaseMs);
-  const leadRaw = items[0].lead;
+  const leadRaw = items[0]!.lead;
   const gaps = items.map((it) => it.gap);
-  const tailRaw = items[items.length - 1].tail;
+  const tailRaw = items[items.length - 1]!.tail;
   const nonTravelRaw = leadRaw + gaps.reduce((sum, gap) => sum + gap, 0) + tailRaw;
   const travelSum = items.reduce((sum, it) => sum + it.travel, 0);
   const budget = baseStepMs - travelSum;
@@ -287,7 +302,7 @@ function applySequence(seqs, svg, ctx) {
   }
   let cursor = leadRaw * gapScale;
   const schedule = items.map((it, i) => {
-    if (i > 0) cursor += gaps[i] * gapScale;
+    if (i > 0) cursor += gaps[i]! * gapScale;
     const start = cursor;
     cursor += it.travel;
     return { ...it, start, end: cursor };
@@ -328,7 +343,7 @@ function applySequence(seqs, svg, ctx) {
   }
 }
 
-function applyTiming(svg, ctx) {
+function applyTiming(svg: SVGSVGElement, ctx: MotionContext) {
   const motions = Array.from(svg.querySelectorAll('animateMotion'));
   if (!motions.length) return;
   const sequences = motions.filter(isSequence);
@@ -346,7 +361,7 @@ function applyTiming(svg, ctx) {
   }
 }
 
-function applySeek(root, svg, ctx) {
+function applySeek(root: Element, svg: SVGSVGElement, ctx: MotionContext) {
   if (!ctx.animate) return;
   const stepS = (Number(ctx.durMs) || 0) / 1000;
   const progress = clamp(Number(ctx.progress) || 0, 0, 1);
@@ -384,18 +399,21 @@ function applySeek(root, svg, ctx) {
  * Measure animated paths at rendered scale (SVG CTM), rewrite SMIL travel
  * timings, seek to options.progress, and keep timings in sync on resize.
  */
-export function syncMotion(container, ctx) {
+export function syncMotion(container: Element, ctx: MotionContext) {
   if (!container || typeof container.querySelector !== 'function') return () => {};
   const root = container.firstElementChild;
   const svg =
-    (root && (root.tagName?.toLowerCase() === 'svg' ? root : root.querySelector?.('svg'))) ||
+    (root &&
+      (root.tagName?.toLowerCase() === 'svg'
+        ? (root as SVGSVGElement)
+        : root.querySelector?.('svg'))) ||
     container.querySelector('svg');
   if (!svg) return () => {};
   const scope = root || container;
   applyTiming(svg, ctx);
   applySeek(scope, svg, ctx);
 
-  let observer = null;
+  let observer: ResizeObserver | null = null;
   if (typeof ResizeObserver !== 'undefined' && ctx.animate) {
     let lastW = svg.clientWidth;
     let lastH = svg.clientHeight;
