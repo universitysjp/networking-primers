@@ -66,10 +66,15 @@ export function Shell(props: { brandMark: string }) {
         <aside class="panel sidebar" id="sidebar" aria-label="Lesson library"></aside>
 
         <section class="panel stage-panel" id="stage-panel" aria-label="Interactive stage">
-          <div class="stage-head">
-            <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Stage view">
+          <div class="stage-head flex h-10 flex-none items-center justify-between gap-2 border-b border-line bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-2)_65%,transparent),transparent)] pr-[9px] pl-[11px]">
+            <div
+              class="view-tabs flex min-w-0 items-center gap-[5px]"
+              id="view-tabs"
+              role="tablist"
+              aria-label="Stage view"
+            >
               <Button
-                class="view-tab"
+                class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
                 type="button"
                 role="tab"
                 data-view="map"
@@ -79,7 +84,7 @@ export function Shell(props: { brandMark: string }) {
                 <span>MAP</span>
               </Button>
               <Button
-                class="view-tab"
+                class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
                 type="button"
                 role="tab"
                 data-view="diagram"
@@ -89,7 +94,7 @@ export function Shell(props: { brandMark: string }) {
                 <span>DIAGRAM</span>
               </Button>
               <Button
-                class="view-tab"
+                class="view-tab inline-flex h-[27px] items-center gap-1.5 rounded-[2px] border border-transparent px-[9px] text-[8.5px] leading-none font-bold tracking-[0.085em] whitespace-nowrap text-muted transition-colors"
                 type="button"
                 role="tab"
                 data-view="sequence"
@@ -99,12 +104,15 @@ export function Shell(props: { brandMark: string }) {
                 <span>SEQUENCE</span>
               </Button>
             </div>
-            <div class="stage-meta">
-              <span class="stage-fig" id="stage-fig">
+            <div class="stage-meta flex min-w-0 items-center gap-[7px] text-[8px] leading-[1.2] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase">
+              <span
+                class="stage-fig max-w-[112px] overflow-hidden text-ellipsis font-bold text-[var(--gen)]"
+                id="stage-fig"
+              >
                 FIG. —
               </span>
-              <span class="stage-meta-divider" aria-hidden="true"></span>
-              <span class="stage-step-label" id="stage-step-label">
+              <span class="stage-meta-divider h-[14px] w-px bg-line" aria-hidden="true"></span>
+              <span class="stage-step-label text-muted" id="stage-step-label">
                 STEP 00 OF 00
               </span>
               <Button
@@ -131,15 +139,18 @@ export function Shell(props: { brandMark: string }) {
           <div class="stage-body" id="stage-body">
             <div class="blueprint-grid" aria-hidden="true"></div>
             <div class="stage-hud">
-              <div class="hud-left">
+              <div class="hud-left flex min-w-0 items-center gap-[7px]">
                 <span class="hud-dot" aria-hidden="true"></span>
-                <span class="hud-cat" id="hud-category">
+                <span class="hud-cat font-bold text-[var(--gen)]" id="hud-category">
                   AMT
                 </span>
                 <span class="hud-sep" aria-hidden="true">
                   /
                 </span>
-                <span class="hud-name" id="hud-lesson">
+                <span
+                  class="hud-name overflow-hidden text-ellipsis whitespace-nowrap"
+                  id="hud-lesson"
+                >
                   LESSON LIBRARY
                 </span>
               </div>
