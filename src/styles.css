@@ -664,44 +664,6 @@
     linear-gradient(180deg, color-mix(in srgb, var(--diagram-bg) 80%, transparent), transparent 14%);
 }
 
-.stage-hud {
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  height: 32px;
-  padding: 0 12px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--diagram-bg) 94%, transparent),
-    transparent
-  );
-  color: var(--diagram-muted);
-  font-size: 8px;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.stage-overlay-status {
-  display: none;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
-  border: 1px solid color-mix(in srgb, var(--warn) 44%, var(--diagram-border));
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--diagram-bg) 80%, transparent);
-  color: var(--warn);
-  font-size: 7.5px;
-  letter-spacing: 0.08em;
-}
-
 .stage-overlay-status.is-visible {
   display: inline-flex;
 }
@@ -760,17 +722,6 @@
   border-radius: 3px;
   background: color-mix(in srgb, var(--diagram-panel) 96%, transparent);
   box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.55);
-}
-
-.focus-speed {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 7px;
-  color: var(--muted);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
 }
 
 /* Overview ---------------------------------------------------------- */

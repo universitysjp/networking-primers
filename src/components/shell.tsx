@@ -137,7 +137,7 @@ export function Shell(props: { brandMark: string }) {
           </div>
           <div class="stage-body" id="stage-body">
             <div class="blueprint-grid" aria-hidden="true"></div>
-            <div class="stage-hud">
+            <div class="stage-hud pointer-events-none absolute inset-x-0 top-0 z-[6] flex h-8 items-center justify-between gap-[10px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--diagram-bg)_94%,transparent),transparent)] px-3 text-[8px] leading-[1.2] font-semibold tracking-[0.11em] text-[var(--diagram-muted)] uppercase">
               <div class="hud-left flex min-w-0 items-center gap-[7px]">
                 <span class="hud-dot" aria-hidden="true"></span>
                 <span class="hud-cat font-bold text-[var(--gen)]" id="hud-category">
@@ -154,7 +154,10 @@ export function Shell(props: { brandMark: string }) {
                 </span>
               </div>
               <div class="hud-right flex-none tabular-nums text-[var(--diagram-muted)]">
-                <span class="stage-overlay-status" id="stage-status-pill"></span>
+                <span
+                  class="stage-overlay-status hidden flex-none items-center gap-[5px] rounded-[2px] border border-[color-mix(in_srgb,var(--warn)_44%,var(--diagram-border))] bg-[color-mix(in_srgb,var(--diagram-bg)_80%,transparent)] px-1.5 py-[3px] text-[7.5px] tracking-[0.08em] text-warn"
+                  id="stage-status-pill"
+                ></span>
                 <span id="hud-step">00 / 00</span>
               </div>
             </div>
@@ -205,7 +208,7 @@ export function Shell(props: { brandMark: string }) {
                 <Icon name="reset" size={13} />
               </Button>
               <Button
-                class="focus-speed"
+                class="focus-speed inline-flex h-7 items-center px-[7px] text-[8.5px] font-bold tracking-[0.06em] text-muted"
                 type="button"
                 data-player-action="cycle-speed"
                 id="stage-speed-chip"
