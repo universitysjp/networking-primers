@@ -36,32 +36,47 @@ export function StageEmpty(
       <Show
         when={pending}
         fallback={
-          <div class="empty-card">
-            <div class="empty-mark">
-              <Icon name="info" size={18} />
+          <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8">
+            <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+              <Icon name="info" size={20} />
             </div>
-            <p class="empty-kicker">AMT TRACK</p>
-            <h3 class="empty-title">No lesson selected</h3>
-            <p class="empty-text">Pick a lesson from the library to begin.</p>
+            <p class="mt-4 text-xs font-semibold text-muted uppercase">AMT TRACK</p>
+            <h3 class="mt-2 text-xl font-semibold text-ink">No lesson selected</h3>
+            <p class="mt-2 text-base leading-7 text-muted">
+              Pick a lesson from the library to begin.
+            </p>
           </div>
         }
       >
-        <div class="empty-card" role="status">
-          <div class="empty-mark">
-            <Icon name="layers" size={18} />
+        <div
+          class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8"
+          role="status"
+        >
+          <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+            <Icon name="layers" size={20} />
           </div>
-          <p class="empty-kicker">ADVANCED MOBILE TECHNOLOGIES</p>
-          <h3 class="empty-title">AMT modules are landing</h3>
-          <p class="empty-text">
+          <p class="mt-4 text-xs font-semibold text-muted uppercase">
+            ADVANCED MOBILE TECHNOLOGIES
+          </p>
+          <h3 class="mt-2 text-xl font-semibold text-ink">AMT modules are landing</h3>
+          <p class="mt-2 text-base leading-7 text-muted">
             The aggregator <code>amt/index.js</code> is ready. Modules that have not landed yet are
             listed below; nothing is fabricated in their place.
           </p>
           <PendingModules statuses={props.moduleStatuses} />
-          <div class="empty-actions">
-            <Button class="action-btn" type="button" data-empty-action="retry-amt">
+          <div class="mt-4 flex flex-wrap gap-3">
+            <Button
+              class="action-btn h-auto gap-2 px-3 py-2"
+              type="button"
+              data-empty-action="retry-amt"
+            >
               <Icon name="reset" size={12} /> Reload modules
             </Button>
-            <Button class="action-btn" type="button" data-empty-action="go-dn">
+            <Button
+              class="action-btn h-auto gap-2 px-3 py-2"
+              type="button"
+              data-empty-action="go-dn"
+            >
               <Icon name="arrowRight" size={13} /> Check DN track
             </Button>
           </div>
@@ -70,13 +85,13 @@ export function StageEmpty(
     );
   if (props.dnStatus === 'loading' || props.dnStatus === 'idle')
     return (
-      <div class="empty-card" role="status">
-        <div class="empty-mark">
-          <Icon name="layers" size={18} />
+      <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
+        <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+          <Icon name="layers" size={20} />
         </div>
-        <p class="empty-kicker">DISTRIBUTED NETWORKS</p>
-        <h3 class="empty-title">Loading DN module…</h3>
-        <p class="empty-text">
+        <p class="mt-4 text-xs font-semibold text-muted uppercase">DISTRIBUTED NETWORKS</p>
+        <h3 class="mt-2 text-xl font-semibold text-ink">Loading DN module…</h3>
+        <p class="mt-2 text-base leading-7 text-muted">
           The shell is importing <code>dn/index.js</code> on demand. AMT content stays available
           while this resolves.
         </p>
@@ -94,21 +109,29 @@ export function StageEmpty(
         ? 'The module resolved, but its lessons array is empty.'
         : 'The shell looked for dn/index.js and could not load it. AMT is unaffected, and no DN content has been invented in its place.';
   return (
-    <div class="empty-card" role="status">
-      <div class="empty-mark">
-        <Icon name="layers" size={18} />
+    <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
+      <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+        <Icon name="layers" size={20} />
       </div>
-      <p class="empty-kicker">DISTRIBUTED NETWORKS</p>
-      <h3 class="empty-title">DN module not integrated yet</h3>
-      <p class="empty-text">{detail}</p>
-      <div class="empty-code">
+      <p class="mt-4 text-xs font-semibold text-muted uppercase">DISTRIBUTED NETWORKS</p>
+      <h3 class="mt-2 text-xl font-semibold text-ink">DN module not integrated yet</h3>
+      <p class="mt-2 text-base leading-7 text-muted">{detail}</p>
+      <div class="empty-code mt-4 overflow-x-auto border border-line bg-panel2 p-3 font-mono text-sm text-ink whitespace-nowrap">
         {'dn/index.js → export const lessons = [ { id, title, subtitle, sources, steps, render } ]'}
       </div>
-      <div class="empty-actions">
-        <Button class="action-btn primary" type="button" data-empty-action="go-amt">
+      <div class="mt-4 flex flex-wrap gap-3">
+        <Button
+          class="action-btn h-auto gap-2 border-accent bg-accent px-3 py-2 text-accentink"
+          type="button"
+          data-empty-action="go-amt"
+        >
           <Icon name="arrowRight" size={13} /> Explore AMT
         </Button>
-        <Button class="action-btn" type="button" data-empty-action="retry-dn">
+        <Button
+          class="action-btn h-auto gap-2 px-3 py-2"
+          type="button"
+          data-empty-action="retry-dn"
+        >
           <Icon name="reset" size={12} /> Retry DN load
         </Button>
       </div>
