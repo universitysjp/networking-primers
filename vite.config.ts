@@ -1,6 +1,7 @@
 import { cpSync, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
+import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin } from 'vite-plus';
 
 const DN_MIME: Record<string, string> = {
@@ -115,7 +116,8 @@ function copyRawModules(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [serveRawModules(), tailwindcss(), copyRawModules()],
+  plugins: [serveRawModules(), solid(), tailwindcss(), copyRawModules()],
+  optimizeDeps: { exclude: ['@ui-sdk/core'] },
   server: {
     host: '127.0.0.1',
     port: 5173,

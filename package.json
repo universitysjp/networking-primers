@@ -22,6 +22,7 @@
   "devDependencies": {
     "@fontsource-variable/roboto": "^6.0.1",
     "@fontsource-variable/roboto-mono": "^6.0.1",
+    "@solidjs/vite-plugin": "^3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
