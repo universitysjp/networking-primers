@@ -763,51 +763,8 @@
   font-weight: 700;
 }
 
-.step-link {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: calc(100% + 1px);
-  margin-left: -1px;
-  padding: 5px 5px 6px 0;
-  text-align: left;
-  border-radius: 2px;
-}
-
 .step-link:hover {
   background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
-
-.step-num {
-  display: grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  flex: none;
-  margin-left: -9px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 8px;
-  line-height: 1;
-  font-weight: 700;
-}
-
-.step-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding-left: 1px;
-}
-
-.step-name {
-  color: var(--muted);
-  font:
-    500 13px/1.35 system-ui,
-    sans-serif;
 }
 
 .step-link.is-past .step-num {
@@ -830,33 +787,6 @@
 .step-link.is-current .step-name {
   color: var(--accent);
   font-weight: 700;
-}
-
-.sidebar-foot {
-  display: flex;
-  flex: none;
-  align-items: center;
-  padding: 7px 10px;
-  border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--panel-2) 75%, transparent);
-}
-
-.motion-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  padding: 3px 5px;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .motion-toggle:hover {

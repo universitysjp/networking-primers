@@ -114,17 +114,22 @@ export function Sidebar(props: SidebarOptions) {
                                 <div class="step-section">{step.section}</div>
                               </Show>
                               <Button
-                                class={`step-link ${i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : ''}`}
+                                class={`step-link relative -ml-px flex w-[calc(100%+1px)] items-start gap-2 rounded-[2px] pt-[5px] pr-[5px] pb-[6px] text-left ${i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : ''}`}
                                 type="button"
                                 data-step={i()}
                                 data-lesson-id={lesson.id}
                                 aria-current={i() === props.stepIndex ? 'step' : undefined}
                               >
-                                <span class="step-num" aria-hidden="true">
+                                <span
+                                  class="step-num -ml-[9px] grid size-[17px] flex-none place-items-center rounded-full border border-strong bg-panel text-[8px] leading-none font-bold text-muted"
+                                  aria-hidden="true"
+                                >
                                   {i() + 1}
                                 </span>
-                                <span class="step-text">
-                                  <span class="step-name">{step.title}</span>
+                                <span class="step-text flex min-w-0 flex-col gap-0.5 pl-px">
+                                  <span class="step-name font-[system-ui,sans-serif] text-[13px] leading-[1.35] font-medium text-muted">
+                                    {step.title}
+                                  </span>
                                 </span>
                               </Button>
                             </li>
@@ -184,9 +189,9 @@ export function Sidebar(props: SidebarOptions) {
           </span>
         </div>
       </Show>
-      <div class="sidebar-foot">
+      <div class="sidebar-foot flex flex-none items-center border-t border-line bg-[color-mix(in_srgb,var(--panel-2)_75%,transparent)] px-[10px] py-[7px]">
         <Button
-          class="motion-toggle"
+          class="motion-toggle ml-auto inline-flex items-center gap-1 rounded-[2px] border border-line bg-panel px-[5px] py-[3px] text-[9px] leading-[1.2] font-semibold tracking-[0.05em] whitespace-nowrap text-muted uppercase"
           id="motion-toggle"
           type="button"
           aria-pressed="false"
