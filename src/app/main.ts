@@ -2,6 +2,7 @@ import { SpeedMenu, StageEmpty } from '@/components/states';
 import { Overview } from '@/components/overview';
 import { Sidebar } from '@/components/sidebar';
 import { createViewHost } from '@/app/view-host';
+import { loadDnModule } from '@/app/load-dn';
 import { SearchResults, Sequence, TimelineRows } from '@/components/dynamic';
 import '@/styles.css';
 import { loadAmtLessons } from '@/amt/index.js';
@@ -864,9 +865,7 @@ async function ensureDnLoaded(): Promise<void> {
     let guides: Record<string, Guide> = {};
     let hadExport = false;
     try {
-      const base = import.meta.env.BASE_URL || '/';
-      const moduleUrl = new URL('dn/index.js', new URL(base, window.location.href)).href;
-      const mod: unknown = await import(/* @vite-ignore */ moduleUrl);
+      const mod = await loadDnModule();
       if (mod && typeof mod === 'object' && 'lessons' in mod) {
         hadExport = true;
         rawLessons = (mod as { lessons?: unknown }).lessons;
