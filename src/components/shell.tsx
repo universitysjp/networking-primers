@@ -275,11 +275,11 @@ export function Shell(props: {
           </section>
 
           <aside class="panel overview-panel" id="overview-panel" aria-label="Lesson brief">
-            <div class="overview-head flex h-10 flex-none items-center justify-between gap-2 border-b border-line px-[13px]">
-              <h2 class="panel-heading">LESSON BRIEF</h2>
+            <div class="flex h-12 flex-none items-center justify-between gap-3 border-b border-line px-4">
+              <h2 class="m-0 text-base font-semibold">LESSON BRIEF</h2>
             </div>
             <div
-              class="overview-body min-h-0 flex-1 overscroll-contain overflow-y-auto px-[13px] pt-[13px] pb-[18px]"
+              class="overview-body min-h-0 flex-1 overscroll-contain overflow-y-auto p-4"
               id="overview-body"
             ></div>
           </aside>
