@@ -1,19 +1,16 @@
 import type { Lesson, LessonStep } from '@/types';
+import type { Guide, GuideCloseup } from '@/guide-types';
 import { maps } from '@/maps/map';
 import { gsmOverview } from '@/maps/gsm';
 import { renderGsmOverview } from '@/maps/gsm-overview';
 import { renderCloseup } from '@/maps/closeup';
 import { portrait, route, scene, type Scene } from '@/maps/scene';
 
-type Introduction = LessonStep & { base: number };
-type Closeup = Introduction & { path: string; labels: string[] };
-export type Guide = { overview: Introduction; build: Closeup[]; explore: number[] };
-
 const mobile = import.meta.glob<Guide>('./amt/guide/*.ts', { eager: true, import: 'guide' });
 
 // Reuse the authored devices, including their lesson-specific inspection text.
 // Each step adds just one exchange; previous links stay visible for context.
-function closeup(source: Scene, step: Closeup): Scene {
+function closeup(source: Scene, step: GuideCloseup): Scene {
   const nodes = step.path.split(' ').map((id, i) => {
     const device = source.nodes.find((n) => n.id === id);
     if (!device) throw new Error(`Unknown station ${id} in ${step.path}`);
