@@ -177,7 +177,7 @@ describe('brief, timeline and sequence markup', () => {
     expect(html).toContain('2G &lt;Infrastructure&gt;');
     expect(html).not.toContain('2G <Infrastructure>');
     expect(html).toContain('A grounded summary.');
-    expect(html.trim().startsWith('<section class="step-card"')).toBe(true);
+    expect(html.trim().startsWith('<section class="step-card ')).toBe(true);
     expect(html).not.toContain('ov-era');
     expect(html).toContain('p. 9');
     expect(html).toContain('SOURCES · 1');

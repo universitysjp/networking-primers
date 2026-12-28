@@ -107,13 +107,20 @@ export function Overview(props: OverviewOptions) {
   const step = lesson.steps[props.stepIndex] ?? lesson.steps[0];
   return (
     <>
-      <section class="step-card" aria-label="Active step">
-        <div class="step-card-meta">
+      <section
+        class="step-card rounded-[2px] border border-[color-mix(in_srgb,var(--accent)_36%,var(--border))] border-l-[3px] border-l-accent bg-[color-mix(in_srgb,var(--accent)_6%,var(--panel))] px-[13px] pt-3 pb-[14px]"
+        aria-label="Active step"
+      >
+        <div class="step-card-meta text-[10px] leading-[1.3] font-bold tracking-[0.085em] text-accent uppercase">
           {step?.section ? `${step.section} · ` : ''}
           {formatStepLabel(props.stepIndex, lesson.steps.length)}
         </div>
-        <h3 class="step-card-title">{step?.title ?? ''}</h3>
-        <p class="step-card-text">{step?.description ?? ''}</p>
+        <h3 class="step-card-title mt-2 text-[17px] leading-[1.3] font-bold text-pretty text-ink">
+          {step?.title ?? ''}
+        </h3>
+        <p class="step-card-text mt-[9px] [overflow-wrap:anywhere] font-[system-ui,sans-serif] text-[16px] leading-[1.6] font-normal text-ink">
+          {step?.description ?? ''}
+        </p>
         <Show when={step?.ref}>
           <span class="ref-chip">{step?.ref}</span>
         </Show>
