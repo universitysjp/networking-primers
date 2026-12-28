@@ -33,27 +33,27 @@ const SURFACE = 'var(--amt-panel, var(--diagram-panel, var(--panel, #fcfdff)))';
 
 // Inside each icon the resolved surface is bound once on the root group.
 const BG = 'var(--ic-bg)';
-const tint = (pct) => `color-mix(in srgb, currentColor ${pct}%, var(--ic-bg))`;
+const tint = (pct: number): string => `color-mix(in srgb, currentColor ${pct}%, var(--ic-bg))`;
 const F1 = tint(8);
 const F2 = tint(16);
 const F3 = tint(26);
 const F4 = tint(40);
 const SOLID = 'currentColor';
 
-const dot = (cx, cy, r, ring = 0) =>
+const dot = (cx: number, cy: number, r: number, ring = 0): string =>
   ring > 0
     ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SOLID}" stroke="${BG}" stroke-width="${ring}"/>`
     : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SOLID}" stroke="none"/>`;
 
 // Nudges geometry whose optical/ink centre is not exactly (32, 32).
-const shift = (dx, dy, body) =>
+const shift = (dx: number, dy: number, body: string): string =>
   dx === 0 && dy === 0 ? body : `<g transform="translate(${dx} ${dy})">${body}</g>`;
 
 /* ------------------------------------------------------------------ */
 /* Isometric face helpers                                              */
 /* ------------------------------------------------------------------ */
 
-const windows = (pattern, x, y) => {
+const windows = (pattern: readonly (readonly number[])[], x: number, y: number): string => {
   const cols = [x, x + 7.4];
   return pattern
     .map((row, r) =>
@@ -74,7 +74,7 @@ const windows = (pattern, x, y) => {
 /* Icon geometry                                                       */
 /* ------------------------------------------------------------------ */
 
-const ICONS = {
+const ICONS: Record<string, string> = {
   /* Smartphone: tall puck with tinted screen, signal bars and side key. */
   phone: `
     <path d="M46.7 23.2v6.6" stroke-width="2.3"/>
@@ -401,13 +401,13 @@ export const iconNames = Object.freeze(Object.keys(ICONS));
 /**
  * Render a named diagram icon as an SVG group fragment.
  *
- * @param {string} name icon name (see `iconNames`); unknown names yield a placeholder
- * @param {number} x centre x in host SVG user units
- * @param {number} y centre y in host SVG user units
- * @param {number} [size=40] bounding square edge in host user units
- * @returns {string}
+ * @param name icon name (see `iconNames`); unknown names yield a placeholder
+ * @param x centre x in host SVG user units
+ * @param y centre y in host SVG user units
+ * @param size [default=40] bounding square edge in host user units
+ * @returns SVG markup
  */
-export function icon(name, x, y, size = 40) {
+export function icon(name: string, x: number, y: number, size = 40): string {
   const known = Object.prototype.hasOwnProperty.call(ICONS, name);
   const key = known ? name : FALLBACK;
   const body = known ? ICONS[key] : PLACEHOLDER;
