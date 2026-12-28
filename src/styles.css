@@ -586,81 +586,8 @@
   display: none;
 }
 
-.seq-node.is-past .seq-node-dot {
-  border-color: color-mix(in srgb, var(--good) 55%, var(--diagram-border));
-  background: color-mix(in srgb, var(--good) 12%, var(--diagram-panel));
-  color: var(--good);
-}
-
-.seq-node.is-current .seq-node-dot {
-  border-color: var(--diagram-accent);
-  background: var(--diagram-accent);
-  color: #fff;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--diagram-accent) 16%, transparent);
-  transform: scale(1.06);
-}
-
-[data-theme='dark'] .seq-node.is-current .seq-node-dot {
-  color: #061226;
-}
-
-.seq-node.is-current {
-  color: var(--diagram-accent);
-}
-
-.seq-link {
-  flex: 1 0 18px;
-  height: 26px;
-  min-width: 18px;
-  padding-top: 12px;
-}
-
-.seq-link::before {
-  content: '';
-  display: block;
-  height: 1px;
-  background: repeating-linear-gradient(90deg, var(--diagram-border) 0 4px, transparent 4px 8px);
-}
-
-.seq-link.is-past::before {
-  background: color-mix(in srgb, var(--good) 60%, var(--diagram-border));
-}
-
-.seq-wire::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--diagram-accent) 48%, transparent) 0 6px,
-    transparent 6px 12px
-  );
-}
-
-.seq-packet {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  border-radius: 999px;
-  background: var(--diagram-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--diagram-accent) 18%, transparent);
-  opacity: 0;
-}
-
 .shell[data-playing='true'] .seq-packet {
-  opacity: 1;
   animation: seq-travel var(--seq-dur, 3s) linear infinite;
-}
-
-.seq-foot strong {
-  color: var(--diagram-text);
-  font-weight: 600;
 }
 
 /* Empty state ------------------------------------------------------- */

@@ -86,9 +86,9 @@ export function Sequence(props: {
   if (!step) return null;
   const duration = Math.max(1.2, props.durationMs / 1000).toFixed(2);
   return (
-    <div class="seq-wrap mx-auto flex min-h-full w-full max-w-[840px] flex-col gap-[13px] px-1 pt-4 pb-[6px]">
+    <div class="seq-wrap mx-auto flex min-h-full w-full max-w-4xl flex-col gap-6 px-4 py-6">
       <div
-        class="seq-rail flex w-full items-start gap-0 overflow-x-auto px-0.5 pt-px pb-0.5 [scrollbar-width:none]"
+        class="seq-rail flex w-full items-center overflow-x-auto pb-2 [scrollbar-width:none]"
         role="list"
         aria-label="Step sequence"
       >
@@ -97,80 +97,71 @@ export function Sequence(props: {
             <>
               <Show when={i() > 0}>
                 <span
-                  class={`seq-link ${i() <= props.stepIndex ? 'is-past' : ''}`}
+                  class={`h-px min-w-6 flex-1 ${i() <= props.stepIndex ? 'bg-good' : 'bg-line'}`}
                   aria-hidden="true"
                 />
               </Show>
               <Button
-                class={`seq-node flex w-[86px] flex-none flex-col items-center gap-[5px] text-center text-[7.5px] leading-[1.35] font-semibold tracking-[0.05em] text-faint uppercase ${i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : ''}`}
+                class={`seq-node flex h-auto w-28 flex-none flex-col items-center gap-2 border-0 bg-transparent p-2 text-center text-sm hover:bg-panel2 ${i() === props.stepIndex ? 'is-current text-accent' : i() < props.stepIndex ? 'is-past text-good' : 'text-muted'}`}
                 type="button"
                 data-step={i()}
                 title={item.title}
                 aria-current={i() === props.stepIndex ? 'step' : undefined}
               >
                 <span
-                  class="seq-node-dot grid size-[26px] place-items-center rounded-full border border-[var(--diagram-border)] bg-[var(--diagram-panel)] text-[8.5px] font-bold text-[var(--diagram-muted)] transition-[transform,background-color,border-color] duration-200"
+                  class={`seq-node-dot grid size-8 place-items-center border text-sm font-medium ${i() === props.stepIndex ? 'border-accent bg-accent text-accentink' : i() < props.stepIndex ? 'border-good bg-panel text-good' : 'border-strong bg-panel text-muted'}`}
                   aria-hidden="true"
                 >
                   <Show when={i() < props.stepIndex} fallback={pad2(i() + 1)}>
-                    <Icon name="check" size={11} />
+                    <Icon name="check" size={14} />
                   </Show>
                 </span>
-                <span class="seq-node-name line-clamp-2 max-w-[82px]">{item.title}</span>
+                <span class="seq-node-name line-clamp-2 max-w-28 leading-5">{item.title}</span>
               </Button>
             </>
           )}
         </For>
       </div>
       <div
-        class="seq-wire relative -mt-0.5 -mb-1 h-6 overflow-hidden mx-2"
+        class="seq-wire relative mx-2 -mt-3 -mb-3 h-6 flex-none overflow-hidden border-t border-dashed border-accent/50"
         style={{ '--seq-dur': `${duration}s` }}
         aria-hidden="true"
       >
         <For each={[0, 1, 2]}>
           {(i) => (
             <span
-              class="seq-packet"
+              class="seq-packet absolute top-0 left-0 size-2 -translate-y-1/2 rounded-full bg-accent opacity-0"
               style={{ 'animation-delay': `-${((i * Number(duration)) / 3).toFixed(2)}s` }}
             />
           )}
         </For>
       </div>
       <article
-        class="seq-card relative overflow-hidden rounded-[3px] border border-[var(--diagram-border)] bg-[color-mix(in_srgb,var(--diagram-panel)_92%,transparent)] px-[19px] pt-[17px] pb-[15px] shadow-[0_18px_42px_-32px_rgba(var(--shadow),0.45)]"
+        class="seq-card border border-line bg-panel p-4 sm:p-6"
         aria-label="Active step detail"
       >
-        <div
-          class="seq-watermark pointer-events-none absolute -top-[14px] right-[6px] text-[clamp(92px,13vw,150px)] leading-none font-bold tracking-[-0.08em] text-[var(--diagram-accent)] opacity-[0.075] select-none"
-          aria-hidden="true"
-        >
-          {pad2(props.stepIndex + 1)}
-        </div>
-        <div class="seq-kicker flex flex-wrap items-center gap-1.5 text-[8px] leading-[1.4] font-bold tracking-[0.1em] text-[var(--diagram-accent)] uppercase">
+        <div class="seq-kicker flex flex-wrap items-center gap-2 text-xs font-semibold text-accent uppercase">
           <span>SEQUENCE TRACE</span>
           <span aria-hidden="true">·</span>
           <span>{props.category}</span>
           <span aria-hidden="true">·</span>
           <span>{formatStepLabel(props.stepIndex, props.lesson.steps.length)}</span>
           <Show when={step.ref}>
-            <span class="ref-chip mt-3 inline-flex items-center rounded-[2px] border border-[color-mix(in_srgb,var(--accent)_26%,var(--border))] bg-[color-mix(in_srgb,var(--panel)_82%,transparent)] px-[5px] py-0.5 text-[9px] leading-[1.35] font-medium tracking-[0.02em] whitespace-normal text-muted normal-case">
+            <span class="border border-line bg-panel2 px-2 py-1 text-xs font-normal text-muted normal-case">
               {step.ref}
             </span>
           </Show>
         </div>
-        <h3 class="seq-title relative mt-2 text-[clamp(18px,2.2vw,25px)] leading-[1.18] font-bold tracking-[0.025em] text-[var(--diagram-text)] uppercase">
-          {step.title}
-        </h3>
-        <p class="seq-desc relative mt-[10px] max-w-[66ch] text-[11px] leading-[1.8] text-[var(--diagram-text)]">
-          {step.description}
-        </p>
-        <div class="seq-foot relative mt-[14px] flex flex-wrap items-center justify-between gap-x-3 gap-y-[7px] border-t border-dashed border-[var(--diagram-border)] pt-[10px] text-[8px] leading-[1.45] tracking-[0.03em] text-[var(--diagram-muted)]">
+        <h3 class="seq-title mt-3 text-xl leading-7 font-semibold text-ink">{step.title}</h3>
+        <p class="seq-desc mt-3 max-w-3xl text-base leading-7 text-ink">{step.description}</p>
+        <div class="seq-foot mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-sm text-muted">
           <span>
-            <strong>{props.lesson.sources.length}</strong> source citation
-            {props.lesson.sources.length === 1 ? '' : 's'} · <strong>{props.lesson.title}</strong>
+            <strong class="font-semibold text-ink">{props.lesson.sources.length}</strong> source
+            citation{props.lesson.sources.length === 1 ? '' : 's'} ·{' '}
+            <strong class="font-semibold text-ink">{props.lesson.title}</strong>
           </span>
-          <span class="seq-hint inline-flex items-center gap-[5px] whitespace-nowrap text-[var(--diagram-muted)]">
-            <Icon name="play" size={10} /> {pad2(props.stepIndex + 1)} /{' '}
+          <span class="seq-hint inline-flex items-center gap-2 whitespace-nowrap">
+            <Icon name="play" size={14} /> {pad2(props.stepIndex + 1)} /{' '}
             {pad2(props.lesson.steps.length)} · {formatSeconds(props.durationMs)}
           </span>
         </div>
