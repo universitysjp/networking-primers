@@ -28,6 +28,7 @@ import {
   makeRenderer,
 } from './lib/kit.js';
 import { icon } from '../shared/icons.js';
+import type { MotionApi, Scene } from './lib/kit.js';
 
 /* ------------------------------------------------------------------ */
 /*  Hardware icons (shared/icons.js, drawn in currentColor)            */
@@ -40,7 +41,7 @@ const ICON_TONE = {
   rose: 'text-[#e11d48]',
 };
 
-function glyph(name, cx, cy, size, tone = 'ink', halo = false) {
+function glyph(name: string, cx: number, cy: number, size: number, tone: keyof typeof ICON_TONE = 'ink', halo = false) {
   let s = '';
   if (halo) {
     const half = size * 0.43;
@@ -50,7 +51,7 @@ function glyph(name, cx, cy, size, tone = 'ink', halo = false) {
   return s;
 }
 
-function sw(cx, cy, name, o = {}) {
+function sw(cx: number, cy: number, name: string, o: { sub?: string; halo?: boolean; size?: number; sizeLabel?: number; subSize?: number; nameTone?: string } = {}) {
   const { sub, halo = false, size = 70, sizeLabel = 19, subSize = 14, nameTone = 'ink' } = o;
   const ny = cy + 51;
   let s = glyph('switch', cx, cy, size, 'ink', halo);
@@ -59,7 +60,7 @@ function sw(cx, cy, name, o = {}) {
   return s;
 }
 
-function pc(cx, cy, name, o = {}) {
+function pc(cx: number, cy: number, name: string, o: { sub?: string; halo?: boolean; size?: number; sizeLabel?: number; subSize?: number } = {}) {
   const { sub, halo = false, size = 56, sizeLabel = 16, subSize = 13 } = o;
   const ny = cy + 48;
   let s = glyph('pc', cx, cy, size, 'ink', halo);
@@ -69,11 +70,11 @@ function pc(cx, cy, name, o = {}) {
 }
 
 /* Dotted animation wire: moved by api.flow() while playing. */
-const flow = (d, tone, id, dash = '3 15', w = 3.4) =>
+const flow = (d: string, tone: string, id: string, dash = '3 15', w = 3.4) =>
   wire(d, { tone, w, dash, data: `data-flow="${id}"` });
 
 /* Reserve enough 1× step time for paced packets to finish inside their windows. */
-const fitWindows = (a, windows) => {
+const fitWindows = (a: MotionApi, windows: [string, number, number, number?][]) => {
   let need = a.baseDuration();
   for (const [sel, t0, t1, frac = 1] of windows) {
     const travel = a.travelTime(sel, frac);
@@ -128,7 +129,7 @@ function trunkLabels() {
   `;
 }
 
-function s1() {
+function s1(): Scene {
   const svg = `
     ${triangle()}
     ${flow('M 245 215 L 755 215', 'accent', 't3', '2 18', 3.6)}
@@ -159,7 +160,7 @@ function s1() {
   };
 }
 
-function s2() {
+function s2(): Scene {
   const svg = `
     <g data-at="0.02" data-to="0.22" data-rise>
       ${rect(34, 78, 452, 118, { rx: 16, fill: 'panel', stroke: 'border' })}
@@ -208,7 +209,7 @@ function s2() {
   };
 }
 
-function macCard(x, y, w, title) {
+function macCard(x: number, y: number, w: number, title: string) {
   let s = card(x, y, w, 168, { title, tone: 'slate', header: 32, titleSize: 12 });
   s += txt(x + 14, y + 60, 'PC1  →  Fa0/2', { size: 14, tone: 'muted', weight: 600, anchor: 'start', mono: true });
   s += wire(`M ${x + 14} ${y + 55} L ${x + 122} ${y + 55}`, { tone: 'muted', w: 1.6 });
@@ -219,7 +220,7 @@ function macCard(x, y, w, title) {
   return s;
 }
 
-function s3() {
+function s3(): Scene {
   const svg = `
     ${wire('M 270 225 L 730 225', { tone: 'ink', w: 2.6 })}
     ${wire('M 270 225 L 500 395', { tone: 'ink', w: 2.6 })}
@@ -255,8 +256,8 @@ function s3() {
   };
 }
 
-function s4() {
-  const burst = [
+function s4(): Scene {
+  const burst: [number, number, string, number][] = [
     [340, 250, 'BCAST', 0.2],
     [660, 250, 'BCAST', 0.3],
     [395, 300, 'BCAST', 0.42],
@@ -264,7 +265,7 @@ function s4() {
     [465, 322, 'BCAST', 0.62],
     [535, 322, 'BCAST', 0.7],
   ];
-  const chip = (x, y, label, tone) =>
+  const chip = (x: number, y: number, label: string, tone: string) =>
     `<g transform="translate(${x} ${y})">${pill(0, 0, label, { tone, size: 11, h: 24 })}</g>`;
   const svg = `
     ${wire('M 245 250 L 755 250', { tone: 'ink', w: 2.6 })}
@@ -310,7 +311,7 @@ function s4() {
   };
 }
 
-function s5() {
+function s5(): Scene {
   const routeA = 'M 250 520 L 500 395 L 730 215 L 886 176';
   const routeB = 'M 250 520 L 500 395 L 270 215 L 730 215 L 886 300';
   const svg = `
@@ -405,7 +406,7 @@ const XW = {
   p3: 'M 500 435 L 670 520',
 };
 
-function topoX(o = {}) {
+function topoX(o: { dimT2?: boolean; failedT1?: boolean } = {}) {
   const { dimT2 = false, failedT1 = false } = o;
   let s = '';
   s += wire(XW.t3, { tone: 'ink', w: 2.8 });
@@ -430,7 +431,7 @@ function hostsX() {
   `;
 }
 
-function s6() {
+function s6(): Scene {
   const svg = `
     ${topoX({ dimT2: true })}
     ${flow(XW.t3, 'accent', 'tree3', '2 15', 4.4)}
@@ -479,7 +480,7 @@ function s6() {
   };
 }
 
-function s7() {
+function s7(): Scene {
   const svg = `
     ${topoX({ failedT1: true })}
     <g data-id="f1-on" opacity="0">
@@ -527,7 +528,7 @@ function s7() {
       const fail = a.q('[data-id="f-fail"]');
       const tag2 = a.q('[data-id="f-tag2"]');
       const pkt = a.q('[data-id="f-pkt"]');
-      const op = (el, v) => {
+      const op = (el: SVGElement, v: string) => {
         if (!el) return;
         el.style.opacity = v;
         el.dataset.move = '1';
@@ -570,7 +571,7 @@ const SUB = {
   S3: 'priority 32769 · MAC 000A0022222',
 };
 
-function bidCard(x, y, w, name, o = {}) {
+function bidCard(x: number, y: number, w: number, name: keyof typeof BID, o: { hi?: boolean; dim?: boolean; pillLabel?: string } = {}) {
   const { hi = false, dim = false, pillLabel = '' } = o;
   let s = '';
   if (hi) s += rect(x - 5, y - 5, w + 10, 102, { rx: 18, fill: 'accent', stroke: 'accent', sw: 1.8, fo: 0.09 });
@@ -583,7 +584,7 @@ function bidCard(x, y, w, name, o = {}) {
   return `<g${dim ? ' opacity="0.62"' : ''}>${s}</g>`;
 }
 
-function s8() {
+function s8(): Scene {
   const svg = `
     ${bidCard(34, 84, 290, 'S3')}
     ${bidCard(355, 84, 290, 'S2')}
@@ -622,7 +623,7 @@ function s8() {
   };
 }
 
-function s9() {
+function s9(): Scene {
   const svg = `
     <g data-at="0.02" data-to="0.2" data-rise>
       ${rect(34, 78, 470, 84, { rx: 14, fill: 'panel', stroke: 'border' })}
@@ -684,7 +685,7 @@ function costTopo() {
   `;
 }
 
-function s10() {
+function s10(): Scene {
   const rows = [
     ['Link speed', 'Revised', 'Previous'],
     ['10 Gb/s', '2', '1'],
@@ -728,14 +729,14 @@ const ROOT = {
   S3: '32769.000A0022222',
 };
 
-function note(x, y, w, h, title, body, tone = 'accent') {
+function note(x: number, y: number, w: number, h: number, title: string, body: string[], tone = 'accent') {
   let s = rect(x, y, w, h, { rx: 14, fill: 'panel', stroke: 'border' });
   s += txt(x + 18, y + 24, title, { size: 12, tone, weight: 700, anchor: 'start', cap: true });
   s += lines(x + 18, y + 47, body, { size: 15, tone: 'ink', anchor: 'start', lh: 20 });
   return s;
 }
 
-function stateCard(x, y, name, root, o = {}) {
+function stateCard(x: number, y: number, name: string, root: string, o: { hi?: boolean; was?: string; w?: number } = {}) {
   const { hi = false, was = '', w = 234 } = o;
   const h = 90;
   let s = `<rect x="${x + 1}" y="${y + 5}" width="${w}" height="${h}" rx="13" class="fill-[#0f172a]" fill-opacity="0.07"/>`;
@@ -751,7 +752,7 @@ function stateCard(x, y, name, root, o = {}) {
   return s;
 }
 
-function bpduChip(root, tone, id = '', cost = '19') {
+function bpduChip(root: string, tone: string, id = '', cost = '19') {
   let g = `<rect x="-106" y="-21" width="216" height="48" rx="13" class="fill-[#0f172a]" fill-opacity="0.10"/>`;
   g += rect(-108, -26, 216, 48, { rx: 13, fill: 'panel', stroke: tone === 'amber' ? 'amber' : tone === 'teal' ? 'teal' : 'accent', sw: 2 });
   g += txt(0, -8, `BPDU · ROOT PATH COST ${cost}`, { size: 11, tone: 'ink', weight: 700, cap: true });
@@ -760,16 +761,16 @@ function bpduChip(root, tone, id = '', cost = '19') {
   return `<g${attrs}>${g}</g>`;
 }
 
-const chipAt = (x, y, root, tone, id, cost) => `<g transform="translate(${x} ${y})">${bpduChip(root, tone, id, cost)}</g>`;
+const chipAt = (x: number, y: number, root: string, tone: string, id: string, cost?: string) => `<g transform="translate(${x} ${y})">${bpduChip(root, tone, id, cost)}</g>`;
 
-function s11() {
-  const cards = [
+function s11(): Scene {
+  const cards: [number, number, string, string, string[]][] = [
     [34, 314, 'FLAGS', 'amber', ['TC bit signals a topology change.', 'TCA acknowledges a configuration message', 'that had the TC bit set.']],
     [514, 314, 'ROOT ID · ROOT PATH COST', 'accent', ['Root ID: root bridge the sender believes in.', "Root path cost: the sender's cost to the root bridge."]],
     [34, 452, 'BRIDGE ID · PORT ID', 'violet', ['Bridge ID: priority, extended system ID and MAC', 'address of the bridge sending the message.', 'Port ID: port number the BPDU was sent from.']],
     [514, 452, 'MESSAGE AGE → FORWARD DELAY', 'teal', ['Message age: time since the root sent it · Max age:', 'when it will be deleted · Hello time: time between', 'root messages · Forward delay: states wait this long.']],
   ];
-  const cardsCard = (x, y, title, tone, body) => {
+  const cardsCard = (x: number, y: number, title: string, tone: string, body: string[]) => {
     let s = rect(x, y, 452, 122, { rx: 14, fill: 'panel', stroke: 'border' });
     s += rect(x, y, 6, 122, { rx: 3, fill: tone === 'slate' ? 'slate' : tone, stroke: 'none' });
     s += txt(x + 20, y + 26, title, { size: 12, tone, weight: 700, anchor: 'start', cap: true });
@@ -833,7 +834,7 @@ function triangleSmall(y3 = 225, y2 = 405) {
   `;
 }
 
-function s12() {
+function s12(): Scene {
   const svg = `
     <g data-at="0.02" data-to="0.2" data-rise>
       ${note(34, 78, 580, 100, 'STEPS 1–4 · S2 CLAIMS ROOT, S3 ACCEPTS, S1 IGNORES', [
@@ -869,7 +870,7 @@ function s12() {
   };
 }
 
-function s13() {
+function s13(): Scene {
   const svg = `
     <g data-at="0.02" data-to="0.2" data-rise>
       ${note(34, 78, 580, 100, 'STEP 7 · S1 SENDS ITS OWN BPDUs AS ROOT', [
@@ -905,7 +906,7 @@ function s13() {
   };
 }
 
-function s14() {
+function s14(): Scene {
   const svg = `
     <g data-at="0.02" data-to="0.2" data-rise>
       ${note(34, 78, 640, 96, 'STEPS 8–9 · ROOT AGREED — PORT ROLES FOLLOW', [

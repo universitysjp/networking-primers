@@ -617,7 +617,7 @@ type Selector = string | SVGPathElement;
 type MoveOptions = { scale?: number; opacity?: number; t0?: number; t1?: number };
 type PaceOptions = { start?: number; phase?: number; loop?: boolean; from?: number; to?: number };
 type RenderOptions = { playing?: boolean; speed?: number; duration?: number; reducedMotion?: boolean; progress?: number; setBaseDuration?: (ms: number) => number };
-type MotionApi = {
+export type MotionApi = {
   root: Element;
   q: (sel: string) => SVGPathElement;
   qa: (sel: string) => SVGPathElement[];
@@ -638,7 +638,7 @@ type MotionApi = {
   setText: (sel: Selector, value: string) => void;
   span: typeof span; easeOut: typeof easeOut; easeInOut: typeof easeInOut; clamp01: typeof clamp01;
 };
-type Scene = { title?: string; desc?: string; svg: string; legend?: { tone: string; label: string }[]; motion?: (api: MotionApi) => ((progress: number) => void) | void };
+export type Scene = { title?: string; desc?: string; svg: string; legend?: { tone: string; label: string }[]; motion?: (api: MotionApi) => ((progress: number) => void) | void };
 
 function overlay(def: Scene) {
   if (!def.legend || !def.legend.length) return '';
