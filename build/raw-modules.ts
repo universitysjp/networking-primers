@@ -1,6 +1,15 @@
-import { cpSync, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
-import type { Plugin } from 'vite-plus';
+import { transformWithOxc, type Plugin } from 'vite-plus';
 
 const RAW_ROOTS = [
   { prefix: '/dn', dir: 'dn' },
@@ -42,7 +51,7 @@ function serveRawModules(projectRoot: string): Plugin {
     name: 'atlas-serve-raw-modules',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const method = req.method ?? 'GET';
         if (method !== 'GET' && method !== 'HEAD') {
           next();
@@ -67,7 +76,11 @@ function serveRawModules(projectRoot: string): Plugin {
           return;
         }
 
-        const filePath = resolve(match.root, requestedPath || 'index.js');
+        let filePath = resolve(match.root, requestedPath || 'index.js');
+        if (filePath.endsWith('.js') && !existsSync(filePath)) {
+          const typedPath = `${filePath.slice(0, -3)}.ts`;
+          if (existsSync(typedPath)) filePath = typedPath;
+        }
         if (!isWithinRoot(match.root, filePath)) {
           res.statusCode = 403;
           res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -86,11 +99,15 @@ function serveRawModules(projectRoot: string): Plugin {
             return;
           }
 
-          const body = readFileSync(target);
+          const body = target.endsWith('.ts')
+            ? Buffer.from((await transformWithOxc(readFileSync(target, 'utf8'), target)).code)
+            : readFileSync(target);
           res.statusCode = 200;
           res.setHeader(
             'Content-Type',
-            MIME_TYPES[extname(target).toLowerCase()] ?? 'text/plain; charset=utf-8',
+            target.endsWith('.ts')
+              ? MIME_TYPES['.js']!
+              : (MIME_TYPES[extname(target).toLowerCase()] ?? 'text/plain; charset=utf-8'),
           );
           res.setHeader('Cache-Control', 'no-store');
           res.setHeader('Content-Length', String(body.length));
@@ -107,19 +124,37 @@ function serveRawModules(projectRoot: string): Plugin {
   };
 }
 
-/** Copy raw runtime modules beside the bundled app, skipping absent folders. */
+async function emitTypedModules(source: string, output: string): Promise<void> {
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const sourcePath = resolve(source, entry.name);
+    const outputPath = resolve(output, entry.name);
+    if (entry.isDirectory()) {
+      await emitTypedModules(sourcePath, outputPath);
+    } else if (entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) {
+      const jsSource = sourcePath.slice(0, -3) + '.js';
+      if (existsSync(jsSource)) continue;
+      const outputFile = outputPath.slice(0, -3) + '.js';
+      mkdirSync(output, { recursive: true });
+      const result = await transformWithOxc(readFileSync(sourcePath, 'utf8'), sourcePath);
+      writeFileSync(outputFile, result.code);
+    }
+  }
+}
+
+/** Copy runtime modules, compiling TypeScript into matching browser JS paths. */
 function copyRawModules(projectRoot: string, outputDir: string): Plugin {
   return {
     name: 'atlas-copy-raw-modules',
     apply: 'build',
-    closeBundle() {
+    async closeBundle() {
       for (const { dir } of RAW_ROOTS) {
         const source = resolve(projectRoot, dir);
         if (!existsSync(source)) continue;
         cpSync(source, resolve(outputDir, dir), {
           recursive: true,
-          filter: (path) => !path.endsWith('.DS_Store'),
+          filter: (path) => !path.endsWith('.DS_Store') && !path.endsWith('.ts'),
         });
+        await emitTypedModules(source, resolve(outputDir, dir));
       }
     },
   };

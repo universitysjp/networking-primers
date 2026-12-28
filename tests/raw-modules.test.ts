@@ -12,7 +12,7 @@ type Response = {
   setHeader(name: string, value: string): void;
   end(body?: Buffer | string): void;
 };
-type Middleware = (req: Request, res: Response, next: () => void) => void;
+type Middleware = (req: Request, res: Response, next: () => void) => Promise<void>;
 
 const tempRoots: string[] = [];
 
@@ -24,14 +24,15 @@ function tempRoot(): string {
 
 function serveHandler(projectRoot: string): Middleware {
   const [plugin] = rawModulePlugins(projectRoot);
+  if (!plugin) throw new Error('raw module plugin was not created');
   let handler: Middleware | undefined;
   const server = { middlewares: { use: (middleware: Middleware) => (handler = middleware) } };
-  (plugin.configureServer as unknown as (server: typeof server) => void)(server);
+  (plugin.configureServer as unknown as (value: typeof server) => void)(server);
   if (!handler) throw new Error('raw module middleware was not registered');
   return handler;
 }
 
-function request(handler: Middleware, url: string, method = 'GET') {
+async function request(handler: Middleware, url: string, method = 'GET') {
   const response: Response = {
     statusCode: 0,
     headers: {},
@@ -43,7 +44,7 @@ function request(handler: Middleware, url: string, method = 'GET') {
     },
   };
   let passedThrough = false;
-  handler({ method, url }, response, () => (passedThrough = true));
+  await handler({ method, url }, response, () => (passedThrough = true));
   return { response, passedThrough };
 }
 
@@ -52,36 +53,45 @@ afterEach(() => {
 });
 
 describe('raw module build plugins', () => {
-  it('serves raw files, blocks symlink escapes, and treats missing roots as 404', () => {
+  it('serves raw and typed modules, blocks symlink escapes, and treats missing roots as 404', async () => {
     const root = tempRoot();
     mkdirSync(join(root, 'dn'));
     writeFileSync(join(root, 'dn', 'index.js'), 'export const lessons = [];');
+    writeFileSync(join(root, 'dn', 'typed.ts'), 'export const answer: number = 42;');
     const outside = join(root, 'private.js');
     writeFileSync(outside, 'private');
     symlinkSync(outside, join(root, 'dn', 'outside.js'));
 
     const handler = serveHandler(root);
-    const result = request(handler, '/dn/index.js?raw=1');
+    const result = await request(handler, '/dn/index.js?raw=1');
     expect(result.response.statusCode).toBe(200);
     expect(result.response.body?.toString()).toBe('export const lessons = [];');
     expect(result.response.headers['Content-Type']).toBe('text/javascript; charset=utf-8');
-    expect(request(handler, '/dn/outside.js').response.statusCode).toBe(403);
-    expect(request(handler, '/shared/icons.js').response.statusCode).toBe(404);
+    const typed = await request(handler, '/dn/typed.js');
+    expect(typed.response.statusCode).toBe(200);
+    expect(typed.response.body?.toString()).toContain('answer = 42');
+    expect(typed.response.headers['Content-Type']).toBe('text/javascript; charset=utf-8');
+    expect((await request(handler, '/dn/outside.js')).response.statusCode).toBe(403);
+    expect((await request(handler, '/shared/icons.js')).response.statusCode).toBe(404);
   });
 
-  it('copies present raw roots and skips absent roots and .DS_Store files', () => {
+  it('copies raw files and compiles TypeScript to browser JS paths', async () => {
     const root = tempRoot();
     const output = join(root, 'output');
     mkdirSync(join(root, 'shared'));
     writeFileSync(join(root, 'shared', 'icons.js'), 'export const icon = () => null;');
     writeFileSync(join(root, 'shared', '.DS_Store'), 'ignore');
+    writeFileSync(join(root, 'shared', 'typed.ts'), 'export const answer: number = 42;');
     const [, plugin] = rawModulePlugins(root, output);
 
-    (plugin.closeBundle as unknown as () => void)();
+    if (!plugin) throw new Error('copy plugin was not created');
+    await (plugin.closeBundle as unknown as () => Promise<void>)();
 
     expect(readFileSync(join(output, 'shared', 'icons.js'), 'utf8')).toBe(
       'export const icon = () => null;',
     );
+    expect(readFileSync(join(output, 'shared', 'typed.js'), 'utf8')).toContain('answer = 42');
+    expect(() => readFileSync(join(output, 'shared', 'typed.ts'))).toThrow();
     expect(() => readFileSync(join(output, 'shared', '.DS_Store'))).toThrow();
     expect(() => readFileSync(join(output, 'dn', 'index.js'))).toThrow();
   });
