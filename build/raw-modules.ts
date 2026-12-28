@@ -1,0 +1,133 @@
+import { cpSync, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
+import type { Plugin } from 'vite-plus';
+
+const RAW_ROOTS = [
+  { prefix: '/dn', dir: 'dn' },
+  { prefix: '/shared', dir: 'shared' },
+] as const;
+
+const MIME_TYPES: Readonly<Record<string, string>> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+};
+
+function isWithinRoot(root: string, target: string): boolean {
+  const relativePath = relative(root, target);
+  return (
+    relativePath === '' ||
+    (relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath))
+  );
+}
+
+/**
+ * Serve DN and shared as raw browser modules. DN has optional, non-analyzable
+ * imports, so it must have the same file layout in dev and in the built site.
+ */
+function serveRawModules(projectRoot: string): Plugin {
+  const roots = RAW_ROOTS.map(({ prefix, dir }) => {
+    const path = resolve(projectRoot, dir);
+    // Missing roots are valid in partial checkouts; requests then return 404.
+    return { prefix, root: existsSync(path) ? realpathSync(path) : path };
+  });
+
+  return {
+    name: 'atlas-serve-raw-modules',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const method = req.method ?? 'GET';
+        if (method !== 'GET' && method !== 'HEAD') {
+          next();
+          return;
+        }
+        const pathname = (req.url ?? '').split('?')[0] ?? '';
+        const match = roots.find(
+          ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+        );
+        if (!match) {
+          next();
+          return;
+        }
+
+        let requestedPath = pathname.slice(match.prefix.length).replace(/^\/+/, '');
+        try {
+          requestedPath = decodeURIComponent(requestedPath);
+        } catch {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.end('Bad request');
+          return;
+        }
+
+        const filePath = resolve(match.root, requestedPath || 'index.js');
+        if (!isWithinRoot(match.root, filePath)) {
+          res.statusCode = 403;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.end('Forbidden');
+          return;
+        }
+
+        try {
+          let target = filePath;
+          if (statSync(target).isDirectory()) target = resolve(target, 'index.js');
+          target = realpathSync(target);
+          if (!isWithinRoot(match.root, target)) {
+            res.statusCode = 403;
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            res.end('Forbidden');
+            return;
+          }
+
+          const body = readFileSync(target);
+          res.statusCode = 200;
+          res.setHeader(
+            'Content-Type',
+            MIME_TYPES[extname(target).toLowerCase()] ?? 'text/plain; charset=utf-8',
+          );
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('Content-Length', String(body.length));
+          if (method === 'HEAD') res.end();
+          else res.end(body);
+        } catch {
+          res.statusCode = 404;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end('Not found');
+        }
+      });
+    },
+  };
+}
+
+/** Copy raw runtime modules beside the bundled app, skipping absent folders. */
+function copyRawModules(projectRoot: string, outputDir: string): Plugin {
+  return {
+    name: 'atlas-copy-raw-modules',
+    apply: 'build',
+    closeBundle() {
+      for (const { dir } of RAW_ROOTS) {
+        const source = resolve(projectRoot, dir);
+        if (!existsSync(source)) continue;
+        cpSync(source, resolve(outputDir, dir), {
+          recursive: true,
+          filter: (path) => !path.endsWith('.DS_Store'),
+        });
+      }
+    },
+  };
+}
+
+export function rawModulePlugins(
+  projectRoot = import.meta.dirname,
+  outputDir = resolve(projectRoot, 'dist'),
+): Plugin[] {
+  return [serveRawModules(projectRoot), copyRawModules(projectRoot, outputDir)];
+}
