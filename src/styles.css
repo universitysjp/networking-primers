@@ -1,5 +1,6 @@
 @import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
+@import '@ui-sdk/core/web.css' layer(components);
 @import './maps/map.css';
 @import '@fontsource-variable/roboto';
 @import '@fontsource-variable/roboto-mono';
@@ -46,6 +47,22 @@
   --cat-evo: #315f93;
   --cat-dn: #0b766f;
   --cat-amt: #1847cf;
+
+  /* UI SDK's default components consume these semantic ICTS app tokens. */
+  --ui-background: var(--bg);
+  --ui-foreground: var(--text);
+  --ui-muted: var(--panel-2);
+  --ui-muted-foreground: var(--muted);
+  --ui-border: var(--border);
+  --ui-input: var(--border-strong);
+  --ui-primary: var(--accent);
+  --ui-primary-foreground: var(--accent-ink);
+  --ui-ring: var(--accent);
+  --ui-ring-border: var(--accent);
+  --ui-destructive: var(--hot);
+  --ui-radius: 0px;
+  --ui-font-sans: 'Roboto Variable', sans-serif;
+  --ui-font-mono: 'Roboto Mono Variable', monospace;
 }
 
 [data-theme='dark'] {
