@@ -29,7 +29,7 @@ function sample(overrides: Record<string, unknown> = {}) {
 describe('AMT aggregator metadata', () => {
   it('lists the four generation modules in teaching order', () => {
     expect(AMT_GENERATIONS.map((gen) => gen.label)).toEqual(['2G', '3G', '4G', '5G']);
-    expect(AMT_GENERATIONS.map((gen) => gen.file)).toEqual(['2g.js', '3g.js', '4g.js', '5g.js']);
+    expect(AMT_GENERATIONS.map((gen) => gen.file)).toEqual(['2g.js', '3g.ts', '4g.js', '5g.js']);
   });
 });
 
@@ -106,5 +106,33 @@ describe('loadAmtLessons', () => {
     expect(pendingGenerations(statuses).every((gen) => statuses[gen.key]?.status !== 'ready')).toBe(
       true,
     );
+  });
+});
+
+describe('3G renderer', () => {
+  it.each([390, 1400])('renders every step at %i px in static and playing modes', async (width) => {
+    const { lessons, statuses } = await loadAmtLessons();
+    const lesson = lessons.find((item) => item.id === '3g');
+    expect(statuses['3g']?.status).toBe('ready');
+    expect(lesson).toBeDefined();
+    const host = document.createElement('div');
+    Object.defineProperty(host, 'clientWidth', { value: width });
+    document.body.append(host);
+    try {
+      for (const [index, step] of lesson!.steps.entries()) {
+        for (const playing of [false, true]) {
+          const cleanup = lesson!.render(host, index, {
+            playing,
+            speed: 1,
+            reducedMotion: false,
+            duration: 8000,
+          });
+          expect(host.querySelector('svg title')?.textContent).toBe(step.title);
+          if (typeof cleanup === 'function') cleanup();
+        }
+      }
+    } finally {
+      host.remove();
+    }
   });
 });

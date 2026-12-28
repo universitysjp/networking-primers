@@ -164,7 +164,7 @@ function viewBoxScale(svg: SVGSVGElement) {
     .trim()
     .split(/[\s,]+/)
     .map(Number);
-  if (parts.length < 4 || !(parts[2] > 0) || !(parts[3] > 0)) return 0;
+  if (parts.length < 4 || !(parts[2]! > 0) || !(parts[3]! > 0)) return 0;
   let w = Number(svg.clientWidth) || 0;
   let h = Number(svg.clientHeight) || 0;
   try {
@@ -176,7 +176,7 @@ function viewBoxScale(svg: SVGSVGElement) {
   } catch {
     /* no layout box */
   }
-  return w > 0 && h > 0 ? Math.min(w / parts[2], h / parts[3]) : 0;
+  return w > 0 && h > 0 ? Math.min(w / parts[2]!, h / parts[3]!) : 0;
 }
 
 function scaleOf(node: SVGGraphicsElement | SVGSVGElement | null, svg: SVGSVGElement) {

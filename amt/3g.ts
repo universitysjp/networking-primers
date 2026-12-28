@@ -12,6 +12,7 @@
  * Contract: export const lesson = { id, title, subtitle, sources, steps, render }.
  * `render(container, stepIndex, options)` draws only the responsive diagram.
  */
+import type { DiagramOptions } from '../src/types';
 import { icon } from '../shared/icons.js';
 import {
   liveProgress,
@@ -20,6 +21,124 @@ import {
   resolveBaseDuration,
   syncMotion,
 } from './motion.js';
+
+type Point = { x: number; y: number };
+type Glow = { tone: string; cx: string; cy: string; r: string; op?: number };
+type TextOptions = {
+  size?: number;
+  weight?: number;
+  fill?: string;
+  anchor?: string;
+  mono?: boolean;
+  spacing?: number;
+  opacity?: number;
+  upper?: boolean;
+};
+type PillOptions = {
+  tone?: string;
+  active?: boolean;
+  solid?: boolean;
+  size?: number;
+  h?: number;
+  px?: number;
+  rx?: number;
+  anchor?: string;
+  opacity?: number;
+};
+type FrameOptions = {
+  tone?: string;
+  active?: boolean;
+  rx?: number;
+  fillPct?: number;
+  shadow?: boolean;
+  dashed?: boolean;
+  bar?: boolean;
+};
+type ZoneOptions = Point & {
+  w: number;
+  h: number;
+  label?: string;
+  tone?: string;
+  state?: string;
+  dashed?: boolean;
+  rx?: number;
+  labelX?: number;
+  labelY?: number;
+  labelSize?: number;
+};
+type NodeOptions = Point & {
+  iconName: string;
+  title: string;
+  sub?: string;
+  tone?: string;
+  state?: string;
+  size?: number;
+  iconSize?: number;
+  titleTone?: string;
+  titleSize?: number;
+  subSize?: number;
+  sideLabel?: boolean;
+};
+type RowOptions = Point & {
+  w: number;
+  h?: number;
+  iconName: string;
+  title: string;
+  sub?: string;
+  tone?: string;
+  state?: string;
+  titleSize?: number;
+  subSize?: number;
+  dashed?: boolean;
+};
+type LinkOptions = {
+  a: Point;
+  b: Point;
+  tone?: string;
+  state?: string;
+  dashed?: boolean;
+  arrow?: boolean;
+  both?: boolean;
+  padA?: number;
+  padB?: number;
+  width?: number;
+  march?: boolean;
+};
+type FlowOptions = {
+  count?: number;
+  T?: number;
+  r?: number;
+  phase?: number;
+  staticFrac?: number | ((index: number) => number);
+  halo?: number;
+};
+type Context = ReturnType<typeof makeCtx>;
+type Legend = { label: string; tone: string };
+type Chip = { text: string; tone: string };
+type LinkOverride = Omit<LinkOptions, 'a' | 'b'> & {
+  label?: string;
+  showPill?: boolean;
+  labelAt?: number;
+  pillActive?: boolean;
+  pillSize?: number;
+  pillH?: number;
+};
+type SceneConfig = {
+  kicker: string;
+  spec: string;
+  legend?: Legend[];
+  zones?: Record<string, string>;
+  nodes?: Record<string, string | Partial<NodeOptions>>;
+  links?: Record<string, LinkOverride>;
+  glows?: Glow[];
+  utranLabel?: string;
+  coreLabel?: string;
+  csLabel?: string;
+  psLabel?: string;
+  flows?: (FlowOptions & { pts: (keyof typeof P | Point)[]; tone: string })[];
+  overlays?: string;
+  rail?: Chip[];
+};
 
 /* ------------------------------------------------------------------ */
 /*  Constants & tiny utilities                                         */
@@ -30,7 +149,7 @@ const H = 660;
 const NW = 420;
 const NH = 390;
 
-const TV = {
+const TV: Record<string, string> = {
   accent: 'var(--g3-accent)',
   cs: 'var(--g3-cs)',
   ps: 'var(--g3-ps)',
@@ -40,15 +159,15 @@ const TV = {
 };
 const TONE_KEYS = ['accent', 'cs', 'ps', 'shared', 'hot', 'muted'];
 
-const esc = (value) =>
+const esc = (value: unknown) =>
   String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-const n = (value) => Math.round(value * 10) / 10;
-const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
-const mix = (tone, pct, base = 'var(--panel)') =>
+const n = (value: number) => Math.round(value * 10) / 10;
+const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
+const mix = (tone: string, pct: number, base = 'var(--panel)') =>
   `color-mix(in srgb, ${TV[tone] ?? tone} ${pct}%, ${base})`;
 
 let UID = 0;
@@ -90,7 +209,7 @@ const STYLE = `
 /*  SVG primitives                                                     */
 /* ------------------------------------------------------------------ */
 
-function T(x, y, text, o = {}) {
+function T(x: number, y: number, text: string, o: TextOptions = {}) {
   const {
     size = 13,
     weight = 600,
@@ -108,9 +227,9 @@ function T(x, y, text, o = {}) {
   )}</text>`;
 }
 
-const textW = (text, size) => String(text).length * size * 0.62;
+const textW = (text: string, size: number) => String(text).length * size * 0.62;
 
-function pill(x, y, text, o = {}) {
+function pill(x: number, y: number, text: string, o: PillOptions = {}) {
   const {
     tone = 'muted',
     active = false,
@@ -140,7 +259,7 @@ function pill(x, y, text, o = {}) {
   )}</g>`;
 }
 
-function frame(x, y, w, h, o = {}) {
+function frame(x: number, y: number, w: number, h: number, o: FrameOptions = {}) {
   const {
     tone = 'muted',
     active = false,
@@ -162,7 +281,7 @@ function frame(x, y, w, h, o = {}) {
   return s;
 }
 
-function zoneBox(o) {
+function zoneBox(o: ZoneOptions) {
   const {
     x,
     y,
@@ -200,7 +319,7 @@ function zoneBox(o) {
   return s;
 }
 
-function backdrop(ctx, w, h, glows = []) {
+function backdrop(ctx: Context, w: number, h: number, glows: Glow[] = []) {
   const defs = glows
     .map(
       (g, i) =>
@@ -213,7 +332,7 @@ function backdrop(ctx, w, h, glows = []) {
   return `<defs><pattern id="${ctx.u}-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.05" fill="var(--border)" opacity="0.55"/></pattern>${defs}</defs><rect width="${w}" height="${h}" fill="var(--bg)"/><rect width="${w}" height="${h}" fill="url(#${ctx.u}-dots)"/>${rects}`;
 }
 
-function markers(u) {
+function markers(u: string) {
   return `<defs>${TONE_KEYS.map(
     (t) =>
       `<marker id="${u}-arr-${t}" viewBox="0 0 10 10" refX="8.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 Z" fill="${t === 'muted' ? 'var(--muted)' : TV[t]}"/></marker>`,
@@ -224,7 +343,7 @@ function markers(u) {
 /*  Nodes                                                              */
 /* ------------------------------------------------------------------ */
 
-function nodeTile(o) {
+function nodeTile(o: NodeOptions) {
   const {
     x,
     y,
@@ -274,7 +393,7 @@ function nodeTile(o) {
   return s;
 }
 
-function rowTile(o) {
+function rowTile(o: RowOptions) {
   const {
     x,
     y,
@@ -319,7 +438,7 @@ function rowTile(o) {
 /*  Links, packets & flows                                             */
 /* ------------------------------------------------------------------ */
 
-function trimSeg(a, b, padA = 40, padB = 42) {
+function trimSeg(a: Point, b: Point, padA = 40, padB = 42) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const m = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
@@ -333,7 +452,7 @@ function trimSeg(a, b, padA = 40, padB = 42) {
   return { x1: a.x + dx * ta, y1: a.y + dy * ta, x2: b.x - dx * tb, y2: b.y - dy * tb };
 }
 
-function linkLine(ctx, o) {
+function linkLine(ctx: Context, o: LinkOptions) {
   const {
     a,
     b,
@@ -365,12 +484,12 @@ function linkLine(ctx, o) {
   return `<path${cls ? ` class="${cls}"` : ''} d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"${isDash ? ' stroke-dasharray="5 7"' : ''}${state === 'dim' ? ' opacity="0.55"' : ''}${marker}${markerStart}/>`;
 }
 
-function linkPill(a, b, label, o = {}) {
+function linkPill(a: Point, b: Point, label: string, o: PillOptions & { t?: number } = {}) {
   const { t = 0.5, ...rest } = o;
   return pill(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, label, rest);
 }
 
-function flowChain(ctx, pts, tone, o = {}) {
+function flowChain(ctx: Context, pts: Point[], tone: string, o: FlowOptions = {}) {
   const { count = 2, T: period = ctx.T, r = 5, phase = 0, staticFrac = 0.5, halo = 1.85 } = o;
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${n(p.x)} ${n(p.y)}`).join(' ');
   const color = TV[tone] ?? tone;
@@ -385,8 +504,8 @@ function flowChain(ctx, pts, tone, o = {}) {
   }
   let s = '';
   for (let i = 0; i < pts.length - 1; i += 1) {
-    const a = pts[i];
-    const b = pts[i + 1];
+    const a = pts[i]!;
+    const b = pts[i + 1]!;
     const f = typeof staticFrac === 'function' ? staticFrac(i) : staticFrac;
     const x = a.x + (b.x - a.x) * f;
     const y = a.y + (b.y - a.y) * f;
@@ -399,7 +518,7 @@ function flowChain(ctx, pts, tone, o = {}) {
 /*  Wide headers, legend and bottom rail                               */
 /* ------------------------------------------------------------------ */
 
-function headerW(ctx, cfg) {
+function headerW(ctx: Context, cfg: SceneConfig) {
   const { kicker, spec, legend = [] } = cfg;
   let s = `<rect x="20" y="14" width="6" height="18" rx="3" fill="${TV.accent}"/>`;
   s += T(34, 29.5, kicker, {
@@ -420,7 +539,7 @@ function headerW(ctx, cfg) {
   if (legend.length === 0 || specEnd > legendStart - 10) return s;
   let x = 982;
   for (let i = legend.length - 1; i >= 0; i -= 1) {
-    const item = legend[i];
+    const item = legend[i]!;
     const tw = textW(item.label, 10.5);
     x -= tw;
     s += T(x, 29, item.label, { size: 10.5, weight: 600, fill: 'var(--muted)' });
@@ -431,7 +550,7 @@ function headerW(ctx, cfg) {
   return s;
 }
 
-function railW(chips, y = 640) {
+function railW(chips: Chip[] | undefined, y = 640) {
   if (!chips || chips.length === 0) return '';
   let size = 11;
   let px = 10;
@@ -481,7 +600,7 @@ const P = {
   net: { x: 866, y: 492 },
 };
 
-const NODES = {
+const NODES: Record<string, NodeOptions> = {
   ue: { x: 82, y: 300, iconName: 'phone', title: 'UE', sub: 'USIM + ME', tone: 'accent' },
   nb1: {
     x: 236,
@@ -538,7 +657,10 @@ const NODES = {
   net: { x: 866, y: 492, iconName: 'internet', title: 'Internet', sub: 'PDN', tone: 'ps' },
 };
 
-const LINKS = {
+const LINKS: Record<
+  string,
+  { a: string; b: string; tone: string; label: string; dashed?: boolean; labelAt?: number }
+> = {
   uu: { a: 'ue', b: 'nb1', tone: 'accent', label: 'Uu' },
   iub1: { a: 'nb1', b: 'rnc1', tone: 'accent', label: 'Iub' },
   uu2: { a: 'ue', b: 'nb2', tone: 'accent', label: 'Uu' },
@@ -567,12 +689,12 @@ const DEFAULT_GLOWS = [
   { tone: 'ps', cx: '84%', cy: '84%', r: '46%', op: 0.07 },
 ];
 
-function archW(ctx, cfg) {
+function archW(ctx: Context, cfg: SceneConfig) {
   const z = cfg.zones || {};
   const lc = cfg.links || {};
   const nc = cfg.nodes || {};
   const glows = cfg.glows || DEFAULT_GLOWS;
-  const zs = (key) => z[key] ?? 'normal';
+  const zs = (key: string) => z[key] ?? 'normal';
 
   let s = backdrop(ctx, W, H, glows);
   s += markers(ctx.u);
@@ -596,7 +718,7 @@ function archW(ctx, cfg) {
       labelY: 73,
       labelSize: 10,
     });
-    for (const key of ['cs', 'shared', 'ps']) {
+    for (const key of ['cs', 'shared', 'ps'] as const) {
       if (zs(key) === 'hidden') continue;
       const zz = ZONES[key];
       const label =
@@ -619,7 +741,7 @@ function archW(ctx, cfg) {
   let lines = '';
   let pills = '';
   for (const id of Object.keys(LINKS)) {
-    const def = LINKS[id];
+    const def = LINKS[id]!;
     const c = lc[id] || {};
     const state = c.state ?? 'hidden';
     if (state === 'hidden') continue;
@@ -667,7 +789,7 @@ function archW(ctx, cfg) {
   // nodes
   let nodes = '';
   for (const key of Object.keys(NODES)) {
-    const def = NODES[key];
+    const def = NODES[key]!;
     const c = nc[key];
     const state = typeof c === 'string' ? c : (c?.state ?? 'normal');
     if (state === 'hidden') continue;
@@ -696,10 +818,10 @@ function archW(ctx, cfg) {
 /*  Wide scenes                                                        */
 /* ------------------------------------------------------------------ */
 
-function w1(ctx) {
+function w1(ctx: Context) {
   const period = ctx.T;
   return archW(ctx, {
-    ...SCENES[0],
+    ...SCENES[0]!,
     zones: { utran: 'active', core: 'normal', cs: 'active', shared: 'normal', ps: 'active' },
     nodes: {
       ue: 'active',
@@ -740,7 +862,7 @@ function w1(ctx) {
   });
 }
 
-function w3(ctx) {
+function w3(ctx: Context) {
   const overlays = `
     ${frame(30, 70, 422, 56, { tone: 'accent', active: true })}
     ${T(46, 92, 'RNS · RADIO NETWORK SUBSYSTEM', { size: 9.8, weight: 700, fill: TV.accent, spacing: 1.1, upper: true, mono: true })}
@@ -755,7 +877,7 @@ function w3(ctx) {
     ${T(38, 586, 'UTRAN = all RNSs', { size: 10.5, weight: 700, fill: TV.accent, mono: true })}
   `;
   return archW(ctx, {
-    ...SCENES[2],
+    ...SCENES[2]!,
     zones: { utran: 'active', core: 'dim', cs: 'dim', shared: 'dim', ps: 'dim' },
     nodes: {
       ue: 'dim',
@@ -787,7 +909,7 @@ function w3(ctx) {
   });
 }
 
-function w4(ctx) {
+function w4(ctx: Context) {
   const overlays = `
     ${frame(30, 94, 156, 116, { tone: 'cs', active: true })}
     ${T(44, 116, 'CIRCUIT-SWITCHED', { size: 9.8, weight: 700, fill: TV.cs, spacing: 0.9, upper: true, mono: true })}
@@ -797,7 +919,7 @@ function w4(ctx) {
     ${T(44, 189, 'setup', { size: 11, weight: 550, fill: 'var(--muted)' })}
   `;
   return archW(ctx, {
-    ...SCENES[3],
+    ...SCENES[3]!,
     zones: { utran: 'normal', core: 'normal', cs: 'active', shared: 'dim', ps: 'dim' },
     nodes: {
       ue: 'active',
@@ -833,13 +955,13 @@ function w4(ctx) {
   });
 }
 
-function w5(ctx) {
+function w5(ctx: Context) {
   const overlays = `
     ${T(960, 396, 'packet-switched · GPRS components', { size: 11, weight: 550, fill: 'var(--muted)', anchor: 'end' })}
     ${T(506, 600, 'SGSN: mobility + session · GGSN: gateway to the Internet', { size: 11.5, weight: 550, fill: 'var(--muted)' })}
   `;
   return archW(ctx, {
-    ...SCENES[4],
+    ...SCENES[4]!,
     zones: { utran: 'normal', core: 'normal', cs: 'dim', shared: 'active', ps: 'active' },
     nodes: {
       ue: 'active',
@@ -875,7 +997,7 @@ function w5(ctx) {
   });
 }
 
-function w6(ctx) {
+function w6(ctx: Context) {
   const overlays = `
     <path d="M430 510 H450 V300 H430" fill="none" stroke="${TV.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${ctx.u}-arr-accent)"/>
     ${pill(442, 405, 'Iur', { tone: 'accent', active: true, anchor: 'end' })}
@@ -895,7 +1017,7 @@ function w6(ctx) {
     ${T(40, 599, 'softer: sectors', { size: 10.5, weight: 600, fill: TV.accent, mono: true })}
   `;
   return archW(ctx, {
-    ...SCENES[5],
+    ...SCENES[5]!,
     zones: { utran: 'active', core: 'normal', cs: 'normal', shared: 'dim', ps: 'normal' },
     nodes: {
       ue: 'active',
@@ -935,7 +1057,7 @@ function w6(ctx) {
   });
 }
 
-function w7(ctx) {
+function w7(ctx: Context) {
   const period = ctx.T * 0.86;
   // evolution strip (replaces the CS lane content)
   const evo = [
@@ -1039,7 +1161,7 @@ function w7(ctx) {
     ${T(506, 600, 'SGSN: mobility + session · GGSN: gateway to the Internet', { size: 11.5, weight: 550, fill: 'var(--muted)' })}
   `;
   return archW(ctx, {
-    ...SCENES[6],
+    ...SCENES[6]!,
     utranLabel: '',
     glows: [
       { tone: 'hot', cx: '24%', cy: '34%', r: '46%', op: 0.08 },
@@ -1078,7 +1200,7 @@ function w7(ctx) {
   });
 }
 
-function w8(ctx) {
+function w8(ctx: Context) {
   const overlays = `
     ${frame(30, 70, 422, 60, { tone: 'accent', active: true })}
     ${T(46, 91, 'WHAT CHANGED FROM 2G', { size: 9.8, weight: 700, fill: TV.accent, spacing: 1.1, upper: true, mono: true })}
@@ -1098,7 +1220,7 @@ function w8(ctx) {
     ${T(506, 601, 'Services: voice, SMS, basic data → video, broadband browsing', { size: 11, weight: 550, fill: 'var(--muted)' })}
   `;
   return archW(ctx, {
-    ...SCENES[7],
+    ...SCENES[7]!,
     zones: { utran: 'active', core: 'normal', cs: 'active', shared: 'normal', ps: 'active' },
     nodes: {
       ue: 'active',
@@ -1139,7 +1261,7 @@ function w8(ctx) {
 /*  Wide step 2 — Uu / WCDMA air interface (dedicated scene)           */
 /* ------------------------------------------------------------------ */
 
-function w2(ctx) {
+function w2(ctx: Context) {
   const period = ctx.T * 0.62;
   const heights = [
     10, 20, 8, 16, 24, 12, 18, 8, 22, 14, 10, 26, 12, 18, 8, 20, 16, 24, 10, 14, 22, 8, 18, 26, 12,
@@ -1151,7 +1273,7 @@ function w2(ctx) {
     { tone: 'hot', cx: '12%', cy: '88%', r: '36%', op: 0.06 },
   ]);
   s += markers(ctx.u);
-  s += headerW(ctx, SCENES[1]);
+  s += headerW(ctx, SCENES[1]!);
 
   // UE and Node B
   s += nodeTile({
@@ -1203,8 +1325,8 @@ function w2(ctx) {
 
   if (ctx.anim) {
     for (let k = 0; k < 16; k += 1) {
-      const h1 = heights[(k * 2) % heights.length];
-      const h2 = heights[(k * 2 + 1) % heights.length];
+      const h1 = heights[(k * 2) % heights.length]!;
+      const h2 = heights[(k * 2 + 1) % heights.length]!;
       const p = k / 16;
       s += `<g><rect x="0" y="${n(-h1 / 2)}" width="7" height="${h1}" rx="2.5" fill="${TV.accent}" opacity="0.9"/><rect x="11" y="${n(-h2 / 2)}" width="7" height="${h2}" rx="2.5" fill="${TV.accent}" opacity="0.55"/><animateMotion data-motion="free" data-phase="${p.toFixed(4)}" path="M 248 388 L 752 388" dur="${period.toFixed(2)}s" begin="${(-p * period).toFixed(2)}s" repeatCount="indefinite"/></g>`;
     }
@@ -1212,7 +1334,7 @@ function w2(ctx) {
     let x = 248;
     let i = 0;
     while (x < 750) {
-      const h = heights[i % heights.length];
+      const h = heights[i % heights.length]!;
       s += `<rect x="${n(x)}" y="${n(midY - h / 2)}" width="7" height="${h}" rx="2.5" fill="${TV.accent}" opacity="${i % 3 === 1 ? 0.55 : 0.9}"/>`;
       x += 16;
       i += 1;
@@ -1279,13 +1401,13 @@ function w2(ctx) {
     s += `<defs><clipPath id="${clipId}"><rect x="170" y="178" width="286" height="28" rx="5"/></clipPath></defs>`;
     let chips = '';
     for (let x = 170; x < 170 + 286 + 104; x += 13) {
-      const h = pat[Math.round((x - 170) / 13) % pat.length];
+      const h = pat[Math.round((x - 170) / 13) % pat.length]!;
       chips += `<rect x="${n(x)}" y="${n(192 - h / 2)}" width="8.5" height="${h}" rx="2.4" fill="${TV.accent}" opacity="${Math.round((x - 170) / 13) % 3 === 1 ? 0.55 : 0.92}"/>`;
     }
     s += `<g clip-path="url(#${clipId})"><g>${chips}<animateTransform attributeName="transform" type="translate" from="0 0" to="-104 0" dur="${(1.05 / ctx.speed).toFixed(2)}s" repeatCount="indefinite"/></g></g>`;
   } else {
     for (let x = 170; x < 452; x += 13) {
-      const h = pat[Math.round((x - 170) / 13) % pat.length];
+      const h = pat[Math.round((x - 170) / 13) % pat.length]!;
       s += `<rect x="${n(x)}" y="${n(192 - h / 2)}" width="8.5" height="${h}" rx="2.4" fill="${TV.accent}" opacity="${Math.round((x - 170) / 13) % 3 === 1 ? 0.55 : 0.92}"/>`;
     }
   }
@@ -1322,7 +1444,7 @@ function w2(ctx) {
     spacing: 0.8,
     mono: true,
   });
-  const mini = (x, y, label, variant, tone) => {
+  const mini = (x: number, y: number, label: string, variant: number, tone: string) => {
     let g = `<rect x="${x}" y="${y}" width="36" height="26" rx="6" fill="${mix(tone, 12)}" stroke="${mix(tone, 45, 'var(--border)')}" stroke-width="1.1"/>`;
     if (variant === 0)
       g += `<path d="M${x + 11} ${y + 6} v14 M${x + 18} ${y + 6} v14 M${x + 25} ${y + 6} v14" stroke="${TV[tone]}" stroke-width="2" stroke-linecap="round"/>`;
@@ -1435,7 +1557,7 @@ function w2(ctx) {
     mono: true,
   });
 
-  s += railW(SCENES[1].rail);
+  s += railW(SCENES[1]!.rail);
   return s;
 }
 
@@ -1443,7 +1565,7 @@ function w2(ctx) {
 /*  Narrow helpers (mobile layout, 420 × 390)                          */
 /* ------------------------------------------------------------------ */
 
-function headerN(kicker, spec) {
+function headerN(kicker: string, spec: string) {
   let s = `<rect x="10" y="7" width="4" height="14" rx="2" fill="${TV.accent}"/>`;
   s += T(19, 19, kicker, {
     size: 10.5,
@@ -1457,7 +1579,7 @@ function headerN(kicker, spec) {
   return s;
 }
 
-function nBase(ctx, kicker, spec, glows) {
+function nBase(ctx: Context, kicker: string, spec: string, glows?: Glow[]) {
   const g = glows || [
     { tone: 'accent', cx: '24%', cy: '34%', r: '70%', op: 0.09 },
     { tone: 'ps', cx: '80%', cy: '84%', r: '60%', op: 0.07 },
@@ -1465,17 +1587,33 @@ function nBase(ctx, kicker, spec, glows) {
   return backdrop(ctx, NW, NH, g) + markers(ctx.u) + headerN(kicker, spec);
 }
 
-function nLine(ctx, x1, y1, x2, y2, tone, o = {}) {
+function nLine(
+  ctx: Context,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  tone: string,
+  o: { dashed?: boolean; active?: boolean; width?: number; arrow?: boolean; opacity?: number } = {},
+) {
   const { dashed = false, active = true, width = active ? 2.2 : 1.6, arrow = true, opacity } = o;
   const color = active ? TV[tone] : 'color-mix(in srgb, var(--border) 80%, transparent)';
   return `<path d="M${n(x1)} ${n(y1)} L${n(x2)} ${n(y2)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"${dashed ? ' stroke-dasharray="4 5"' : ''}${opacity !== undefined ? ` opacity="${opacity}"` : ''}${arrow && active ? ` marker-end="url(#${ctx.u}-arr-${tone})"` : ''}/>`;
 }
 
-function nPill(x, y, text, tone, active = true, anchor = 'start') {
+function nPill(x: number, y: number, text: string, tone: string, active = true, anchor = 'start') {
   return pill(x, y, text, { tone, active, size: 9.5, h: 16, px: 6, rx: 5, anchor });
 }
 
-function nCard(x, y, w, h, tag, tone, active = true) {
+function nCard(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tag: string,
+  tone: string,
+  active = true,
+) {
   let s = frame(x, y, w, h, { tone, active, rx: 11, bar: false, shadow: false });
   s += T(x + 12, y + 19, tag, {
     size: 9,
@@ -1492,9 +1630,9 @@ function nCard(x, y, w, h, tag, tone, active = true) {
 /*  Narrow scenes                                                      */
 /* ------------------------------------------------------------------ */
 
-function n1(ctx) {
+function n1(ctx: Context) {
   const period = ctx.T;
-  let s = nBase(ctx, SCENES[0].nkicker, SCENES[0].nspec, [
+  let s = nBase(ctx, SCENES[0]!.nkicker, SCENES[0]!.nspec, [
     { tone: 'accent', cx: '30%', cy: '26%', r: '66%', op: 0.09 },
     { tone: 'cs', cx: '16%', cy: '76%', r: '44%', op: 0.06 },
     { tone: 'ps', cx: '86%', cy: '78%', r: '48%', op: 0.07 },
@@ -1665,13 +1803,13 @@ function n1(ctx) {
   return s;
 }
 
-function n2(ctx) {
+function n2(ctx: Context) {
   const period = ctx.T * 0.62;
   const heights = [
     8, 16, 6, 13, 20, 10, 14, 6, 18, 12, 8, 22, 10, 14, 6, 16, 12, 20, 8, 12, 18, 6, 14, 22, 10, 8,
     16, 12, 6, 20, 12, 14,
   ];
-  let s = nBase(ctx, SCENES[1].nkicker, SCENES[1].nspec, [
+  let s = nBase(ctx, SCENES[1]!.nkicker, SCENES[1]!.nspec, [
     { tone: 'accent', cx: '50%', cy: '22%', r: '70%', op: 0.1 },
     { tone: 'hot', cx: '14%', cy: '88%', r: '40%', op: 0.05 },
   ]);
@@ -1698,8 +1836,8 @@ function n2(ctx) {
   s += nLine(ctx, 320, 78, 336, 78, 'accent', { width: 2 });
   if (ctx.anim) {
     for (let k = 0; k < 10; k += 1) {
-      const h1 = heights[(k * 2) % heights.length];
-      const h2 = heights[(k * 2 + 1) % heights.length];
+      const h1 = heights[(k * 2) % heights.length]!;
+      const h2 = heights[(k * 2 + 1) % heights.length]!;
       const p = k / 10;
       s += `<g><rect x="0" y="${n(-h1 / 2)}" width="5" height="${h1}" rx="2" fill="${TV.accent}" opacity="0.9"/><rect x="8" y="${n(-h2 / 2)}" width="5" height="${h2}" rx="2" fill="${TV.accent}" opacity="0.55"/><animateMotion data-motion="free" data-phase="${p.toFixed(4)}" path="M 110 78 L 310 78" dur="${period.toFixed(2)}s" begin="${(-p * period).toFixed(2)}s" repeatCount="indefinite"/></g>`;
     }
@@ -1707,14 +1845,14 @@ function n2(ctx) {
     let x = 110;
     let i = 0;
     while (x < 306) {
-      const h = heights[i % heights.length];
+      const h = heights[i % heights.length]!;
       s += `<rect x="${n(x)}" y="${n(78 - h / 2)}" width="5" height="${h}" rx="2" fill="${TV.accent}" opacity="${i % 3 === 1 ? 0.55 : 0.9}"/>`;
       x += 11;
       i += 1;
     }
   }
   // UE / Node B square tiles
-  const sq = (x, y, iconName, title, sub) => {
+  const sq = (x: number, y: number, iconName: string, title: string, sub: string) => {
     let g = `<rect x="${x - 26}" y="${y - 26 + 3}" width="52" height="52" rx="14" fill="var(--text)" opacity="0.06"/>`;
     g += `<rect x="${x - 26}" y="${y - 26}" width="52" height="52" rx="14" fill="${mix('accent', 9)}" stroke="${TV.accent}" stroke-width="1.8"/>`;
     g += `<g style="color:${TV.accent}">${icon(iconName, x, y, 32)}</g>`;
@@ -1743,7 +1881,7 @@ function n2(ctx) {
   }
   s += T(134, 189, '=', { size: 11, weight: 700, fill: 'var(--muted)', anchor: 'middle' });
   for (let j = 0; j < 8; j += 1) {
-    const h = [6, 13, 9, 17, 8, 14, 10, 15][j];
+    const h = [6, 13, 9, 17, 8, 14, 10, 15][j]!;
     s += `<rect x="${148 + j * 5.2}" y="${n(184 - h / 2)}" width="3.8" height="${h}" rx="1.4" fill="${TV.accent}" opacity="${j % 3 === 1 ? 0.55 : 0.92}"/>`;
   }
   s += T(24, 208, 'User bit × fast OVSF code', { size: 10.5, weight: 600, fill: 'var(--text)' });
@@ -1758,7 +1896,7 @@ function n2(ctx) {
   // card 2: scrambling
   s += nCard(x2, y1, cw, ch, '2 · SCRAMBLING', 'shared');
   s += T(227, 190, 'DL', { size: 9, weight: 700, fill: 'var(--muted)', mono: true });
-  const miniChip = (x, y, tone, variant) => {
+  const miniChip = (x: number, y: number, tone: string, variant: number) => {
     let g = `<rect x="${x}" y="${y}" width="26" height="18" rx="5" fill="${mix(tone, 12)}" stroke="${mix(tone, 45, 'var(--border)')}" stroke-width="1"/>`;
     if (variant === 0)
       g += `<path d="M${x + 8} ${y + 5} v8 M${x + 13} ${y + 5} v8 M${x + 18} ${y + 5} v8" stroke="${TV[tone]}" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -1815,8 +1953,8 @@ function n2(ctx) {
   return s;
 }
 
-function n3(ctx) {
-  let s = nBase(ctx, SCENES[2].nkicker, SCENES[2].nspec);
+function n3(ctx: Context) {
+  let s = nBase(ctx, SCENES[2]!.nkicker, SCENES[2]!.nspec);
   s += T(210, 37, 'UTRAN = Node B + RNC · RNS = one RNC + its Node Bs', {
     size: 10,
     weight: 550,
@@ -1824,7 +1962,7 @@ function n3(ctx) {
     anchor: 'middle',
   });
 
-  const rns = (y, label, nbTitle, rncTitle) => {
+  const rns = (y: number, label: string, nbTitle: string, rncTitle: string) => {
     let g = zoneBox({ x: 10, y, w: 400, h: 100, state: 'active', tone: 'accent', rx: 14 });
     g += T(22, y + 18, label, { size: 9.5, weight: 700, fill: TV.accent, spacing: 1, mono: true });
     g += rowTile({
@@ -1897,8 +2035,8 @@ function n3(ctx) {
   return s;
 }
 
-function n4(ctx) {
-  let s = nBase(ctx, SCENES[3].nkicker, SCENES[3].nspec, [
+function n4(ctx: Context) {
+  let s = nBase(ctx, SCENES[3]!.nkicker, SCENES[3]!.nspec, [
     { tone: 'cs', cx: '70%', cy: '76%', r: '62%', op: 0.1 },
     { tone: 'accent', cx: '20%', cy: '20%', r: '50%', op: 0.07 },
   ]);
@@ -1924,8 +2062,8 @@ function n4(ctx) {
     });
     if (i < rows.length - 1) {
       const gy = r.y + 42 + 13;
-      s += nLine(ctx, 210, r.y + 42, 210, rows[i + 1].y, rows[i + 1].tone);
-      s += nPill(222, gy, tags[i], rows[i + 1].tone);
+      s += nLine(ctx, 210, r.y + 42, 210, rows[i + 1]!.y, rows[i + 1]!.tone);
+      s += nPill(222, gy, tags[i]!, rows[i + 1]!.tone);
     }
   });
   s += flowChain(
@@ -1965,8 +2103,8 @@ function n4(ctx) {
   return s;
 }
 
-function n5(ctx) {
-  let s = nBase(ctx, SCENES[4].nkicker, SCENES[4].nspec, [
+function n5(ctx: Context) {
+  let s = nBase(ctx, SCENES[4]!.nkicker, SCENES[4]!.nspec, [
     { tone: 'ps', cx: '70%', cy: '78%', r: '62%', op: 0.1 },
     { tone: 'accent', cx: '20%', cy: '18%', r: '50%', op: 0.07 },
   ]);
@@ -1993,8 +2131,8 @@ function n5(ctx) {
     });
     if (i < rows.length - 1) {
       const gy = r.y + 38 + 11;
-      s += nLine(ctx, 210, r.y + 38, 210, rows[i + 1].y, rows[i + 1].tone);
-      s += nPill(222, gy, tags[i], rows[i + 1].tone);
+      s += nLine(ctx, 210, r.y + 38, 210, rows[i + 1]!.y, rows[i + 1]!.tone);
+      s += nPill(222, gy, tags[i]!, rows[i + 1]!.tone);
     }
   });
   s += flowChain(
@@ -2028,8 +2166,8 @@ function n5(ctx) {
   return s;
 }
 
-function n6(ctx) {
-  let s = nBase(ctx, SCENES[5].nkicker, SCENES[5].nspec, [
+function n6(ctx: Context) {
+  let s = nBase(ctx, SCENES[5]!.nkicker, SCENES[5]!.nspec, [
     { tone: 'hot', cx: '82%', cy: '26%', r: '58%', op: 0.08 },
     { tone: 'accent', cx: '16%', cy: '28%', r: '50%', op: 0.08 },
   ]);
@@ -2178,9 +2316,9 @@ function n6(ctx) {
   return s;
 }
 
-function n7(ctx) {
+function n7(ctx: Context) {
   const period = ctx.T * 0.86;
-  let s = nBase(ctx, SCENES[6].nkicker, SCENES[6].nspec, [
+  let s = nBase(ctx, SCENES[6]!.nkicker, SCENES[6]!.nspec, [
     { tone: 'hot', cx: '30%', cy: '34%', r: '58%', op: 0.09 },
     { tone: 'ps', cx: '80%', cy: '78%', r: '60%', op: 0.09 },
   ]);
@@ -2207,8 +2345,8 @@ function n7(ctx) {
     });
     if (i < rows.length - 1) {
       const gy = r.y + 38 + 10;
-      s += nLine(ctx, 210, r.y + 38, 210, rows[i + 1].y, rows[i + 1].tone);
-      s += nPill(222, gy, tags[i], rows[i + 1].tone);
+      s += nLine(ctx, 210, r.y + 38, 210, rows[i + 1]!.y, rows[i + 1]!.tone);
+      s += nPill(222, gy, tags[i]!, rows[i + 1]!.tone);
     }
   });
   s += flowChain(
@@ -2249,12 +2387,12 @@ function n7(ctx) {
   return s;
 }
 
-function n8(ctx) {
-  let s = nBase(ctx, SCENES[7].nkicker, SCENES[7].nspec, [
+function n8(ctx: Context) {
+  let s = nBase(ctx, SCENES[7]!.nkicker, SCENES[7]!.nspec, [
     { tone: 'accent', cx: '24%', cy: '24%', r: '56%', op: 0.08 },
     { tone: 'ps', cx: '82%', cy: '78%', r: '56%', op: 0.07 },
   ]);
-  const rows = [
+  const rows: [string, string, string, string][] = [
     ['ACCESS', 'FDMA + TDMA', 'WCDMA (5 MHz)', 'accent'],
     ['RADIO NODES', 'BTS, BSC', 'Node B, RNC', 'accent'],
     ['CORE', 'MSC, HLR, SGSN, GGSN', 'same domains, evolved (Iu)', 'shared'],
@@ -2510,7 +2648,7 @@ const STEPS = [
 
 const WIDE_MIN = 720;
 
-function makeCtx(options, index) {
+function makeCtx(options: Partial<DiagramOptions>, index: number) {
   const o = options || {};
   const m = motionState(o, 8000);
   const baseSec = m.durS * m.speed;
@@ -2521,7 +2659,7 @@ function makeCtx(options, index) {
     fallbackDurMs: m.durMs,
     explicitDuration: Number(o.duration) > 0,
     defaultBaseMs: 8000,
-    setBaseDuration: typeof o.setBaseDuration === 'function' ? o.setBaseDuration : null,
+    setBaseDuration: typeof o.setBaseDuration === 'function' ? o.setBaseDuration : undefined,
     speed: m.speed,
     progress: m.progress,
     anim: m.animate,
@@ -2532,8 +2670,14 @@ function makeCtx(options, index) {
   };
 }
 
-function drawStep(container, index, options, ctx, mode) {
-  const step = STEPS[index];
+function drawStep(
+  container: HTMLElement,
+  index: number,
+  options: Partial<DiagramOptions>,
+  ctx: Context,
+  mode: string,
+) {
+  const step = STEPS[index]!;
   const body = mode === 'wide' ? step.wide(ctx) : step.narrow(ctx);
   const view = mode === 'wide' ? `0 0 ${W} ${H}` : `0 0 ${NW} ${NH}`;
   const label = `${step.title}. ${step.description}`;
@@ -2547,7 +2691,7 @@ function drawStep(container, index, options, ctx, mode) {
 </div>`;
 }
 
-function render(container, stepIndex, options = {}) {
+function render(container: HTMLElement, stepIndex: number, options: Partial<DiagramOptions> = {}) {
   if (!container || typeof container !== 'object') return () => {};
   const index = clamp(Math.round(Number(stepIndex) || 0), 0, STEPS.length - 1);
   const opts = options || {};
@@ -2555,14 +2699,14 @@ function render(container, stepIndex, options = {}) {
   let lastMode = '';
   let lastDurS = 1;
   let motionCleanup = () => {};
-  let observer = null;
+  let observer: ResizeObserver | null = null;
 
   const paint = () => {
     const width =
       container.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1000) || 1000;
     const mode = width >= WIDE_MIN ? 'wide' : 'narrow';
     lastMode = mode;
-    const build = (duration) =>
+    const build = (duration?: number) =>
       makeCtx({ ...opts, progress, ...(duration !== undefined ? { duration } : {}) }, index);
     let ctx = build();
     motionCleanup();
@@ -2573,10 +2717,10 @@ function render(container, stepIndex, options = {}) {
         ctx = build(resolved);
         drawStep(container, index, opts, ctx, mode);
       }
-      lastDurS = ctx.durS;
+      lastDurS = ctx.D;
       motionCleanup = syncMotion(container, ctx);
     } else {
-      lastDurS = ctx.durS;
+      lastDurS = ctx.D;
       motionCleanup = () => {};
     }
   };

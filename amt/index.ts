@@ -9,7 +9,7 @@ type Status = { status: string; label: string; file: string; reason?: string };
  * Advanced Mobile Technologies (ITN3152) — lesson aggregator.
  *
  * Four generation modules are authored independently:
- *   amt/2g.js, amt/3g.js, amt/4g.js, amt/5g.js
+ *   amt/2g.js, amt/3g.ts, amt/4g.js, amt/5g.js
  * Each exports `lesson` (or `null` while pending/blocked) following the shared
  * contract:
  *   { id, title, subtitle, sources: string[], steps: [{ title, description }],
@@ -32,8 +32,8 @@ export const AMT_GENERATIONS = [
   {
     key: '3g',
     label: '3G',
-    file: '3g.js',
-    path: './3g.js',
+    file: '3g.ts',
+    path: './3g.ts',
     era: '3G · UMTS / WCDMA / HSPA',
     figure: 'FIG. 3G-01',
   },
@@ -55,7 +55,7 @@ export const AMT_GENERATIONS = [
   },
 ];
 
-const MODULE_LOADERS = import.meta.glob('./{2g,3g,4g,5g}.js');
+const MODULE_LOADERS = import.meta.glob(['./{2g,4g,5g}.js', './3g.ts']);
 
 const DEFAULT_DURATION = 7600;
 
