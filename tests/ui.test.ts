@@ -293,6 +293,16 @@ describe('SDK tabs', () => {
     UI.setSelectedTrack('amt');
     UI.setSelectedView('map');
     UI.mountShell(root, { onTrackChange: UI.setSelectedTrack, onViewChange: UI.setSelectedView });
+    expect(root.querySelector('[data-track-tab="amt"]')?.getAttribute('aria-controls')).toBe(
+      'workspace',
+    );
+    expect(root.querySelector('#workspace')?.getAttribute('role')).toBe('tabpanel');
+    expect(root.querySelector('#view-tab-map')?.getAttribute('aria-controls')).toBe('stage-panel');
+    expect(root.querySelector('#stage-panel')?.getAttribute('role')).toBe('tabpanel');
+    expect(root.querySelector('#search-input')?.getAttribute('role')).toBe('combobox');
+    expect(root.querySelector('#search-input')?.getAttribute('aria-controls')).toBe(
+      'search-results',
+    );
     root.querySelector<HTMLButtonElement>('[data-track-tab="dn"]')!.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(root.querySelector('[data-track-tab="dn"]')?.getAttribute('aria-selected')).toBe('true');

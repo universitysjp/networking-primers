@@ -1148,6 +1148,9 @@ function refreshSearchResults(resetActive = false): void {
       counts: { amt: lessonStore.amt.length, dn: lessonStore.dn.length },
     }),
   );
+  if (searchResults.length)
+    searchInput.setAttribute('aria-activedescendant', `search-result-${searchActiveIndex}`);
+  else searchInput.removeAttribute('aria-activedescendant');
   const total = lessonStore.amt.length + lessonStore.dn.length;
   searchCountEl.textContent = query.trim()
     ? `${searchResults.length} match${searchResults.length === 1 ? '' : 'es'}`
@@ -1162,6 +1165,7 @@ function openSearch(): void {
   searchInput.value = '';
   searchActiveIndex = 0;
   refreshSearchResults(true);
+  searchInput.setAttribute('aria-expanded', 'true');
   searchDialog.showModal();
   window.setTimeout(() => searchInput.focus(), 20);
   if (dnStatus === 'idle') void ensureDnLoaded();
@@ -1169,11 +1173,13 @@ function openSearch(): void {
 
 function closeSearch(): void {
   if (searchDialog.open) searchDialog.close();
+  searchInput.setAttribute('aria-expanded', 'false');
 }
 
 function moveSearchActive(delta: number): void {
   if (searchResults.length === 0) return;
   searchActiveIndex = (searchActiveIndex + delta + searchResults.length) % searchResults.length;
+  searchInput.setAttribute('aria-activedescendant', `search-result-${searchActiveIndex}`);
   searchResultsEl.querySelectorAll<HTMLElement>('.search-item').forEach((el, index) => {
     const active = index === searchActiveIndex;
     el.classList.toggle('is-active', active);
@@ -1377,6 +1383,7 @@ function bindEvents(): void {
     const index = Number.parseInt(item.dataset.resultIndex, 10);
     if (index !== searchActiveIndex) {
       searchActiveIndex = index;
+      searchInput.setAttribute('aria-activedescendant', `search-result-${index}`);
       searchResultsEl.querySelectorAll<HTMLElement>('.search-item').forEach((el, i) => {
         const active = i === searchActiveIndex;
         el.classList.toggle('is-active', active);
@@ -1389,6 +1396,7 @@ function bindEvents(): void {
     if (event.target === searchDialog) closeSearch();
   });
   searchDialog.addEventListener('close', () => {
+    searchInput.setAttribute('aria-expanded', 'false');
     byId('search-open').focus({ preventScroll: true });
   });
 
@@ -1485,6 +1493,11 @@ function handleKeydown(event: KeyboardEvent): void {
     }
     return;
   }
+  if (
+    target?.closest('[role=tablist]') &&
+    ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
+  )
+    return;
   const lower = event.key.toLowerCase();
   if ((event.metaKey || event.ctrlKey) && lower === 'k') {
     event.preventDefault();

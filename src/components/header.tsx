@@ -42,6 +42,7 @@ export function Header(props: {
           <TabsTab
             class={trackButton}
             type="button"
+            id="track-tab-amt"
             value="amt"
             data-track-tab="amt"
             aria-controls="workspace"
@@ -52,6 +53,7 @@ export function Header(props: {
           <TabsTab
             class={trackButton}
             type="button"
+            id="track-tab-dn"
             value="dn"
             data-track-tab="dn"
             aria-controls="workspace"

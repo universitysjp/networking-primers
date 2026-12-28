@@ -219,6 +219,7 @@ export function SearchResults(props: {
               type="button"
               role="option"
               aria-selected={i() === props.activeIndex ? 'true' : 'false'}
+              id={`search-result-${i()}`}
               data-result-index={i()}
             >
               <span class="search-item-index grid size-6 flex-none place-items-center rounded-[2px] border border-line bg-panel2 text-[8px] font-semibold text-faint">
