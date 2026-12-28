@@ -41,7 +41,7 @@ const shortcutGroups: Array<{ title: string; rows: Array<[string, string[]]> }> 
 export function Shell(props: { brandMark: string }) {
   return (
     <div
-      class="shell"
+      class="shell flex min-h-dvh flex-col bg-canvas"
       id="shell"
       data-track="amt"
       data-view="map"
@@ -51,7 +51,10 @@ export function Shell(props: { brandMark: string }) {
     >
       <Header brandMark={props.brandMark} />
 
-      <main class="workspace" id="workspace">
+      <main
+        class="workspace relative flex w-full flex-1 flex-col gap-3 px-3 pb-[14px]"
+        id="workspace"
+      >
         <Button
           class="drawer-backdrop"
           id="drawer-backdrop"
@@ -140,7 +143,7 @@ export function Shell(props: { brandMark: string }) {
                 <span class="hud-cat font-bold text-[var(--gen)]" id="hud-category">
                   AMT
                 </span>
-                <span class="hud-sep" aria-hidden="true">
+                <span class="hud-sep text-strong" aria-hidden="true">
                   /
                 </span>
                 <span
@@ -150,7 +153,7 @@ export function Shell(props: { brandMark: string }) {
                   LESSON LIBRARY
                 </span>
               </div>
-              <div class="hud-right">
+              <div class="hud-right flex-none tabular-nums text-[var(--diagram-muted)]">
                 <span class="stage-overlay-status" id="stage-status-pill"></span>
                 <span id="hud-step">00 / 00</span>
               </div>
@@ -226,10 +229,13 @@ export function Shell(props: { brandMark: string }) {
         </section>
 
         <aside class="panel overview-panel" id="overview-panel" aria-label="Lesson brief">
-          <div class="overview-head">
+          <div class="overview-head flex h-10 flex-none items-center justify-between gap-2 border-b border-line px-[13px]">
             <h2 class="panel-heading">LESSON BRIEF</h2>
           </div>
-          <div class="overview-body" id="overview-body"></div>
+          <div
+            class="overview-body min-h-0 flex-1 overscroll-contain overflow-y-auto px-[13px] pt-[13px] pb-[18px]"
+            id="overview-body"
+          ></div>
         </aside>
 
         <section
@@ -237,8 +243,8 @@ export function Shell(props: { brandMark: string }) {
           id="timeline-panel"
           aria-label="Step timeline and playback controls"
         >
-          <div class="timeline-head">
-            <div class="timeline-title-wrap">
+          <div class="timeline-head flex min-h-[42px] flex-none flex-wrap items-center justify-between gap-x-[10px] gap-y-1.5 border-b border-line py-1.5 pr-[9px] pl-[13px]">
+            <div class="timeline-title-wrap flex min-w-0 items-center gap-[11px]">
               <h2 class="panel-heading timeline-title">
                 <Button
                   id="flow-toggle"
@@ -265,8 +271,12 @@ export function Shell(props: { brandMark: string }) {
                 </span>
               </div>
             </div>
-            <div class="transport" role="group" aria-label="Playback controls">
-              <div class="speed-wrap">
+            <div
+              class="transport ml-auto flex items-center gap-1"
+              role="group"
+              aria-label="Playback controls"
+            >
+              <div class="speed-wrap relative">
                 <Button
                   class="transport-btn"
                   id="speed-btn"
@@ -280,7 +290,7 @@ export function Shell(props: { brandMark: string }) {
                   <Icon name="chevronDown" size={11} />
                 </Button>
                 <div
-                  class="speed-menu"
+                  class="speed-menu fixed top-0 left-0 z-[90] max-h-[min(300px,70dvh)] min-w-[132px] overflow-y-auto rounded-[3px] border border-strong bg-panel p-1 shadow-[0_16px_34px_-18px_rgba(var(--shadow),0.55)]"
                   id="speed-menu"
                   role="menu"
                   aria-label="Playback speed"
@@ -342,8 +352,12 @@ export function Shell(props: { brandMark: string }) {
           >
             <div class="timeline-progress-fill" id="progress-fill"></div>
           </div>
-          <div class="timeline-table-wrap" id="timeline-table-wrap" hidden>
-            <table class="timeline-table">
+          <div
+            class="timeline-table-wrap min-h-0 flex-1 overscroll-contain overflow-auto"
+            id="timeline-table-wrap"
+            hidden
+          >
+            <table class="timeline-table w-full table-fixed border-collapse text-[9.5px] text-muted">
               <thead>
                 <tr>
                   <th class="col-num" scope="col">
