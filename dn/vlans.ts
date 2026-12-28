@@ -1,6 +1,7 @@
 import { txt, rect, wire, pill, tag, check, cross } from './lib/kit.js';
 import { icon } from '../shared/icons.js';
 import { content } from './content/vlans.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 
 /* ================================================================== */
@@ -22,19 +23,23 @@ const IC_TONE = {
   white: 'text-white',
 };
 
-const ic = (name, x, y, size = 44, tone = 'ink') =>
+type Tone = keyof typeof IC_TONE;
+type Chip = { x: number; y: number; tone?: string; size?: number; h?: number; outline?: boolean };
+type Dtp = { a: string; b: string; action: string; sub: string; trunk: boolean };
+
+const ic = (name: string, x: number, y: number, size = 44, tone: Tone = 'ink') =>
   `<g class="${IC_TONE[tone] || IC_TONE.ink}">${icon(name, x, y, size)}</g>`;
 
-const shadow = (x, y, w, h, rx) =>
+const shadow = (x: number, y: number, w: number, h: number, rx: number) =>
   `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="${rx}" class="fill-[#0f172a]" fill-opacity="0.08"/>`;
 
-function panelBox(x, y, w, h) {
+function panelBox(x: number, y: number, w: number, h: number) {
   return (
     shadow(x, y, w, h, 18) + rect(x, y, w, h, { rx: 18, fill: 'panel', stroke: 'border', sw: 1.6 })
   );
 }
 
-function switchTile(cx, cy, name, tone = 'accent') {
+function switchTile(cx: number, cy: number, name: string, tone: Tone = 'accent') {
   const w = 170;
   const h = 112;
   const x = cx - w / 2;
@@ -46,7 +51,7 @@ function switchTile(cx, cy, name, tone = 'accent') {
   return s;
 }
 
-function pcTile(cx, cy, name, vlanLabel, tone) {
+function pcTile(cx: number, cy: number, name: string, vlanLabel: string, tone: Tone) {
   const w = 112;
   const h = 104;
   const x = cx - w / 2;
@@ -59,7 +64,7 @@ function pcTile(cx, cy, name, vlanLabel, tone) {
   return s;
 }
 
-function routerTile(cx, cy, tone = 'accent') {
+function routerTile(cx: number, cy: number, tone: Tone = 'accent') {
   const w = 170;
   const h = 100;
   const x = cx - w / 2;
@@ -74,7 +79,7 @@ function routerTile(cx, cy, tone = 'accent') {
 
 // Append a short label chip inside the flow group so the arrow keeps one
 // inspection target and the exact signal label.
-function addFlow(flow, label, d, start, end, tone, chip) {
+function addFlow(flow: DrawFlow, label: string, d: string, start: number, end: number, tone: string, chip?: Chip) {
   let out = flow(label, d, start, end, tone);
   if (!chip) return out;
   const chipTone = chip.tone || tone;
@@ -114,7 +119,7 @@ function broadcastPanel() {
   return s;
 }
 
-function dtpPanel({ action, sub, trunk }) {
+function dtpPanel({ action, sub, trunk }: Dtp) {
   const x = 390;
   const y = 54;
   const w = 450;
@@ -242,7 +247,7 @@ const DTP = [
   },
 ];
 
-function modeChip(cx, cy, mode) {
+function modeChip(cx: number, cy: number, mode: string) {
   return pill(cx, cy, mode, {
     tone: mode === 'Auto' ? 'slate' : 'blue',
     size: 12,
@@ -251,14 +256,14 @@ function modeChip(cx, cy, mode) {
 }
 
 export const lesson = animatedLesson(content, (i, flow) => {
-  const fl = (label, d, start, end, tone, chip) => addFlow(flow, label, d, start, end, tone, chip);
+  const fl = (label: string, d: string, start: number, end: number, tone: string, chip?: Chip) => addFlow(flow, label, d, start, end, tone, chip);
 
   const trunkAB = i !== 1;
   let s = '';
 
   // Top status panel
   if (i === 0) s += broadcastPanel();
-  else if (i >= 1 && i <= 4) s += dtpPanel(DTP[i]);
+  else if (i >= 1 && i <= 4) s += dtpPanel(DTP[i]!);
   else if (i === 5) s += tagPanel();
   else s += routePanel();
 
@@ -385,8 +390,8 @@ export const lesson = animatedLesson(content, (i, flow) => {
   // Port labels and DTP mode chips
   s += portBadges();
   if (i >= 1 && i <= 4) {
-    s += modeChip(250, 406, DTP[i].a);
-    s += modeChip(720, 406, DTP[i].b);
+    s += modeChip(250, 406, DTP[i]!.a);
+    s += modeChip(720, 406, DTP[i]!.b);
   }
   if (i === 6) {
     s += pill(205, 176, 'VLAN 2', { tone: 'sky', size: 11, h: 24 });
