@@ -283,7 +283,9 @@ function cleanupCurrent(): void {
     currentCleanup = undefined;
   }
   diagramHost.innerHTML = '';
-  sequenceView.innerHTML = '';
+  mountedViews.get(sequenceView)?.();
+  mountedViews.delete(sequenceView);
+  sequenceView.replaceChildren();
 }
 
 function setLive(message: string): void {
