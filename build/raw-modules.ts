@@ -126,7 +126,7 @@ function copyRawModules(projectRoot: string, outputDir: string): Plugin {
 }
 
 export function rawModulePlugins(
-  projectRoot = import.meta.dirname,
+  projectRoot: string,
   outputDir = resolve(projectRoot, 'dist'),
 ): Plugin[] {
   return [serveRawModules(projectRoot), copyRawModules(projectRoot, outputDir)];

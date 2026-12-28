@@ -5,7 +5,7 @@ import { rawModulePlugins } from './build/raw-modules';
 
 export default defineConfig({
   base: './',
-  plugins: [...rawModulePlugins(), solid(), tailwindcss()],
+  plugins: [...rawModulePlugins(import.meta.dirname), solid(), tailwindcss()],
   optimizeDeps: { exclude: ['@ui-sdk/core'] },
   server: { host: '127.0.0.1', port: 5173 },
   preview: { host: '127.0.0.1', port: 4173 },
