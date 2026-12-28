@@ -1,3 +1,4 @@
+import type { MotionApi, Scene } from './lib/kit.js';
 import {
   txt,
   lines,
@@ -34,7 +35,7 @@ import { icon } from '../shared/icons.js';
 
 /* Icon colour classes (icons use currentColor). All literals so Tailwind
    generates them when it scans dn/. */
-const IC_TONE = {
+const IC_TONE: Record<string, string> = {
   ink: 'text-[var(--text,#0f172a)]',
   accent: 'text-[var(--accent,#2563eb)]',
   muted: 'text-[var(--muted,#64748b)]',
@@ -48,7 +49,7 @@ const IC_TONE = {
 };
 
 /* Crisp icon from the shared icon set, centred on (x, y) in currentColor. */
-const ic = (name, x, y, size = 44, tone = 'ink') =>
+const ic = (name: string, x: number, y: number, size = 44, tone = 'ink') =>
   `<g class="${IC_TONE[tone] || IC_TONE.ink}">${icon(name, x, y, size)}</g>`;
 
 const VLAN = {
@@ -56,7 +57,7 @@ const VLAN = {
   20: { name: 'MARKETING', tone: 'violet' },
   30: { name: 'ACCOUNTING', tone: 'teal' },
 };
-const VLAN_IDS = [10, 20, 30];
+const VLAN_IDS = [10, 20, 30] as const;
 
 const MODE = {
   server: { badge: 'VTP SERVER', tone: 'accent', tint: 'accent' },
@@ -68,7 +69,10 @@ const MODE = {
 /* ---------------- shared drawing helpers ---------------- */
 
 /* Rounded shadowed panel. */
-function panel(x, y, w, h, o = {}) {
+type VlanId = keyof typeof VLAN;
+type Options = { rx?: number; tone?: string; fill?: string; sw?: number; dash?: string; fo?: number; shadow?: boolean; name?: string; role?: keyof typeof MODE; iconName?: string; w?: number; h?: number; iconSize?: number; nameSize?: number; roleText?: string; active?: boolean; ok?: boolean; size?: number; lh?: number; rowPrefix?: string; hideRow?: string };
+
+function panel(x: number, y: number, w: number, h: number, o: Options = {}) {
   const { rx = 16, tone = 'border', fill = 'panel', sw = 1.5, dash, fo, shadow = true } = o;
   let s = '';
   if (shadow) s += `<rect x="${x + 2}" y="${y + 4}" width="${w}" height="${h}" rx="${rx}" class="fill-[#0f172a]" fill-opacity="0.07"/>`;
@@ -77,7 +81,7 @@ function panel(x, y, w, h, o = {}) {
 }
 
 /* Dashed domain zone with a soft tint. */
-function zone(x, y, w, h, o = {}) {
+function zone(x: number, y: number, w: number, h: number, o: Options = {}) {
   const { tone = 'accent', dash = '8 7', fo = 0.045, rx = 22 } = o;
   return (
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${FILL[tone]}" fill-opacity="${fo}"/>` +
@@ -86,14 +90,14 @@ function zone(x, y, w, h, o = {}) {
 }
 
 /* Flow line: dashed wire animated with a.flow(). */
-const flow = (d, tone = 'accent', id = '', dash = '3 14', w = 3) =>
+const flow = (d: string, tone = 'accent', id = '', dash = '3 14', w = 3) =>
   wire(d, { tone, w, dash, cls: 'dn-flow', data: id ? `data-flow="${id}"` : '' }).replace(
     'stroke-linecap="round"',
     'stroke-linecap="round" stroke-dashoffset="0"',
   );
 
 /* Fit paced travel into each original time window without changing order. */
-const fitTimes = (a, windows) => {
+const fitTimes = (a: MotionApi, windows: [number, number, number][]) => {
   let need = a.baseDuration();
   for (const [travel, t0, t1] of windows) {
     if (travel > 0) need = Math.max(need, travel / Math.max(0.0001, t1 - t0));
@@ -101,13 +105,13 @@ const fitTimes = (a, windows) => {
   a.setBaseDuration(need);
 };
 
-const travelAt = (a, p, start, travel) => {
+const travelAt = (a: MotionApi, p: number, start: number, travel: number) => {
   const t = a.baseElapsed(p) - start * a.baseDuration();
   return travel > 0 ? clamp01(t / travel) : 0;
 };
 
 /* Switch tile: crisp icon, name, and role badge riding the top edge. */
-function dev(cx, cy, o = {}) {
+function dev(cx: number, cy: number, o: Options = {}) {
   const {
     name = 'S1',
     role = 'server',
@@ -136,7 +140,7 @@ function dev(cx, cy, o = {}) {
 }
 
 /* Small status marker used on the mode cards. */
-function mark(kind, cx, cy, r = 8) {
+function mark(kind: string, cx: number, cy: number, r = 8) {
   if (kind === 'yes') {
     return `<g>${circle(cx, cy, r, { fill: 'teal', stroke: 'none', sw: 0 })}<path d="M${cx - r * 0.45} ${cy + r * 0.02} L${cx - r * 0.1} ${cy + r * 0.36} L${cx + r * 0.48} ${cy - r * 0.32}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="stroke-white"/></g>`;
   }
@@ -147,7 +151,7 @@ function mark(kind, cx, cy, r = 8) {
 }
 
 /* Hairline list row: coloured dot + VLAN id + name. */
-function dbLine(x, y, id, idSize = 13, nameSize = 13) {
+function dbLine(x: number, y: number, id: VlanId, idSize = 13, nameSize = 13) {
   const v = VLAN[id];
   let s = circle(x, y - 4, 4.4, { fill: v.tone, stroke: 'none', sw: 0 });
   s += txt(x + 13, y, String(id), { size: idSize, weight: 700, anchor: 'start', mono: true });
@@ -156,7 +160,7 @@ function dbLine(x, y, id, idSize = 13, nameSize = 13) {
 }
 
 /* VLAN row chip drawn around the origin — travels between databases. */
-function vlanRow(id, o = {}) {
+function vlanRow(id: VlanId, o: Options = {}) {
   const { w = 242, h = 28, ok = false } = o;
   const v = VLAN[id];
   let s = `<rect x="${-w / 2 + 1}" y="${-h / 2 + 2}" width="${w}" height="${h}" rx="9" class="fill-[#0f172a]" fill-opacity="0.06"/>`;
@@ -182,7 +186,7 @@ function goneRow(w = 212, h = 26) {
 }
 
 /* Frame chip: [ FRAME | VLAN tag ] — drawn around the origin. */
-function frameChip(id) {
+function frameChip(id: VlanId) {
   const v = VLAN[id];
   const w = 142;
   const h = 42;
@@ -195,13 +199,13 @@ function frameChip(id) {
 }
 
 /* Message chip: [ BADGE | text ] drawn around the origin, width computed. */
-function chipDims(badge, text, size = 12) {
+function chipDims(badge: string, text: string, size = 12) {
   const bw = Math.max(26, Math.round(badge.length * 10 * 0.6 + 22));
   const tw = Math.round(text.length * size * 0.6);
   return { bw, tw, w: 12 + bw + 11 + tw + 14 };
 }
 
-function msgChip(badge, text, tone = 'accent', o = {}) {
+function msgChip(badge: string, text: string, tone = 'accent', o: Options = {}) {
   const { size = 12, h = 40 } = o;
   const { bw, w } = chipDims(badge, text, size);
   let s = `<rect x="${-w / 2 + 2}" y="${-h / 2 + 4}" width="${w}" height="${h}" rx="${h / 2 - 3}" class="fill-[#0f172a]" fill-opacity="0.09"/>`;
@@ -212,7 +216,7 @@ function msgChip(badge, text, tone = 'accent', o = {}) {
 }
 
 /* Note card with a small caps header and wrapped body lines. */
-function noteBox(x, y, w, h, title, body, o = {}) {
+function noteBox(x: number, y: number, w: number, h: number, title: string, body: string | string[], o: Options = {}) {
   const { tone = 'accent', size = 13, lh = 17 } = o;
   let s = panel(x, y, w, h, { rx: 16, sw: 1.4 });
   if (title) s += txt(x + 18, y + 23, title, { size: 11, tone, weight: 700, anchor: 'start', cap: true });
@@ -225,7 +229,7 @@ function noteBox(x, y, w, h, title, body, o = {}) {
 }
 
 /* Mini VLAN database card (domain + extended-VLAN scenes). */
-function miniDb(x, y, title, tone, ids, o = {}) {
+function miniDb(x: number, y: number, title: string, tone: string, ids: readonly VlanId[], o: Options = {}) {
   const { w = 200, h = 110, rowPrefix = '', hideRow = '' } = o;
   let s = panel(x, y, w, h, { rx: 14, sw: 1.4 });
   s += txt(x + 16, y + 23, title, { size: 11, tone, weight: 700, anchor: 'start', cap: true });
@@ -241,13 +245,13 @@ function miniDb(x, y, title, tone, ids, o = {}) {
 /*  STEP 1 — VTP vs. VLAN tagging                                     */
 /* ================================================================== */
 
-function s1() {
+function s1(): Scene {
   const frameGroups = VLAN_IDS.map(
     (id, i) =>
       `<g data-pkt="f${id}" transform="translate(${350 + i * 150} 233)">${frameChip(id)}</g>`,
   ).join('');
 
-  const dbCard = (x, role, roleTone, storage, rowPrefix, animate30) => {
+  const dbCard = (x: number, role: string, roleTone: string, storage: string, rowPrefix: string, animate30: boolean) => {
     let s = panel(x, 398, 286, 148, { rx: 16 });
     s += txt(x + 18, 423, role, { size: 12, tone: roleTone, weight: 700, anchor: 'start', cap: true });
     s += txt(x + 268, 423, storage, { size: 10, tone: 'muted', weight: 700, anchor: 'end', cap: true });
@@ -325,7 +329,7 @@ function s1() {
 /*  STEP 2 — One domain, add once on the server                       */
 /* ================================================================== */
 
-function s2() {
+function s2(): Scene {
   const adW = chipDims('VTP', '+ VLAN 30', 12).w;
   const ad1Start = 203 + adW / 2 + 4;
   const ad1Rest = 447 - adW / 2 - 4;
@@ -459,7 +463,7 @@ const MODES = [
   },
 ];
 
-function modeCard(m, x, y, w, h) {
+function modeCard(m: (typeof MODES)[number], x: number, y: number, w: number, h: number) {
   let s = `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="20" class="fill-[#0f172a]" fill-opacity="0.08"/>`;
   s += rect(x, y, w, h, { rx: 20, fill: 'panel', stroke: m.tone, sw: 1.6 });
   const hh = 64;
@@ -483,7 +487,7 @@ function modeCard(m, x, y, w, h) {
   return s;
 }
 
-function s3() {
+function s3(): Scene {
   const y = 108;
   const w = 296;
   const h = 452;
@@ -491,7 +495,7 @@ function s3() {
   const svg = `
     ${at(txt(34, 52, 'VTP MODES · SERVER · CLIENT · TRANSPARENT', { size: 12, tone: 'accent', weight: 700, anchor: 'start', cap: true }), 0.01, { to: 0.1 })}
     ${txt(34, 84, 'Only a server changes the domain VLAN database; clients sync and transparent switches stay local.', { size: 17, tone: 'ink', weight: 700, anchor: 'start' })}
-    ${MODES.map((m, i) => at(modeCard(m, cols[i], y, w, h), 0.04 + i * 0.16, { to: 0.24 + i * 0.16, rise: true })).join('')}
+    ${MODES.map((m, i) => at(modeCard(m, cols[i]!, y, w, h), 0.04 + i * 0.16, { to: 0.24 + i * 0.16, rise: true })).join('')}
     ${txt(500, 594, 'A transparent switch forwards VTP advertisements but does not participate — its own VLAN changes stay local.', { size: 12, tone: 'muted', weight: 600 })}
   `;
   return {
@@ -505,7 +509,7 @@ function s3() {
 /*  STEP 4 — Extended VLANs and transparent mode                      */
 /* ================================================================== */
 
-function s4() {
+function s4(): Scene {
   const adW = chipDims('VTP', 'advertisement', 11).w;
   const ad1Start = 188 + adW / 2 + 4;
   const ad1Rest = 446 - adW / 2 - 4;
@@ -604,7 +608,7 @@ function s4() {
 /*  STEP 5 — Three VTP advertisement types                            */
 /* ================================================================== */
 
-function s5() {
+function s5(): Scene {
   const lanes = [
     {
       id: 'sum',
@@ -617,7 +621,7 @@ function s5() {
       desc: 'Contains the VTP domain name and the configuration revision number.',
       startX: 352,
       endX: 652,
-      win: [0.05, 0.28],
+      win: [0.05, 0.28] as [number, number],
     },
     {
       id: 'req',
@@ -630,7 +634,7 @@ function s5() {
       desc: 'Sent when the summary shows a higher configuration revision than the current value.',
       startX: 652,
       endX: 348,
-      win: [0.36, 0.56],
+      win: [0.36, 0.56] as [number, number],
     },
     {
       id: 'sub',
@@ -643,7 +647,7 @@ function s5() {
       desc: 'Contains VLAN information, including any changes.',
       startX: 336,
       endX: 664,
-      win: [0.64, 0.86],
+      win: [0.64, 0.86] as [number, number],
     },
   ];
 
@@ -691,7 +695,7 @@ function s5() {
     ],
     motion(a) {
       const travel = lanes.map((l) => a.distanceTime(Math.abs(l.endX - l.startX)));
-      fitTimes(a, lanes.map((l, i) => [travel[i], l.win[0], l.win[1]]));
+      fitTimes(a, lanes.map((l, i) => [travel[i]!, l.win[0], l.win[1]]));
       return (p) => {
         a.flow('[data-flow="s5t"]', p, 150);
         lanes.forEach((l, i) => {
@@ -699,7 +703,7 @@ function s5() {
           if (!el) return;
           const [w0] = l.win;
           const op = p < w0 ? 0 : span(p, w0, w0 + 0.06);
-          const t = travelAt(a, p, w0, travel[i]);
+          const t = travelAt(a, p, w0, travel[i]!);
           a.place(el, l.startX + (l.endX - l.startX) * t, l.y, { opacity: op });
         });
       };
@@ -711,8 +715,8 @@ function s5() {
 /*  STEP 6 — Configure server, domain + password, clients             */
 /* ================================================================== */
 
-function s6() {
-  const facts = (x, y, pairs) => {
+function s6(): Scene {
+  const facts = (x: number, y: number, pairs: [string, string][]) => {
     let s = '';
     pairs.forEach(([label, value], i) => {
       const fx = x + (i % 2) * 212;
@@ -790,7 +794,7 @@ function s6() {
 /*  STEP 7 — Create VLANs on the server, verify the clients           */
 /* ================================================================== */
 
-function s7() {
+function s7(): Scene {
   const rows = VLAN_IDS.map((id, i) => {
     const slotX = 811;
     const slotY = 290 + i * 32;
@@ -862,7 +866,7 @@ function s7() {
     svg,
     desc: 'VTP configuration steps 4 and 5. On S1 (server) the commands vlan 10 / name SALES, vlan 20 / name MARKETING and vlan 30 / name ACCOUNTING create three VLANs. Their database rows travel across the trunk into the S2 (client) VLAN database. S2 verifies with show vlan brief: VLAN 10 SALES active, VLAN 20 MARKETING active, VLAN 30 ACCOUNTING active; and show vtp status: domain CCNA, operating mode Client, configuration revision 6, 8 existing VLANs.',
     motion(a) {
-      const windows = rows.map((r, i) => {
+      const windows: [string, number, number][] = rows.map((r, i) => {
         const w0 = 0.08 + i * 0.2;
         return [r.path, w0, w0 + 0.24];
       });
@@ -878,7 +882,7 @@ function s7() {
         VLAN_IDS.forEach((id, i) => {
           const el = els[i];
           if (!el) return;
-          const [path, w0] = windows[i];
+          const [path, w0] = windows[i]!;
           if (p < w0) {
             el.style.opacity = '0';
             a.along(`#${path}`, el, 0, { t0: 0, t1: 0 });
@@ -896,14 +900,14 @@ function s7() {
 /*  STEP 8 — Deleting a VLAN on the server                            */
 /* ================================================================== */
 
-function s8() {
+function s8(): Scene {
   const adW = chipDims('VTP', '− VLAN 30', 12).w;
   const ad1Start = 214 + adW / 2 + 4;
   const ad1Rest = 446 - adW / 2 - 4;
   const ad2Start = 554 + adW / 2 + 4;
   const ad2Rest = 786 - adW / 2 - 4;
 
-  const card = (cx, key, title) => {
+  const card = (cx: number, key: string, title: string) => {
     const x = cx - 120;
     const y = 356;
     let s = panel(x, y, 240, 140, { rx: 16, sw: 1.4 });
@@ -922,14 +926,14 @@ function s8() {
   let defPills = '';
   let dx = 558;
   defIds.forEach((id, i) => {
-    defPills += pill(dx + defW[i] / 2, 566, String(id), {
+    defPills += pill(dx + defW[i]! / 2, 566, String(id), {
       tone: 'slate',
       size: 11,
       h: 25,
       minW: defW[i],
       solid: false,
     });
-    dx += defW[i] + 8;
+    dx += defW[i]! + 8;
   });
 
   const svg = `
@@ -994,7 +998,7 @@ function s8() {
       fitTimes(a, [[d1, 0.1, 0.36], [d2, 0.44, 0.7]]);
       const ad1 = a.q('[data-pkt="ad1"]');
       const ad2 = a.q('[data-pkt="ad2"]');
-      const swap = (p, key, t) => {
+      const swap = (p: number, key: string, t: number) => {
         const live = a.q(`[data-row="live-${key}"]`);
         const gone = a.q(`[data-row="gone-${key}"]`);
         const q = span(p, t, t + 0.07);
