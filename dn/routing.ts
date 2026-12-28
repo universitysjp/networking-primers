@@ -179,7 +179,7 @@ function interfaceLabels() {
     ['S0/0/1', 580, 174],
     ['S0/0/1', 760, 174],
     ['Fa0/0', 918, 202],
-  ];
+  ] as const;
   return labels
     .map(([label, x, y]) => txt(x, y, label, { size: 12, tone: 'muted', weight: 600, mono: true }))
     .join('');

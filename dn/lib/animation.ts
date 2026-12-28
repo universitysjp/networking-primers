@@ -6,11 +6,11 @@ type FlowSlot = { start: number; duration: number };
 type LessonContent = { steps: { title: string; description: string }[] };
 export type DrawFlow = (label: string, d: string, start?: number, end?: number, tone?: string) => string;
 type MotionApi = {
-  qa: (selector: string) => SVGElement[];
+  qa: (selector: string) => SVGPathElement[];
   q: (selector: string) => SVGPathElement;
   renderedLength: (path: SVGPathElement) => number;
   setBaseDuration: (duration: number) => void;
-  along: (path: SVGPathElement, element: SVGElement, progress: number, options: { opacity: number }) => void;
+  along: (path: SVGPathElement, element: SVGPathElement, progress: number, options: { opacity: number }) => void;
 };
 
 // Authored start times specify the order of events. Parallel flows start

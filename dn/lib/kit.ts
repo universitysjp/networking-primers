@@ -7,7 +7,7 @@ import { travelMs } from '../../shared/motion.js';
  * No runtime dependencies.
  */
 
-const SIZE = {
+const SIZE: Record<string, string> = {
   10: 'text-[10px]',
   11: 'text-[11px]',
   12: 'text-[12px]',
@@ -31,7 +31,7 @@ const SIZE = {
   64: 'text-[64px]',
 };
 
-const WEIGHT = {
+const WEIGHT: Record<string, string> = {
   400: 'font-normal',
   500: 'font-medium',
   600: 'font-semibold',
@@ -40,7 +40,7 @@ const WEIGHT = {
 };
 
 /* Solid fills used on canvas shapes (markers, dots, icon fills). */
-const FILL = {
+const FILL: Record<string, string> = {
   panel: 'fill-[var(--panel,#ffffff)]',
   bg: 'fill-[var(--bg,#f8fafc)]',
   none: 'fill-none',
@@ -64,7 +64,7 @@ const FILL = {
 };
 
 /* Strokes used on lines, wires and outlines. */
-const STROKE = {
+const STROKE: Record<string, string> = {
   none: 'stroke-none',
   border: 'stroke-[var(--border,#cbd5e1)]',
   ink: 'stroke-[var(--text,#0f172a)]',
@@ -81,7 +81,7 @@ const STROKE = {
 };
 
 /* Text fills for SVG <text>. */
-const TXT = {
+const TXT: Record<string, string> = {
   ink: 'fill-[var(--text,#0f172a)]',
   muted: 'fill-[var(--muted,#64748b)]',
   accent: 'fill-[var(--accent,#2563eb)]',
@@ -101,7 +101,7 @@ const TXT = {
 };
 
 /* Solid, dark chip fills that keep white text legible in light and dark themes. */
-export const CHIP = {
+export const CHIP: Record<string, string> = {
   accent: 'fill-[var(--accent,#2563eb)]',
   blue: 'fill-[#1d4ed8]',
   slate: 'fill-[#475569]',
@@ -117,7 +117,21 @@ export const CHIP = {
 
 export const TONES = ['ink', 'muted', 'accent', 'teal', 'amber', 'rose', 'violet', 'sky', 'slate', 'white', 'green'];
 
-const esc = (s) =>
+type ShapeOptions = {
+  size?: number; tone?: string; weight?: number; anchor?: string; op?: number; mono?: boolean; cap?: boolean; cls?: string;
+  lh?: number; rx?: number; fill?: string; stroke?: string; sw?: number; fo?: number; so?: number; dash?: string;
+  w?: number; h?: number; arrow?: boolean; back?: boolean; data?: string; padX?: number; solid?: boolean; minW?: number;
+  shadow?: boolean; title?: string; titleSize?: number; header?: number; pad?: number; gap?: number; showSub?: boolean;
+  headerH?: number; highlight?: number; align?: string[] | null; monoCols?: number[]; rowTones?: Record<number, string>;
+  active?: boolean; halo?: boolean; sub?: string; sub2?: string; nameDy?: number | null; subSize?: number; subDy?: number;
+  nameTone?: string; labelSize?: number; dim?: boolean; windows?: boolean; label?: string; r?: number;
+  to?: number; rise?: boolean; extra?: string;
+};
+type TermRow = string | { t: string; tone?: string; weight?: number; note?: string; noteTone?: string };
+type Segment = { w: number; tone?: string; solid?: boolean; label?: string | number; sub?: string; size?: number; weight?: number; mono?: boolean };
+type TableCell = string | number | { t: string | number; align?: string; size?: number; tone?: string; dim?: boolean; strong?: boolean; weight?: number; mono?: boolean; op?: number };
+
+const esc = (s: unknown) =>
   String(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -130,7 +144,7 @@ export { esc, FILL, STROKE, TXT };
 /*  Primitives                                                         */
 /* ------------------------------------------------------------------ */
 
-export function txt(x, y, s, o = {}) {
+export function txt(x: number, y: number, s: unknown, o: ShapeOptions = {}) {
   const { size = 16, tone = 'ink', weight = 600, anchor = 'middle', op, mono = false, cap = false, cls = '' } = o;
   const sizeCls = SIZE[size] || SIZE[16];
   const weightCls = WEIGHT[weight] || WEIGHT[600];
@@ -139,12 +153,12 @@ export function txt(x, y, s, o = {}) {
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${sizeCls} ${weightCls} ${toneCls}${capCls}${mono ? ' font-mono' : ''}${cls ? ' ' + cls : ''}"${op !== undefined ? ` opacity="${op}"` : ''}>${esc(s)}</text>`;
 }
 
-export function lines(x, y, arr, o = {}) {
+export function lines(x: number, y: number, arr: string[], o: ShapeOptions = {}) {
   const { lh = 20, ...rest } = o;
   return arr.map((line, i) => txt(x, y + i * lh, line, rest)).join('');
 }
 
-export function rect(x, y, w, h, o = {}) {
+export function rect(x: number, y: number, w: number, h: number, o: ShapeOptions = {}) {
   const { rx = 14, fill = 'panel', stroke = 'border', sw = 1.5, fo, so, dash, op, cls = '' } = o;
   let attrs = '';
   if (stroke === 'none') attrs += ' stroke="none"';
@@ -156,7 +170,7 @@ export function rect(x, y, w, h, o = {}) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${FILL[fill] || FILL.panel} ${STROKE[stroke] || STROKE.border}${cls ? ' ' + cls : ''}"${attrs}/>`;
 }
 
-export function circle(cx, cy, r, o = {}) {
+export function circle(cx: number, cy: number, r: number, o: ShapeOptions = {}) {
   const { fill = 'panel', stroke = 'border', sw = 1.5, fo, so, op, dash, cls = '' } = o;
   let attrs = '';
   if (stroke === 'none') attrs += ' stroke="none"';
@@ -168,7 +182,7 @@ export function circle(cx, cy, r, o = {}) {
   return `<circle cx="${cx}" cy="${cy}" r="${r}" class="${FILL[fill] || FILL.panel} ${STROKE[stroke] || STROKE.border}${cls ? ' ' + cls : ''}"${attrs}/>`;
 }
 
-export function wire(d, o = {}) {
+export function wire(d: string, o: Omit<ShapeOptions, 'w'> & { w?: number | number[] } = {}) {
   const { tone = 'ink', w = 2.4, dash, arrow = false, back = false, op = 1, cls = '', data = '' } = o;
   const size = Array.isArray(w) ? w : [w, w];
   let attrs = '';
@@ -179,14 +193,14 @@ export function wire(d, o = {}) {
   return `<path d="${d}" fill="none" stroke-width="${size[0]}" class="${STROKE[tone] || STROKE.ink}${cls ? ' ' + cls : ''}" stroke-linecap="round" stroke-linejoin="round"${attrs}${data ? ' ' + data : ''}/>`;
 }
 
-export const line = (x1, y1, x2, y2, o = {}) => wire(`M${x1} ${y1} L${x2} ${y2}`, o);
+export const line = (x1: number, y1: number, x2: number, y2: number, o: ShapeOptions = {}) => wire(`M${x1} ${y1} L${x2} ${y2}`, o);
 
-export function arrowD(x1, y1, x2, y2) {
+export function arrowD(x1: number, y1: number, x2: number, y2: number) {
   return `M${x1} ${y1} L${x2} ${y2}`;
 }
 
 /* Slightly bowed line from A to B; bend > 0 bows to the right of travel. */
-export function bowD(x1, y1, x2, y2, bend = 0) {
+export function bowD(x1: number, y1: number, x2: number, y2: number, bend = 0) {
   if (!bend) return `M${x1} ${y1} L${x2} ${y2}`;
   const mx = (x1 + x2) / 2;
   const my = (y1 + y2) / 2;
@@ -199,7 +213,7 @@ export function bowD(x1, y1, x2, y2, bend = 0) {
 }
 
 /* Rounded pill, centered on (cx, cy). */
-export function pill(cx, cy, label, o = {}) {
+export function pill(cx: number, cy: number, label: string, o: ShapeOptions = {}) {
   const { tone = 'slate', size = 13, h, padX = 11, solid = true, mono = false, anchor = 'middle', minW = 0 } = o;
   const hh = h || Math.round(size * 1.85);
   const cw = mono ? 0.62 : 0.6;
@@ -213,7 +227,7 @@ export function pill(cx, cy, label, o = {}) {
 }
 
 /* Small outlined tag with ink text — for statuses that must stay readable in any theme. */
-export function tag(cx, cy, label, o = {}) {
+export function tag(cx: number, cy: number, label: string, o: ShapeOptions = {}) {
   const { tone = 'accent', size = 12, anchor = 'middle', padX = 9, h } = o;
   const hh = h || Math.round(size * 1.8);
   const w = Math.max(hh + 4, Math.round(label.length * size * 0.6 + padX * 2));
@@ -222,12 +236,12 @@ export function tag(cx, cy, label, o = {}) {
   return `<g>${rect(x, y, w, hh, { rx: 8, fill: 'panel', stroke: tone === 'slate' ? 'muted' : tone, sw: 1.6 })}${txt(x + w / 2, y + hh / 2 + size * 0.36, label, { size, tone: 'ink', weight: 700 })}</g>`;
 }
 
-export function dot(cx, cy, r, tone = 'accent', o = {}) {
+export function dot(cx: number, cy: number, r: number, tone = 'accent', o: ShapeOptions = {}) {
   return circle(cx, cy, r, { fill: tone, stroke: o.stroke || 'none', sw: o.sw || 0, ...o });
 }
 
 /* Rounded card with a soft offset shadow and optional coloured header strip. */
-export function card(x, y, w, h, o = {}) {
+export function card(x: number, y: number, w: number, h: number, o: ShapeOptions = {}) {
   const { tone = 'border', rx = 16, fill = 'panel', shadow = true, title, titleSize = 12, header = 34, dash, fo = 1, cls = '' } = o;
   let out = '';
   if (shadow) out += `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="${rx}" class="fill-[#0f172a]" fill-opacity="0.07"/>`;
@@ -241,7 +255,7 @@ export function card(x, y, w, h, o = {}) {
 }
 
 /* Dark terminal card — always dark so it reads identically in every theme. */
-export function term(x, y, w, rows, o = {}) {
+export function term(x: number, y: number, w: number, rows: TermRow[], o: ShapeOptions = {}) {
   const { title = 'CLI', size = 14, lh = 22, pad = 16, header = 32 } = o;
   const h = header + pad + rows.length * lh + pad - 4;
   let out = `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="14" class="fill-[#0f172a]" fill-opacity="0.12"/>`;
@@ -259,7 +273,7 @@ export function term(x, y, w, rows, o = {}) {
 }
 
 /* Horizontal segmented bar (frame layouts, channel strips, byte maps). */
-export function segBar(x, y, h, segs, o = {}) {
+export function segBar(x: number, y: number, h: number, segs: Segment[], o: ShapeOptions = {}) {
   const { size = 13, gap = 0, rx = 10, showSub = true } = o;
   const total = segs.reduce((a, s) => a + s.w, 0) + gap * (segs.length - 1);
   let out = '';
@@ -290,7 +304,7 @@ export function segBar(x, y, h, segs, o = {}) {
 }
 
 /* Simple SVG table. rows[0] is the header unless header === false. */
-export function table(x, y, colW, rowH, rows, o = {}) {
+export function table(x: number, y: number, colW: number[], rowH: number, rows: TableCell[][], o: ShapeOptions = {}) {
   const { size = 15, headerH = rowH, highlight = -1, tone = 'accent', align = null, monoCols = [], pad = 12, rowTones = {} } = o;
   const W = colW.reduce((a, b) => a + b, 0);
   let cy = y;
@@ -311,7 +325,7 @@ export function table(x, y, colW, rowH, rows, o = {}) {
     row.forEach((cell, ci) => {
       const c = typeof cell === 'object' && cell !== null ? cell : { t: cell };
       const a = c.align || (align && align[ci]) || 'start';
-      const tx = a === 'center' ? cx + colW[ci] / 2 : a === 'end' ? cx + colW[ci] - pad : cx + pad;
+      const tx = a === 'center' ? cx + colW[ci]! / 2 : a === 'end' ? cx + colW[ci]! - pad : cx + pad;
       const cellLines = String(c.t).split('\n');
       const fs = c.size || size;
       const lh = fs + 4;
@@ -328,7 +342,7 @@ export function table(x, y, colW, rowH, rows, o = {}) {
           op: c.op,
         });
       });
-      cx += colW[ci];
+      cx += colW[ci]!;
     });
     cy += h;
   });
@@ -339,7 +353,7 @@ export function table(x, y, colW, rowH, rows, o = {}) {
 /*  Hardware nodes                                                     */
 /* ------------------------------------------------------------------ */
 
-export function switchIcon(cx, cy, o = {}) {
+export function switchIcon(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 92, tone = 'ink', active = false, halo = false } = o;
   const h = Math.round(w * 0.62);
   const x = cx - w / 2;
@@ -369,13 +383,13 @@ export function switchIcon(cx, cy, o = {}) {
 }
 
 /* Tiny horizontal arrow used inside hardware glyphs. */
-function handArrow(x, y, len, dir, tone) {
+function handArrow(x: number, y: number, len: number, dir: string, tone: string) {
   const x2 = dir === 'right' ? x + len : x - len;
   const head = dir === 'right' ? x2 - 7 : x2 + 7;
   return `<path d="M${x} ${y} H${x2} M${head} ${y - 5} L${x2} ${y} L${head} ${y + 5}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="${STROKE[tone] || STROKE.ink}"/>`;
 }
 
-export function sw(cx, cy, name, o = {}) {
+export function sw(cx: number, cy: number, name: string, o: ShapeOptions = {}) {
   const { sub, sub2, tone = 'ink', w = 92, active = false, halo = false, nameDy = null, size = 19, subSize = 14, subDy = 0, nameTone = 'ink' } = o;
   const h = Math.round(w * 0.62);
   const ny = cy + h / 2 + (nameDy ?? 25);
@@ -386,7 +400,7 @@ export function sw(cx, cy, name, o = {}) {
   return out;
 }
 
-export function routerIcon(cx, cy, o = {}) {
+export function routerIcon(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 86, tone = 'ink', active = false, halo = false } = o;
   const h = Math.round(w * 0.6);
   const x = cx - w / 2;
@@ -403,7 +417,7 @@ export function routerIcon(cx, cy, o = {}) {
   return `<g>${out}</g>`;
 }
 
-export function router(cx, cy, name, o = {}) {
+export function router(cx: number, cy: number, name: string, o: ShapeOptions = {}) {
   const { sub, sub2, tone = 'ink', w = 86, halo = false, size = 19, subSize = 14, nameDy = null, nameTone = 'ink' } = o;
   const h = Math.round(w * 0.6);
   const ny = cy + h / 2 + (nameDy ?? 25);
@@ -414,7 +428,7 @@ export function router(cx, cy, name, o = {}) {
   return out;
 }
 
-export function pcIcon(cx, cy, o = {}) {
+export function pcIcon(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 64, tone = 'ink', halo = false } = o;
   const h = Math.round(w * 0.68);
   const x = cx - w / 2;
@@ -429,17 +443,17 @@ export function pcIcon(cx, cy, o = {}) {
   return `<g>${out}</g>`;
 }
 
-export function pc(cx, cy, name, o = {}) {
+export function pc(cx: number, cy: number, name: string, o: ShapeOptions = {}) {
   const { sub, tone = 'ink', w = 64, halo = false, size = 17, subSize = 14, nameDy = 0, nameTone = 'ink' } = o;
   const h = Math.round(w * 0.68);
-  const ny = cy + h / 2 + 22 + nameDy;
+  const ny = cy + h / 2 + 22 + nameDy!;
   let out = pcIcon(cx, cy, { w, tone, halo });
   if (name) out += txt(cx, ny, name, { size, weight: 700, tone: nameTone });
   if (sub) out += txt(cx, ny + 18, sub, { size: subSize, tone: 'muted', weight: 600 });
   return out;
 }
 
-export function serverIcon(cx, cy, o = {}) {
+export function serverIcon(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 54, tone = 'ink', halo = false } = o;
   const h = Math.round(w * 1.32);
   const x = cx - w / 2;
@@ -459,17 +473,17 @@ export function serverIcon(cx, cy, o = {}) {
   return `<g>${out}</g>`;
 }
 
-export function server(cx, cy, name, o = {}) {
+export function server(cx: number, cy: number, name: string, o: ShapeOptions = {}) {
   const { sub, tone = 'ink', w = 54, halo = false, size = 16, subSize = 13, nameDy = 0, nameTone = 'ink' } = o;
   const h = Math.round(w * 1.32);
-  const ny = cy + h / 2 + 22 + nameDy;
+  const ny = cy + h / 2 + 22 + nameDy!;
   let out = serverIcon(cx, cy, { w, tone, halo });
   if (name) out += txt(cx, ny, name, { size, weight: 700, tone: nameTone });
   if (sub) out += txt(cx, ny + 17, sub, { size: subSize, tone: 'muted', weight: 600 });
   return out;
 }
 
-export function dbIcon(cx, cy, o = {}) {
+export function dbIcon(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 86, h = 86, tone = 'violet', halo = false } = o;
   const rx = w / 2;
   const ry = 10;
@@ -486,7 +500,7 @@ export function dbIcon(cx, cy, o = {}) {
   return `<g>${out}</g>`;
 }
 
-export function hubIcon(cx, cy, o = {}) {
+export function hubIcon(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 86, tone = 'ink' } = o;
   const h = 30;
   const x = cx - w / 2;
@@ -498,7 +512,7 @@ export function hubIcon(cx, cy, o = {}) {
 }
 
 /* Original cloud silhouette, labelled in the middle. */
-export function cloud(cx, cy, label, o = {}) {
+export function cloud(cx: number, cy: number, label: string, o: ShapeOptions = {}) {
   const { sub, w = 240, h = 128, tone = 'ink', labelSize = 20, subSize = 14, halo = false, fill = 'panel', nameDy = 2, dim = false } = o;
   const rx = w / 2;
   const ry = h / 2;
@@ -514,7 +528,7 @@ export function cloud(cx, cy, label, o = {}) {
   if (halo) out += `<path d="${d}" fill="none" class="${STROKE[tone === 'ink' ? 'accent' : tone]}" stroke-width="10" opacity="0.14"/>`;
   out += `<path d="${d}" class="${FILL[fill]} ${STROKE[tone === 'muted' ? 'muted' : tone]}" stroke-width="2.4" stroke-linejoin="round"/>`;
   if (label) {
-    const ly = cy + (sub ? -2 : 7) + nameDy;
+    const ly = cy + (sub ? -2 : 7) + nameDy!;
     const ll = String(label).split('\n');
     ll.forEach((ln, i) => {
       out += txt(cx, ly + i * (labelSize + 3), ln, { size: labelSize, weight: 700, tone: tone === 'white' ? 'white' : 'ink' });
@@ -528,7 +542,7 @@ export function cloud(cx, cy, label, o = {}) {
 }
 
 /* Simplified building block for sites. */
-export function building(cx, cy, o = {}) {
+export function building(cx: number, cy: number, o: ShapeOptions = {}) {
   const { w = 78, h = 92, tone = 'accent', windows = true, label = '' } = o;
   const x = cx - w / 2;
   const y = cy - h / 2;
@@ -547,16 +561,16 @@ export function building(cx, cy, o = {}) {
 }
 
 /* Cross / check markers. */
-export function cross(cx, cy, r = 11, tone = 'rose') {
+export function cross(cx: number, cy: number, r = 11, tone = 'rose') {
   return `<g>${circle(cx, cy, r, { fill: 'rose', stroke: 'white', sw: 2 })}<path d="M${cx - r * 0.42} ${cy - r * 0.42} L${cx + r * 0.42} ${cy + r * 0.42} M${cx + r * 0.42} ${cy - r * 0.42} L${cx - r * 0.42} ${cy + r * 0.42}" fill="none" stroke-width="2.8" stroke-linecap="round" class="${STROKE.white || 'stroke-white'}"/></g>`;
 }
 
-export function check(cx, cy, r = 11, tone = 'green') {
+export function check(cx: number, cy: number, r = 11, tone = 'green') {
   return `<g>${circle(cx, cy, r, { fill: tone, stroke: 'white', sw: 2 })}<path d="M${cx - r * 0.45} ${cy + r * 0.02} L${cx - r * 0.1} ${cy + r * 0.36} L${cx + r * 0.48} ${cy - r * 0.32}" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="stroke-white"/></g>`;
 }
 
 /* Blocked-port disc (red ring + bar). */
-export function blockMark(cx, cy, r = 12) {
+export function blockMark(cx: number, cy: number, r = 12) {
   return `<g>${circle(cx, cy, r, { fill: 'panel', stroke: 'rose', sw: 3.2 })}<line x1="${cx - r * 0.45}" y1="${cy - r * 0.45}" x2="${cx + r * 0.45}" y2="${cy + r * 0.45}" class="${STROKE.rose}" stroke-width="3.2" stroke-linecap="round"/></g>`;
 }
 
@@ -577,18 +591,18 @@ export function defs() {
   return `<defs>${GRID}${markers}</defs>`;
 }
 
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-export const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
-export const easeInOut = (t) => {
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
+export const easeInOut = (t: number) => {
   const x = clamp01(t);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
 export { clamp01 };
 
 /* Window of progress between `at` and `at + span`, eased. */
-export const span = (p, at, to, ease = easeInOut) => ease(clamp01((p - at) / Math.max(0.0001, to - at)));
+export const span = (p: number, at: number, to: number, ease = easeInOut) => ease(clamp01((p - at) / Math.max(0.0001, to - at)));
 
-const OVERLAY_LEGEND = {
+const OVERLAY_LEGEND: Record<string, string> = {
   accent: 'bg-[var(--accent,#2563eb)]',
   teal: 'bg-[#0d9488]',
   amber: 'bg-[#d97706]',
@@ -599,7 +613,34 @@ const OVERLAY_LEGEND = {
   ink: 'bg-[var(--text,#0f172a)]',
 };
 
-function overlay(def) {
+type Selector = string | SVGPathElement;
+type MoveOptions = { scale?: number; opacity?: number; t0?: number; t1?: number };
+type PaceOptions = { start?: number; phase?: number; loop?: boolean; from?: number; to?: number };
+type RenderOptions = { playing?: boolean; speed?: number; duration?: number; reducedMotion?: boolean; progress?: number; setBaseDuration?: (ms: number) => number };
+type MotionApi = {
+  root: Element;
+  q: (sel: string) => SVGPathElement;
+  qa: (sel: string) => SVGPathElement[];
+  setBaseDuration: (ms: number) => number;
+  baseDuration: () => number;
+  baseElapsed: (p: number) => number;
+  renderedLength: (sel: Selector) => number;
+  renderedDistance: (units?: number) => number;
+  travelTime: (sel: Selector, fraction?: number) => number;
+  distanceTime: (units?: number) => number;
+  paced: (sel: Selector, p: number, o?: PaceOptions) => number;
+  place: (sel: Selector, x: number, y: number, o?: MoveOptions) => void;
+  along: (pathEl: Selector, el: Selector, t: number, o?: MoveOptions) => void;
+  reveal: (sel: Selector, p: number, t0: number, t1?: number) => void;
+  conceal: (sel: Selector, p: number, t0: number, t1?: number) => void;
+  flow: (sel: Selector, p: number, distance?: number) => void;
+  setAttr: (sel: Selector, name: string, value: string) => void;
+  setText: (sel: Selector, value: string) => void;
+  span: typeof span; easeOut: typeof easeOut; easeInOut: typeof easeInOut; clamp01: typeof clamp01;
+};
+type Scene = { title?: string; desc?: string; svg: string; legend?: { tone: string; label: string }[]; motion?: (api: MotionApi) => ((progress: number) => void) | void };
+
+function overlay(def: Scene) {
   if (!def.legend || !def.legend.length) return '';
   const items = def.legend
     .map(
@@ -610,15 +651,15 @@ function overlay(def) {
   return `<div class="pointer-events-none absolute right-3 top-3 z-10 flex max-w-[70%] flex-wrap justify-end gap-1.5" aria-hidden="true">${items}</div>`;
 }
 
-const ACTIVE = new WeakMap();
+const ACTIVE = new WeakMap<HTMLElement, () => void>();
 
 /**
  * Build a `render(container, stepIndex, options)` function from an array of scene factories.
  * Each factory receives the (clamped) step index and returns:
  *   { svg, desc, legend?, motion?: (a) => (p) => void }
  */
-export function makeRenderer(scenes) {
-  return function render(container, stepIndex, options = {}) {
+export function makeRenderer(scenes: (() => Scene)[]) {
+  return function render(container: HTMLElement, stepIndex: number, options: RenderOptions = {}) {
     if (!container) return undefined;
     const previous = ACTIVE.get(container);
     if (previous) {
@@ -638,7 +679,7 @@ export function makeRenderer(scenes) {
     const prefersReduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const reducedMotion = opts.reducedMotion ?? prefersReduced;
 
-    const def = scenes[idx]();
+    const def = scenes[idx]!();
     const desc = def.desc || '';
 
     container.innerHTML = `<div class="relative h-full min-h-[260px] w-full overflow-hidden rounded-[inherit] bg-[var(--bg,#f8fafc)] text-[var(--text,#0f172a)]" data-dn-root>
@@ -657,7 +698,7 @@ export function makeRenderer(scenes) {
   ${overlay(def)}
 </div>`;
 
-    const root = container.firstElementChild;
+    const root = container.firstElementChild!;
     let raf = 0;
     let stopped = false;
 
@@ -675,11 +716,11 @@ export function makeRenderer(scenes) {
       return cleanup;
     }
 
-    const revealNodes = Array.from(root.querySelectorAll('[data-at]'));
-    const applyReveal = (p) => {
+    const revealNodes = Array.from(root.querySelectorAll<SVGElement>('[data-at]'));
+    const applyReveal = (p: number) => {
       for (const el of revealNodes) {
-        const at = parseFloat(el.getAttribute('data-at')) || 0;
-        const to = parseFloat(el.getAttribute('data-to')) || Math.min(1, at + 0.16);
+        const at = parseFloat(el.getAttribute('data-at') ?? '') || 0;
+        const to = parseFloat(el.getAttribute('data-to') ?? '') || Math.min(1, at + 0.16);
         const q = easeOut(clamp01((p - at) / Math.max(0.0001, to - at)));
         el.style.opacity = q >= 0.999 ? '' : String(q);
         if (el.hasAttribute('data-rise')) {
@@ -689,8 +730,8 @@ export function makeRenderer(scenes) {
     };
 
     /* Helpers handed to scene motion functions. */
-    const lenCache = new Map();
-    const pathLen = (el) => {
+    const lenCache = new Map<SVGPathElement, number>();
+    const pathLen = (el: SVGPathElement) => {
       if (!lenCache.has(el)) {
         let l = 0;
         try {
@@ -700,10 +741,10 @@ export function makeRenderer(scenes) {
         }
         lenCache.set(el, l);
       }
-      return lenCache.get(el);
+      return lenCache.get(el)!;
     };
-    const svgEl = root.querySelector('[data-dn-svg]') || root.querySelector('svg');
-    const fittedScale = (el) => {
+    const svgEl = root.querySelector<SVGSVGElement>('[data-dn-svg]') || root.querySelector('svg');
+    const fittedScale = (el: SVGGraphicsElement | null) => {
       try {
         const m = typeof el?.getCTM === 'function' ? el.getCTM() : null;
         if (m) {
@@ -724,10 +765,10 @@ export function makeRenderer(scenes) {
       return 1;
     };
     const baseDuration = () => duration * speed;
-    const api = {
+    const api: MotionApi = {
       root,
-      q: (sel) => root.querySelector(sel),
-      qa: (sel) => Array.from(root.querySelectorAll(sel)),
+      q: (sel) => root.querySelector<SVGPathElement>(sel)!,
+      qa: (sel) => Array.from(root.querySelectorAll<SVGPathElement>(sel)),
       /** Change the measured 1× step length; uses the shell's scaled return value. */
       setBaseDuration(ms) {
         const requested = Number(ms);
@@ -750,7 +791,7 @@ export function makeRenderer(scenes) {
       },
       /** Path length as rendered on the fitted stage, in CSS pixels. */
       renderedLength(sel) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return 0;
         return pathLen(el) * fittedScale(el);
       },
@@ -786,7 +827,7 @@ export function makeRenderer(scenes) {
       },
       /** Move an element to (x, y) user units and optionally set opacity/scale. */
       place(sel, x, y, o = {}) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return;
         const s = o.scale === undefined ? '' : ` scale(${o.scale})`;
         el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)${s}`;
@@ -795,8 +836,8 @@ export function makeRenderer(scenes) {
       },
       /** Position `el` along a path between t0 and t1 (0..1 of path length). */
       along(pathEl, el, t, o = {}) {
-        const pEl = typeof pathEl === 'string' ? root.querySelector(pathEl) : pathEl;
-        const eEl = typeof el === 'string' ? root.querySelector(el) : el;
+        const pEl = typeof pathEl === 'string' ? root.querySelector<SVGPathElement>(pathEl) : pathEl;
+        const eEl = typeof el === 'string' ? root.querySelector<SVGPathElement>(el) : el;
         if (!pEl || !eEl) return;
         const L = pathLen(pEl);
         const t0 = o.t0 ?? 0;
@@ -810,7 +851,7 @@ export function makeRenderer(scenes) {
       },
       /** Show an element from t0 to t1 of the step timeline. */
       reveal(sel, p, t0, t1 = Math.min(1, t0 + 0.14)) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return;
         const q = easeOut(clamp01((p - t0) / Math.max(0.0001, t1 - t0)));
         el.style.opacity = q >= 0.999 ? '' : String(q);
@@ -818,7 +859,7 @@ export function makeRenderer(scenes) {
       },
       /** Hide an element from t0 to t1 of the step timeline. */
       conceal(sel, p, t0, t1 = Math.min(1, t0 + 0.14)) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return;
         const q = easeOut(clamp01((p - t0) / Math.max(0.0001, t1 - t0)));
         el.style.opacity = q <= 0.001 ? '' : String(1 - q);
@@ -826,18 +867,18 @@ export function makeRenderer(scenes) {
       },
       /** Dash-offset flow on a wire. */
       flow(sel, p, distance = 60) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return;
         el.style.strokeDashoffset = String(-(p * distance).toFixed(2));
         el.dataset.move = '1';
       },
       setAttr(sel, name, value) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return;
         el.setAttribute(name, value);
       },
       setText(sel, value) {
-        const el = typeof sel === 'string' ? root.querySelector(sel) : sel;
+        const el = typeof sel === 'string' ? root.querySelector<SVGPathElement>(sel) : sel;
         if (!el) return;
         el.textContent = value;
       },
@@ -847,7 +888,7 @@ export function makeRenderer(scenes) {
       clamp01,
     };
 
-    let stepFn = null;
+    let stepFn: ((progress: number) => void) | void | null = null;
     if (def.motion) {
       try {
         stepFn = def.motion(api);
@@ -869,14 +910,14 @@ export function makeRenderer(scenes) {
     if (!playing) return cleanup;
     const start = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - duration * progress;
     const finish = () => {
-      for (const el of root.querySelectorAll('[data-at], [data-move]')) {
+      for (const el of root.querySelectorAll<SVGElement>('[data-at], [data-move]')) {
         el.style.opacity = '';
         el.style.transform = '';
         el.style.strokeDashoffset = '';
       }
     };
 
-    const frame = (now) => {
+    const frame = (now: number) => {
       if (stopped || !container.contains(root)) return;
       const p = clamp01((now - start) / duration);
       applyReveal(p);
@@ -899,14 +940,14 @@ export function makeRenderer(scenes) {
 }
 
 /* Convenience: attach data-at / data-to to a group. */
-export function at(content, t, o = {}) {
+export function at(content: string, t: number, o: ShapeOptions = {}) {
   const { to, rise = false, extra = '' } = o;
   const toAttr = to !== undefined ? ` data-to="${to}"` : '';
   return `<g data-at="${t}"${toAttr}${rise ? ' data-rise=""' : ''}${extra ? ' ' + extra : ''}>${content}</g>`;
 }
 
 /* A complete panel background inside the SVG canvas (optional helper). */
-export function board(x, y, w, h, o = {}) {
+export function board(x: number, y: number, w: number, h: number, o: ShapeOptions = {}) {
   const { tone = 'border', fill = 'panel', rx = 18, fo = 1, dash } = o;
   return (
     `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="${rx}" class="fill-[#0f172a]" fill-opacity="0.06"/>` +
@@ -915,7 +956,7 @@ export function board(x, y, w, h, o = {}) {
 }
 
 /* Small numbered step marker used inside diagrams. */
-export function numBadge(cx, cy, n, o = {}) {
+export function numBadge(cx: number, cy: number, n: number | string, o: ShapeOptions = {}) {
   const { tone = 'accent', r = 15, size = 14 } = o;
   return `<g>${circle(cx, cy, r, { fill: tone, stroke: 'white', sw: 2.5 })}${txt(cx, cy + size * 0.36, String(n), { size, tone: 'white', weight: 700 })}</g>`;
 }

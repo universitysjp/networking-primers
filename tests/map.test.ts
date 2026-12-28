@@ -7,9 +7,9 @@ describe('Network map', () => {
   it('covers every authored lesson step', () => {
     const lessons = import.meta.glob<{ lesson: { id: string; steps: unknown[] } }>(
       [
-        '../amt/[2-5]g.js',
+        '../amt/[2-5]g.{js,ts}',
         '../dn/{stp,stp-variants,vtp,vtp-variants,wan}.js',
-        '../dn/{vlans,etherchannel,hsrp,routing,acl,qos,lan,evolution}.js',
+        '../dn/{vlans,etherchannel,hsrp,routing,acl,qos,lan,evolution}.ts',
       ],
       { eager: true },
     );
