@@ -4,6 +4,7 @@
 
 - **Runtime + package manager:** Bun 1.4.4 (`bun install`, `bun add`, `bun run`). Commit `bun.lock`.
 - **Styling:** Tailwind CSS 4 via `@tailwindcss/vite`, imported in `src/styles.css`. Tokens are CSS variables in `:root` / `[data-theme="dark"]` and mapped with `@theme inline`. Tailwind scans `src/`, `amt/`, `shared/` and `dn/` (`@source`).
+- **UI:** Solid 2 with `@ui-sdk/solid` primitives and Phosphor icons. Migrate shell components incrementally and style them with Tailwind utilities and ICTS tokens. Existing lesson renderers remain framework-independent.
 - **Toolchain:** Vite+ (`vite-plus` 1.11.1, project-local `vp` CLI): Vite 8 + Rolldown, Vitest 5, Oxlint, Oxfmt, tsgo type checks. Config lives in `vite.config.ts`.
 - **Fonts:** self-hosted `@fontsource-variable/roboto` and `@fontsource-variable/roboto-mono` (no runtime network requests).
 
@@ -30,6 +31,7 @@ Run from the repository root. `bunx vp` uses the project-local Vite+ CLI recorde
 index.html                 app entry
 src/                       shared shell only (state, player, views, styles, shell icons)
   main.ts                  boot, routing, persistence, keyboard shortcuts, lazy DN loading
+  components/              Solid UI SDK shell components
   player.ts                step timer / auto-advance / progress (duration = base / speed)
   guides.ts                overview, progressive close-ups and detailed examples
   scenarios.ts             one-shot scenarios and DTP port combinations
