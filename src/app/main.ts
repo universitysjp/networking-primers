@@ -1402,7 +1402,6 @@ function bindEvents(): void {
           player.lesson?.id !== lesson ||
           player.stepIndex !== (route.stepIndex ?? 0))
       ) {
-        track = 'amt';
         navigateTo('amt', lesson, route.stepIndex ?? 0);
       }
     } else if (route.lessonId) {
