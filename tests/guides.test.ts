@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { loadAmtLessons } from '@/amt/index.js';
 import { lessons, guides } from '@/dn/index.js';
 import { guidedLesson } from '../src/guides';
+import { guide as gsmGuide } from '../src/amt/guide/2g';
 import { describeStation, describeSignal } from '../src/maps/descriptions';
 import { scenarioControls } from '../src/scenarios';
 import type { Lesson } from '../src/types';
@@ -11,6 +12,25 @@ const amt = (await loadAmtLessons()).lessons.map((lesson: Lesson) => guidedLesso
 const dn = normalizeLessons(lessons, 'dn').lessons.map((lesson) =>
   guidedLesson(lesson, guides[lesson.id]),
 );
+
+describe('guide validation', () => {
+  it('keeps the original lesson available when a guide references missing content', async () => {
+    const lesson = (await loadAmtLessons()).lessons.find((item) => item.id === '2g')!;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const missingStep = { ...gsmGuide, explore: [lesson.steps.length] };
+      expect(guidedLesson(lesson, missingStep)).toBe(lesson);
+      const missingStation = {
+        ...gsmGuide,
+        build: [{ ...gsmGuide.build[0]!, path: 'ms unknown' }],
+      };
+      expect(guidedLesson(lesson, missingStation)).toBe(lesson);
+      expect(warn).toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
 
 describe('Guided lessons', () => {
   it('starts each lesson wide, isolates one exchange, then builds toward the full examples', () => {

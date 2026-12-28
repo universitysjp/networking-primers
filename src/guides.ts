@@ -32,12 +32,39 @@ function closeup(source: Scene, step: Closeup): Scene {
   return portrait(result, Object.fromEntries(nodes.map((n, i) => [n.id, positions[i]!])));
 }
 
+/** Validate the references a guide makes into its lesson and network scenes. */
+function guideProblem(guide: Guide, lesson: Lesson, originals: Scene[]): string | undefined {
+  const validIndex = (index: number) =>
+    Number.isInteger(index) && index >= 0 && index < lesson.steps.length && !!originals[index];
+  if (!validIndex(guide.overview.base)) return 'overview refers to a missing lesson step or scene';
+  for (const item of guide.build) {
+    if (!validIndex(item.base)) return `close-up refers to missing step or scene ${item.base}`;
+    const stops = item.path.split(' ');
+    if (stops.length < 2 || stops.length > 5 || stops.some((id) => !id)) {
+      return `close-up path must contain between two and five stations: ${item.path}`;
+    }
+    if (item.labels.length === 0) return `close-up path has no link labels: ${item.path}`;
+    const source = originals[item.base]!;
+    const missing = stops.find((id) => !source.nodes.some((node) => node.id === id));
+    if (missing) return `close-up refers to unknown station ${missing}`;
+  }
+  if (guide.explore.some((index) => !validIndex(index))) {
+    return 'explore refers to a missing lesson step or scene';
+  }
+  return undefined;
+}
+
 export function guidedLesson(
   lesson: Lesson,
   guide = mobile[`./amt/guide/${lesson.id}.ts`],
 ): Lesson {
   const originals = maps[lesson.id];
   if (!guide || !originals) return lesson;
+  const problem = guideProblem(guide, lesson, originals);
+  if (problem) {
+    console.warn(`[guides] ${lesson.id}: ${problem}; using the original lesson.`);
+    return lesson;
+  }
   const { overview, build, explore } = guide;
   const gsm = lesson.id === '2g';
   const scenes = [
