@@ -1,3 +1,5 @@
+import type { Guide } from '../../src/guides';
+
 export const guide = {
   overview: {
     base: 0,
@@ -54,4 +56,4 @@ export const guide = {
     },
   ],
   explore: [1, 2, 3, 4, 5, 6],
-};
+} satisfies Guide;

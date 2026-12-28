@@ -9,7 +9,7 @@ type Introduction = LessonStep & { base: number };
 type Closeup = Introduction & { path: string; labels: string[] };
 export type Guide = { overview: Introduction; build: Closeup[]; explore: number[] };
 
-const mobile = import.meta.glob<Guide>('../amt/guide/*.js', { eager: true, import: 'guide' });
+const mobile = import.meta.glob<Guide>('../amt/guide/*.ts', { eager: true, import: 'guide' });
 
 // Reuse the authored devices, including their lesson-specific inspection text.
 // Each step adds just one exchange; previous links stay visible for context.
@@ -34,7 +34,7 @@ function closeup(source: Scene, step: Closeup): Scene {
 
 export function guidedLesson(
   lesson: Lesson,
-  guide = mobile[`../amt/guide/${lesson.id}.js`],
+  guide = mobile[`../amt/guide/${lesson.id}.ts`],
 ): Lesson {
   const originals = maps[lesson.id];
   if (!guide || !originals) return lesson;
