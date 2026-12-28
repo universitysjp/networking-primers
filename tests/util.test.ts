@@ -151,6 +151,7 @@ describe('hash routing', () => {
   it('ignores unknown tracks and clamps negative step numbers', () => {
     expect(parseHash('')).toBeNull();
     expect(parseHash('#/unknown/x/1')).toBeNull();
+    expect(parseHash('#/amt/%E0%A4%A/1')).toBeNull();
     expect(parseHash('#/amt/2g/-4')).toEqual({ track: 'amt', lessonId: '2g', stepIndex: 0 });
     expect(parseHash('#/amt/2g/not-a-number')).toEqual({
       track: 'amt',

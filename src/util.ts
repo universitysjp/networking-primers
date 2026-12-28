@@ -243,10 +243,15 @@ export interface RouteTarget {
 export function parseHash(hash: string): RouteTarget | null {
   const clean = hash.replace(/^#\/?/, '').trim();
   if (!clean) return null;
-  const parts = clean
-    .split('/')
-    .filter(Boolean)
-    .map((part) => decodeURIComponent(part));
+  let parts: string[];
+  try {
+    parts = clean
+      .split('/')
+      .filter(Boolean)
+      .map((part) => decodeURIComponent(part));
+  } catch {
+    return null;
+  }
   const [trackRaw, lessonId, stepRaw] = parts;
   const track: TrackId | null = trackRaw === 'amt' || trackRaw === 'dn' ? trackRaw : null;
   if (!track) return null;
