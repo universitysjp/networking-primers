@@ -1,3 +1,5 @@
+import { render } from '@solidjs/web';
+import { Header } from './components/header';
 import { icon } from './icons';
 import type { Lesson, TrackId } from './types';
 import {
@@ -25,35 +27,7 @@ export const BRAND_MARK = `
 export function mountShell(root: HTMLElement): void {
   root.innerHTML = `
 <div class="shell" id="shell" data-track="amt" data-view="map" data-gen="EVO" data-playing="false" data-reduced="false">
-  <header class="topbar" id="topbar">
-    <a class="brand" href="#/" id="brand-link" aria-label="Networking Primers — reset to the first AMT lesson">
-      <span class="brand-mark">${BRAND_MARK}</span>
-      <span class="brand-title">NETWORKING PRIMERS</span>
-    </a>
-    <span class="topbar-divider" aria-hidden="true"></span>
-
-    <nav class="track-switch" aria-label="Course track" role="tablist">
-      <button class="track-tab" type="button" role="tab" data-track-tab="amt" aria-selected="true" aria-controls="workspace" title="Advanced Mobile Technologies">AMT</button>
-      <button class="track-tab" type="button" role="tab" data-track-tab="dn" aria-selected="false" aria-controls="workspace" title="Distributed Networks">DN</button>
-    </nav>
-
-    <div class="topbar-tools">
-      <button class="search-trigger" id="search-open" type="button" aria-label="Search lessons and steps" aria-haspopup="dialog">
-        ${icon('search', 15)}
-        <span class="search-label">Search lessons &amp; steps</span>
-        <kbd class="kbd" aria-hidden="true">⌘K</kbd>
-      </button>
-      <button class="icon-btn" id="library-toggle" type="button" aria-label="Toggle lesson library" aria-pressed="false" title="Lesson library (L)">
-        ${icon('panelLeft', 16)}
-      </button>
-      <button class="icon-btn hidden sm:inline-flex" id="shortcuts-open" type="button" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">
-        ${icon('keyboard', 16)}
-      </button>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Light or dark theme (T)">
-        ${icon('moon', 16)}
-      </button>
-    </div>
-  </header>
+  <div class="contents" data-header-root></div>
 
   <main class="workspace" id="workspace">
     <button class="drawer-backdrop" id="drawer-backdrop" type="button" aria-label="Close lesson library" tabindex="-1"></button>
@@ -197,6 +171,9 @@ export function mountShell(root: HTMLElement): void {
     </div>
   </dialog>
 </div>`;
+  const headerRoot = root.querySelector<HTMLElement>('[data-header-root]');
+  if (!headerRoot) throw new Error('Missing header root');
+  render(() => Header({ brandMark: BRAND_MARK }), headerRoot);
 }
 
 export function shortcutsMarkup(): string {

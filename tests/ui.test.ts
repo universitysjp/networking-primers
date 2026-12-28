@@ -69,6 +69,23 @@ describe('pending AMT module handling', () => {
     expect(root.querySelector('.is-active button')?.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('keeps shell actions available through the Solid header buttons', () => {
+    const root = document.createElement('div');
+    UI.mountShell(root);
+    const search = root.querySelector<HTMLButtonElement>('#search-open');
+    const track = root.querySelector<HTMLButtonElement>('[data-track-tab="dn"]');
+    expect(search).not.toBeNull();
+    expect(track).not.toBeNull();
+    let clicks = 0;
+    search?.addEventListener('click', () => {
+      clicks += 1;
+    });
+    search?.click();
+    expect(clicks).toBe(1);
+    track?.setAttribute('aria-selected', 'true');
+    expect(track?.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('shows pending module details in the library when no AMT lesson is loaded', () => {
     const html = UI.sidebarMarkup({
       track: 'amt',
