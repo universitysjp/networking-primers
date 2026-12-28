@@ -422,17 +422,19 @@ export function Shell(props: { brandMark: string }) {
               <Icon name="x" size={14} />
             </Button>
           </div>
-          <div class="shortcuts-body">
-            <div class="shortcut-groups">
+          <div class="shortcuts-body min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4">
+            <div class="shortcut-groups mt-3 grid grid-cols-1 gap-x-[26px] gap-y-4">
               <For each={shortcutGroups}>
                 {(group) => (
                   <section>
-                    <h3 class="shortcut-group-title">{group.title}</h3>
+                    <h3 class="shortcut-group-title mb-[6px] border-b border-line pb-[5px] text-[8.5px] leading-[1.3] font-bold tracking-[0.1em] text-accent uppercase">
+                      {group.title}
+                    </h3>
                     <For each={group.rows}>
                       {([label, keys]) => (
-                        <div class="shortcut-row">
+                        <div class="shortcut-row flex items-center justify-between gap-3 border-b border-dotted border-b-[color-mix(in_srgb,var(--border)_64%,transparent)] py-[5px] text-[9.5px] leading-[1.45] text-muted">
                           <span>{label}</span>
-                          <span class="shortcut-keys">
+                          <span class="shortcut-keys inline-flex flex-none items-center gap-1">
                             <For each={keys}>
                               {(key) =>
                                 key === '–' || key === '/' ? (
@@ -450,7 +452,7 @@ export function Shell(props: { brandMark: string }) {
                 )}
               </For>
             </div>
-            <p class="shortcuts-tip">
+            <p class="shortcuts-tip mt-[13px] text-[8.5px] leading-[1.6] text-faint">
               Shortcuts pause while you type in a field or a dialog is open. Reduced motion is also
               detected from your system preference on first visit. Press <kbd class="kbd">?</kbd>{' '}
               any time to reopen this sheet.
