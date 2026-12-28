@@ -216,7 +216,7 @@ export function Shell(props: {
                 aria-label="Stage playback controls"
               >
                 <Button
-                  class="transport-btn icon-only"
+                  class="size-8 p-0"
                   type="button"
                   data-player-action="prev"
                   aria-label="Previous step"
@@ -224,7 +224,7 @@ export function Shell(props: {
                   <Icon name="prev" size={13} />
                 </Button>
                 <Button
-                  class="transport-btn primary"
+                  class="h-8 gap-2 px-3"
                   type="button"
                   data-player-action="toggle-play"
                   aria-label="Play or pause"
@@ -235,7 +235,7 @@ export function Shell(props: {
                   <span class="js-play-label">PLAY</span>
                 </Button>
                 <Button
-                  class="transport-btn icon-only"
+                  class="size-8 p-0"
                   type="button"
                   data-player-action="next"
                   aria-label="Next step"
@@ -243,7 +243,7 @@ export function Shell(props: {
                   <Icon name="next" size={13} />
                 </Button>
                 <Button
-                  class="transport-btn icon-only"
+                  class="size-8 p-0"
                   type="button"
                   data-player-action="reset"
                   aria-label="Reset to first step"
@@ -251,7 +251,7 @@ export function Shell(props: {
                   <Icon name="reset" size={13} />
                 </Button>
                 <Button
-                  class="focus-speed inline-flex h-7 items-center px-[7px] text-[8.5px] font-bold tracking-[0.06em] text-muted"
+                  class="focus-speed h-8 px-2 text-sm"
                   type="button"
                   data-player-action="cycle-speed"
                   id="stage-speed-chip"
@@ -261,7 +261,7 @@ export function Shell(props: {
                   1×
                 </Button>
                 <Button
-                  class="transport-btn"
+                  class="h-8 gap-2 px-3"
                   type="button"
                   data-player-action="exit-focus"
                   aria-label="Exit diagram only mode"
@@ -285,46 +285,58 @@ export function Shell(props: {
           </aside>
 
           <section
-            class="panel timeline-panel"
+            class="panel timeline-panel min-w-0"
             id="timeline-panel"
             aria-label="Step timeline and playback controls"
           >
-            <div class="timeline-head flex min-h-[42px] flex-none flex-wrap items-center justify-between gap-x-[10px] gap-y-1.5 border-b border-line py-1.5 pr-[9px] pl-[13px]">
-              <div class="timeline-title-wrap flex min-w-0 items-center gap-[11px]">
-                <h2 class="panel-heading timeline-title">
+            <div class="timeline-head flex min-h-12 flex-none flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2">
+              <div class="flex min-w-0 items-center gap-4">
+                <h2 class="m-0">
                   <Button
+                    class="group h-auto gap-2 border-0 bg-transparent px-2 py-1 text-sm font-semibold hover:bg-panel2"
                     id="flow-toggle"
                     type="button"
                     aria-controls="timeline-table-wrap"
                     aria-expanded="false"
                   >
-                    STEP FLOW <Icon name="chevronDown" size={14} />
+                    STEP FLOW
+                    <Icon
+                      class="transition-transform group-aria-expanded:rotate-180"
+                      name="chevronDown"
+                      size={14}
+                    />
                   </Button>
                 </h2>
-                <div class="timeline-legend" aria-hidden="true">
-                  <span>
-                    <span class="legend-dot" style={{ background: 'var(--accent)' }}></span>Active
+                <div
+                  class="timeline-legend hidden items-center gap-3 border-l border-line pl-3 text-xs text-muted min-[640px]:flex"
+                  aria-hidden="true"
+                >
+                  <span class="inline-flex items-center gap-2">
+                    <span class="size-2 rounded-full bg-accent"></span>Active
                   </span>
-                  <span>
-                    <span class="legend-dot" style={{ background: 'var(--good)' }}></span>Done
+                  <span class="inline-flex items-center gap-2">
+                    <span class="size-2 rounded-full bg-good"></span>Done
                   </span>
-                  <span>
-                    <span class="legend-dot" style={{ background: 'var(--border-strong)' }}></span>
+                  <span class="inline-flex items-center gap-2">
+                    <span class="size-2 rounded-full bg-strong"></span>
                     Up next
                   </span>
-                  <span class="time-readout" id="time-readout">
+                  <span
+                    class="time-readout border-l border-line pl-3 tabular-nums"
+                    id="time-readout"
+                  >
                     0.0 / 0.0s
                   </span>
                 </div>
               </div>
               <div
-                class="transport ml-auto flex items-center gap-1"
+                class="transport ml-auto flex flex-wrap items-center gap-1 max-[639px]:ml-0 max-[639px]:w-full max-[639px]:justify-end"
                 role="group"
                 aria-label="Playback controls"
               >
-                <div class="speed-wrap relative">
+                <div class="speed-wrap relative max-[639px]:mr-auto">
                   <Button
-                    class="transport-btn"
+                    class="h-8 gap-2 px-3 text-sm"
                     id="speed-btn"
                     type="button"
                     aria-haspopup="menu"
@@ -336,7 +348,7 @@ export function Shell(props: {
                     <Icon name="chevronDown" size={11} />
                   </Button>
                   <div
-                    class="speed-menu fixed top-0 left-0 z-[90] max-h-[min(300px,70dvh)] min-w-[132px] overflow-y-auto rounded-[3px] border border-strong bg-panel p-1 shadow-[0_16px_34px_-18px_rgba(var(--shadow),0.55)]"
+                    class="speed-menu fixed top-0 left-0 z-[90] max-h-[min(300px,70dvh)] min-w-[132px] overflow-y-auto border border-line bg-panel p-1 shadow-lg"
                     id="speed-menu"
                     role="menu"
                     aria-label="Playback speed"
@@ -344,7 +356,7 @@ export function Shell(props: {
                   ></div>
                 </div>
                 <Button
-                  class="transport-btn icon-only"
+                  class="size-8 p-0"
                   type="button"
                   data-player-action="prev"
                   aria-label="Previous step"
@@ -353,7 +365,7 @@ export function Shell(props: {
                   <Icon name="prev" size={13} />
                 </Button>
                 <Button
-                  class="transport-btn primary"
+                  class="h-8 gap-2 px-3 max-[639px]:flex-1"
                   id="play-btn"
                   type="button"
                   data-player-action="toggle-play"
@@ -366,7 +378,7 @@ export function Shell(props: {
                   <span class="js-play-label">PLAY</span>
                 </Button>
                 <Button
-                  class="transport-btn"
+                  class="h-8 gap-2 px-3"
                   type="button"
                   data-player-action="next"
                   aria-label="Next step"
@@ -375,7 +387,7 @@ export function Shell(props: {
                   STEP <Icon name="next" size={12} />
                 </Button>
                 <Button
-                  class="transport-btn"
+                  class="h-8 gap-2 px-3"
                   id="reset-btn"
                   type="button"
                   data-player-action="reset"
@@ -388,7 +400,7 @@ export function Shell(props: {
               </div>
             </div>
             <div
-              class="timeline-progress"
+              class="timeline-progress relative h-1 flex-none overflow-hidden bg-accent/10"
               id="timeline-progress"
               role="progressbar"
               aria-label="Step progress"
@@ -396,27 +408,47 @@ export function Shell(props: {
               aria-valuemax="100"
               aria-valuenow="0"
             >
-              <div class="timeline-progress-fill" id="progress-fill"></div>
+              <div
+                class="timeline-progress-fill absolute inset-0 origin-left bg-accent will-change-transform"
+                id="progress-fill"
+              ></div>
             </div>
             <div
               class="timeline-table-wrap min-h-0 flex-1 overscroll-contain overflow-auto"
               id="timeline-table-wrap"
               hidden
             >
-              <table class="timeline-table w-full table-fixed border-collapse text-[9.5px] text-muted">
+              <table class="timeline-table w-full table-fixed border-collapse text-sm text-muted">
                 <thead>
                   <tr>
-                    <th class="col-num" scope="col">
+                    <th
+                      class="col-num sticky top-0 z-10 w-12 border-b border-line bg-panel px-3 py-2 text-left text-xs font-medium text-muted uppercase max-[639px]:w-9 max-[639px]:pl-2"
+                      scope="col"
+                    >
                       #
                     </th>
-                    <th class="col-stage" scope="col">
+                    <th
+                      class="col-stage sticky top-0 z-10 w-48 border-b border-line bg-panel px-3 py-2 text-left text-xs font-medium text-muted uppercase max-[639px]:w-[132px] max-[639px]:px-2"
+                      scope="col"
+                    >
                       Stage
                     </th>
-                    <th scope="col">What happens</th>
-                    <th class="col-ref" scope="col">
+                    <th
+                      class="sticky top-0 z-10 border-b border-line bg-panel px-3 py-2 text-left text-xs font-medium text-muted uppercase max-[639px]:px-2"
+                      scope="col"
+                    >
+                      What happens
+                    </th>
+                    <th
+                      class="col-ref sticky top-0 z-10 w-40 border-b border-line bg-panel px-3 py-2 text-left text-xs font-medium text-muted uppercase max-[639px]:hidden"
+                      scope="col"
+                    >
                       Source ref
                     </th>
-                    <th class="col-time" scope="col">
+                    <th
+                      class="col-time sticky top-0 z-10 w-20 border-b border-line bg-panel px-3 py-2 text-right text-xs font-medium text-muted uppercase max-[639px]:hidden"
+                      scope="col"
+                    >
                       Time
                     </th>
                   </tr>

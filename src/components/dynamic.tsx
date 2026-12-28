@@ -16,10 +16,7 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
   if (!lesson)
     return (
       <tr>
-        <td
-          class="timeline-empty grid min-h-24 place-items-center p-4 text-center text-[9px] tracking-[0.05em] text-faint uppercase"
-          colspan="5"
-        >
+        <td class="timeline-empty p-6 text-center text-sm text-muted" colspan="5">
           No steps to show
         </td>
       </tr>
@@ -36,10 +33,13 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
           ),
         );
         return (
-          <tr class={`timeline-row ${state}`} data-step={i}>
-            <td class="col-num">
+          <tr
+            class={`timeline-row ${state} cursor-pointer border-b border-line hover:bg-panel2 ${i === props.stepIndex ? 'bg-panel2' : ''}`}
+            data-step={i}
+          >
+            <td class="col-num w-12 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-9 max-[639px]:pl-2">
               <Button
-                class="row-jump grid size-5 place-items-center rounded-full border border-strong bg-panel text-[8px] leading-none font-bold text-muted transition-colors"
+                class={`row-jump grid size-7 place-items-center border border-strong bg-panel text-xs font-medium tabular-nums text-muted hover:border-accent hover:text-accent aria-current:border-accent aria-current:bg-accent aria-current:text-accentink ${i < props.stepIndex ? 'border-good text-good' : ''}`}
                 type="button"
                 data-step={i}
                 aria-current={i === props.stepIndex ? 'step' : undefined}
@@ -48,26 +48,26 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
                 {i + 1}
               </Button>
             </td>
-            <td class="col-stage">
+            <td class="col-stage w-48 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-[132px] max-[639px]:px-2">
               <div
-                class="row-title overflow-hidden text-ellipsis text-[8.5px] font-bold tracking-[0.055em] text-ink uppercase"
+                class={`row-title truncate text-sm font-medium ${i < props.stepIndex ? 'text-muted' : 'text-ink'}`}
                 title={step.title}
               >
                 {step.title}
               </div>
             </td>
-            <td>
-              <div class="row-desc text-muted" title={step.description}>
+            <td class="overflow-hidden px-3 py-2 align-middle whitespace-nowrap">
+              <div class="row-desc truncate text-sm text-muted" title={step.description}>
                 {step.description}
               </div>
             </td>
-            <td class="col-ref">
-              <div class="row-ref text-[8.5px] text-muted" title={ref}>
+            <td class="col-ref w-40 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:hidden">
+              <div class="row-ref truncate text-xs text-muted" title={ref}>
                 {ref}
               </div>
             </td>
-            <td class="col-time">
-              <span class="row-time text-[8.5px] tabular-nums text-muted">{duration}</span>
+            <td class="col-time w-20 overflow-hidden px-3 py-2 text-right align-middle whitespace-nowrap max-[639px]:hidden">
+              <span class="row-time text-xs tabular-nums text-muted">{duration}</span>
             </td>
           </tr>
         );

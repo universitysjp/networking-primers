@@ -10,14 +10,14 @@ export function SpeedMenu(props: { currentSpeed: number; baseMs: number }) {
     <For each={SPEED_OPTIONS}>
       {(speed) => (
         <Button
-          class="speed-option flex w-full items-center justify-between gap-3 rounded-[2px] px-[7px] py-[6px] text-left text-[9px] leading-[1.2] font-semibold text-ink hover:bg-panel2 aria-checked:bg-accent aria-checked:text-accentink"
+          class="speed-option flex h-auto w-full items-center justify-between gap-4 px-3 py-2 text-left text-sm font-medium aria-checked:border-accent aria-checked:bg-panel2"
           type="button"
           role="menuitemradio"
           aria-checked={speed === props.currentSpeed ? 'true' : 'false'}
           data-speed={speed}
         >
           <span>{formatSpeed(speed)}</span>
-          <small class="text-[7.5px] opacity-[0.72]">
+          <small class="text-xs text-muted">
             {(computeStepDuration(props.baseMs, speed) / 1000).toFixed(1)}s this step
           </small>
         </Button>
