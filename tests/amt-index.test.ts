@@ -29,7 +29,7 @@ function sample(overrides: Record<string, unknown> = {}) {
 describe('AMT aggregator metadata', () => {
   it('lists the four generation modules in teaching order', () => {
     expect(AMT_GENERATIONS.map((gen) => gen.label)).toEqual(['2G', '3G', '4G', '5G']);
-    expect(AMT_GENERATIONS.map((gen) => gen.file)).toEqual(['2g.ts', '3g.ts', '4g.js', '5g.js']);
+    expect(AMT_GENERATIONS.map((gen) => gen.file)).toEqual(['2g.ts', '3g.ts', '4g.ts', '5g.js']);
   });
 });
 
@@ -109,7 +109,7 @@ describe('loadAmtLessons', () => {
   });
 });
 
-describe.each(['2g', '3g'])('%s renderer', (id) => {
+describe.each(['2g', '3g', '4g'])('%s renderer', (id) => {
   it.each([390, 1400])('renders every step at %i px in static and playing modes', async (width) => {
     const { lessons, statuses } = await loadAmtLessons();
     const lesson = lessons.find((item) => item.id === id);

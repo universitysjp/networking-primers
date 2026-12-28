@@ -12,6 +12,7 @@
  * `render(container, stepIndex, options)` draws only the responsive diagram and
  * returns a cleanup function.
  */
+import type { DiagramOptions } from '../src/types';
 import { icon } from '../shared/icons.js';
 import {
   liveProgress,
@@ -21,11 +22,83 @@ import {
   syncMotion,
 } from './motion.js';
 
+type Rect = { x: number; y: number; w: number; h: number };
+type TextOptions = {
+  size?: number;
+  weight?: number;
+  fill?: string;
+  anchor?: string;
+  mono?: boolean;
+  spacing?: number;
+  opacity?: number;
+  upper?: boolean;
+};
+type PillOptions = {
+  tone?: string;
+  solid?: boolean;
+  size?: number;
+  mono?: boolean;
+  anchor?: string;
+  h?: number;
+  px?: number;
+  upper?: boolean;
+  opacity?: number;
+  spacing?: number;
+  bg?: string;
+  weight?: number;
+};
+type TileOptions = Rect & {
+  name: string;
+  title: string;
+  sub?: string;
+  tone?: string;
+  active?: boolean;
+  dim?: boolean;
+  ghost?: boolean;
+  titleSize?: number;
+  subSize?: number;
+  badge?: number;
+  iconSize?: number;
+  iconCy?: number;
+  titleY?: number;
+  subY?: number;
+};
+type LinkOptions = {
+  id: string;
+  d: string;
+  tone?: string;
+  active?: boolean;
+  dashed?: boolean;
+  width?: number;
+  arrow?: boolean;
+  packets?: number;
+  staticAt?: number[];
+  opacity?: number;
+  pktR?: number;
+  dim?: boolean;
+  flow?: boolean;
+  begin?: number;
+  loop?: number;
+};
+type Context = ReturnType<typeof makeCtx>;
+type Pair = [number, number];
+type Segment =
+  | { type: 'L'; p0: Pair; p1: Pair }
+  | { type: 'Q'; p0: Pair; p1: Pair; c: Pair }
+  | { type: 'C'; p0: Pair; p1: Pair; c1: Pair; c2: Pair };
+type PathSample = { at: (fraction: number) => { x: number; y: number } };
+
 /* ------------------------------------------------------------------ */
 /*  Tokens, tiny utilities                                             */
 /* ------------------------------------------------------------------ */
 
-const TONE = {
+const TONE: Record<string, string> & {
+  accent: string;
+  warm: string;
+  teal: string;
+  violet: string;
+  muted: string;
+} = {
   accent: 'var(--g4-accent)',
   warm: 'var(--g4-warm)',
   teal: 'var(--g4-teal)',
@@ -33,16 +106,17 @@ const TONE = {
   muted: 'var(--muted)',
 };
 
-const esc = (value) =>
+const esc = (value: unknown) =>
   String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const n = (value) => Math.round(value * 10) / 10;
-const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
-const mix = (tone, pct, base = 'var(--panel)') => `color-mix(in srgb, ${tone} ${pct}%, ${base})`;
+const n = (value: number) => Math.round(value * 10) / 10;
+const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
+const mix = (tone: string, pct: number, base = 'var(--panel)') =>
+  `color-mix(in srgb, ${tone} ${pct}%, ${base})`;
 
 let UID = 0;
 
@@ -82,7 +156,7 @@ const STYLE = `
 /*  SVG primitives                                                     */
 /* ------------------------------------------------------------------ */
 
-function T(x, y, text, o = {}) {
+function T(x: number, y: number, text: string, o: TextOptions = {}) {
   const {
     size = 13,
     weight = 600,
@@ -100,13 +174,13 @@ function T(x, y, text, o = {}) {
   )}</text>`;
 }
 
-function textW(text, size, mono = false, spacing = 0) {
+function textW(text: string, size: number, mono = false, spacing = 0) {
   const len = String(text).length;
   return len * size * (mono ? 0.63 : 0.57) + spacing * Math.max(0, len - 1);
 }
 
 /** Rounded pill label. `x` is left / centre / right edge depending on anchor. */
-function pill(x, y, text, o = {}) {
+function pill(x: number, y: number, text: string, o: PillOptions = {}) {
   const {
     tone = 'muted',
     solid = false,
@@ -142,7 +216,9 @@ function pill(x, y, text, o = {}) {
 }
 
 /** Dashed boundary with an optional pill label sitting on its border. */
-function zone(o) {
+function zone(
+  o: Rect & { label?: string; labelX?: number; labelY?: number; active?: boolean; rx?: number },
+) {
   const { x, y, w, h, label = '', labelX, labelY, active = false, rx = 18 } = o;
   const color = TONE.accent;
   const stroke = active ? mix(color, 42, 'var(--border)') : 'var(--border)';
@@ -172,7 +248,7 @@ function zone(o) {
 }
 
 /** Stacked node card: icon badge over title and subtitle. */
-function tile(o) {
+function tile(o: TileOptions) {
   const {
     x,
     y,
@@ -221,7 +297,7 @@ function tile(o) {
 }
 
 /** Compact stacked card for the narrow layout. */
-function miniTile(o) {
+function miniTile(o: TileOptions) {
   const {
     x,
     y,
@@ -270,7 +346,7 @@ function miniTile(o) {
 }
 
 /** Horizontal row card (icon left, two text lines right) for the narrow EPC. */
-function rowTile(o) {
+function rowTile(o: Omit<TileOptions, 'h'> & { h?: number }) {
   const {
     x,
     y,
@@ -311,18 +387,18 @@ function rowTile(o) {
 /*  Path sampling, arrows, links                                       */
 /* ------------------------------------------------------------------ */
 
-const PATH_CACHE = new Map();
+const PATH_CACHE = new Map<string, PathSample>();
 
-function parsePath(d) {
+function parsePath(d: string): Segment[] {
   const toks = d.match(/[MLHVQCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [];
   let i = 0;
   let cmd = '';
   let cx = 0;
   let cy = 0;
-  const segs = [];
-  const next = () => parseFloat(toks[i++]);
+  const segs: Segment[] = [];
+  const next = () => parseFloat(toks[i++]!);
   while (i < toks.length) {
-    if (/[A-Za-z]/.test(toks[i])) cmd = toks[i++].toUpperCase();
+    if (/[A-Za-z]/.test(toks[i]!)) cmd = toks[i++]!.toUpperCase();
     if (cmd === 'M') {
       cx = next();
       cy = next();
@@ -366,11 +442,11 @@ function parsePath(d) {
   return segs;
 }
 
-function samplePath(d) {
+function samplePath(d: string) {
   let cached = PATH_CACHE.get(d);
   if (cached) return cached;
   const segs = parsePath(d);
-  const poly = [];
+  const poly: Pair[] = [];
   const steps = 20;
   for (const seg of segs) {
     for (let k = 0; k <= steps; k += 1) {
@@ -403,24 +479,26 @@ function samplePath(d) {
   }
   const cum = [0];
   for (let k = 1; k < poly.length; k += 1) {
-    cum.push(cum[k - 1] + Math.hypot(poly[k][0] - poly[k - 1][0], poly[k][1] - poly[k - 1][1]));
+    cum.push(
+      cum[k - 1]! + Math.hypot(poly[k]![0] - poly[k - 1]![0], poly[k]![1] - poly[k - 1]![1]),
+    );
   }
   const total = cum[cum.length - 1] || 1;
   cached = {
-    at(t) {
+    at(t: number) {
       const target = clamp(t, 0, 1) * total;
       let lo = 0;
       let hi = cum.length - 1;
       while (lo < hi - 1) {
         const mid = (lo + hi) >> 1;
-        if (cum[mid] <= target) lo = mid;
+        if (cum[mid]! <= target) lo = mid;
         else hi = mid;
       }
-      const span = cum[hi] - cum[lo] || 1;
-      const f = (target - cum[lo]) / span;
+      const span = cum[hi]! - cum[lo]! || 1;
+      const f = (target - cum[lo]!) / span;
       return {
-        x: poly[lo][0] + (poly[hi][0] - poly[lo][0]) * f,
-        y: poly[lo][1] + (poly[hi][1] - poly[lo][1]) * f,
+        x: poly[lo]![0] + (poly[hi]![0] - poly[lo]![0]) * f,
+        y: poly[lo]![1] + (poly[hi]![1] - poly[lo]![1]) * f,
       };
     },
   };
@@ -428,7 +506,7 @@ function samplePath(d) {
   return cached;
 }
 
-function arrowPath(d, size = 9) {
+function arrowPath(d: string, size = 9) {
   const s = samplePath(d);
   const p1 = s.at(1);
   const p0 = s.at(0.955);
@@ -450,7 +528,7 @@ function arrowPath(d, size = 9) {
  * inactive links stay as muted dashed rails. When paused / reduced motion the
  * packets are drawn as static dots so the path still reads at a glance.
  */
-function link(ctx, o) {
+function link(ctx: Context, o: LinkOptions) {
   const {
     id,
     d,
@@ -494,7 +572,7 @@ function link(ctx, o) {
     }" opacity="${active ? opacity : Math.min(1, op + 0.22)}"/>`;
   }
   if (active && packets > 0) {
-    const dot = (x, y) =>
+    const dot = (x: number, y: number) =>
       `<g><circle cx="${n(x)}" cy="${n(y)}" r="${n(pktR + 3.6)}" fill="${color}" opacity="0.16"/><circle cx="${n(
         x,
       )}" cy="${n(y)}" r="${pktR}" fill="${color}" stroke="var(--panel)" stroke-width="1.4"/><circle cx="${n(x)}" cy="${n(
@@ -526,7 +604,7 @@ function link(ctx, o) {
 }
 
 /** Pill label that sits on a link; muted while the link is idle. */
-function linkLabel(x, y, text, tone, active, opacity = 1) {
+function linkLabel(x: number, y: number, text: string, tone: string, active: boolean, opacity = 1) {
   return pill(x, y, text, {
     tone: active ? tone : 'muted',
     size: 8.5,
@@ -539,7 +617,14 @@ function linkLabel(x, y, text, tone, active, opacity = 1) {
   });
 }
 
-function radioWaves(cx, cy, radii, tone, active, ctx) {
+function radioWaves(
+  cx: number,
+  cy: number,
+  radii: number[],
+  tone: string,
+  active: boolean,
+  ctx: Context,
+) {
   const color = TONE[tone] ?? tone;
   let s = '';
   radii.forEach((r, i) => {
@@ -563,7 +648,7 @@ function radioWaves(cx, cy, radii, tone, active, ctx) {
 /*  Backdrop, headers, legend                                          */
 /* ------------------------------------------------------------------ */
 
-function backdrop(ctx, w, h) {
+function backdrop(ctx: Context, w: number, h: number) {
   return `<defs>
     <pattern id="${ctx.u}-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="var(--border)" opacity="0.7"/></pattern>
     <radialGradient id="${ctx.u}-ga" cx="88%" cy="2%" r="60%"><stop offset="0%" stop-color="${TONE.accent}" stop-opacity="0.1"/><stop offset="100%" stop-color="${TONE.accent}" stop-opacity="0"/></radialGradient>
@@ -575,11 +660,15 @@ function backdrop(ctx, w, h) {
   <rect width="${w}" height="${h}" fill="url(#${ctx.u}-gb)"/>`;
 }
 
-function legendRow(xRight, y, items) {
+function legendRow(
+  xRight: number,
+  y: number,
+  items: { tone: string; label: string; kind: string; size?: number }[],
+) {
   let x = xRight;
   let s = '';
   for (let i = items.length - 1; i >= 0; i -= 1) {
-    const it = items[i];
+    const it = items[i]!;
     const color = TONE[it.tone] ?? it.tone;
     const size = it.size ?? 9.1;
     const spacing = 0.5;
@@ -645,7 +734,21 @@ function narrowHeader() {
 /* ------------------------------------------------------------------ */
 
 /** Card with a left colour bar, mono kicker and explicit lines. */
-function infoCard(o) {
+function infoCard(
+  o: Rect & {
+    tone?: string;
+    kicker: string;
+    lines?: string[];
+    lineSize?: number;
+    lineGap?: number;
+    lineStart?: number;
+    kickerAt?: number;
+    bg?: string;
+    overlayDelay?: number;
+    ctx?: Context;
+    radius?: number;
+  },
+) {
   const {
     x,
     y,
@@ -693,7 +796,18 @@ function infoCard(o) {
 }
 
 /** Stat tile: tiny source ref, big value, label and supporting lines. */
-function statTile(o) {
+function statTile(
+  o: Rect & {
+    value: string;
+    label: string;
+    lines?: string[];
+    tone?: string;
+    ref?: string;
+    valueSize?: number;
+    labelSize?: number;
+    lineSize?: number;
+  },
+) {
   const {
     x,
     y,
@@ -844,7 +958,7 @@ const WIDE_DIM = [
 /*  Wide map (viewBox 0 0 900 600)                                     */
 /* ------------------------------------------------------------------ */
 
-function wideMap(ctx, index) {
+function wideMap(ctx: Context, index: number) {
   const { animate } = ctx;
   const hi = new Set(WIDE_ACTIVE[index]);
   const lo = new Set(WIDE_DIM[index]);
@@ -1087,8 +1201,8 @@ function wideMap(ctx, index) {
 
   // Nodes
   for (const key of Object.keys(WIDE_NODE)) {
-    const base = WIDE_NODE[key];
-    const overrides = {};
+    const base = WIDE_NODE[key as keyof typeof WIDE_NODE];
+    const overrides: { sub?: string } = {};
     if (index === 6 && key === 'enbN') overrides.sub = 'new serving cell';
     if (index === 6 && key === 'enbS') overrides.sub = 'old cell';
     s += tile({
@@ -1119,7 +1233,7 @@ function wideMap(ctx, index) {
 /*  Wide dock (viewBox 0 0 900 600, tray at y 436–588)                 */
 /* ------------------------------------------------------------------ */
 
-function wideDock(ctx, index) {
+function wideDock(ctx: Context, index: number) {
   const { animate, dur } = ctx;
   const X = 24;
   const Y = 436;
@@ -1136,7 +1250,7 @@ function wideDock(ctx, index) {
     { kicker: 'UPLINK SCHEDULING · A GRANT EVERY 1 MS', ref: 'LTE.pdf pp. 10–11' },
     { kicker: 'EVOLVED PACKET CORE · CONTROL vs USER PLANE', ref: 'LTE.pdf pp. 3–4' },
     { kicker: 'MOBILITY · X2 HANDOFF, DRX AND REUSE', ref: 'LTE.pdf pp. 9, 11–12' },
-  ][index];
+  ][index]!;
 
   let s = '';
   s += `<rect x="${X}" y="${Y + 4}" width="${W}" height="${H}" rx="16" fill="var(--text)" opacity="0.05"/>`;
@@ -1634,7 +1748,7 @@ const NARROW_DIM = [
   ['hss'],
 ];
 
-function narrowMap(ctx, index) {
+function narrowMap(ctx: Context, index: number) {
   const hi = new Set(NARROW_ACTIVE[index]);
   const lo = new Set(NARROW_DIM[index]);
   const handoff = index === 6;
@@ -1913,7 +2027,7 @@ function narrowMap(ctx, index) {
 /*  Narrow dock (viewBox 0 0 480 400, tray at y 260–394)               */
 /* ------------------------------------------------------------------ */
 
-function narrowDock(ctx, index) {
+function narrowDock(ctx: Context, index: number) {
   const { animate, dur } = ctx;
   const meta = [
     { kicker: 'EPS · TWO HALVES, ALL-IP', ref: 'LTE pp. 3–4' },
@@ -1923,7 +2037,7 @@ function narrowDock(ctx, index) {
     { kicker: 'SCHEDULING · EVERY 1 MS', ref: 'LTE pp. 10–11' },
     { kicker: 'EPC · CONTROL vs USER PLANE', ref: 'LTE pp. 3–4' },
     { kicker: 'MOBILITY · X2, DRX & REUSE', ref: 'LTE pp. 9, 11–12' },
-  ][index];
+  ][index]!;
 
   let s = '';
   s += `<rect x="10" y="264" width="460" height="134" rx="14" fill="var(--text)" opacity="0.05"/>`;
@@ -2214,7 +2328,16 @@ function narrowDock(ctx, index) {
 }
 
 /** Compact numbered sequence card used by the narrow random-access / mobility trays. */
-function seqCard(o) {
+function seqCard(
+  o: Rect & {
+    num: number;
+    tone: string;
+    kicker: string;
+    lines: string[];
+    ctx?: Context;
+    delay?: number | null;
+  },
+) {
   const { x, y, w, h, num, tone, kicker, lines, ctx, delay } = o;
   const color = TONE[tone] ?? tone;
   let s = '<g>';
@@ -2245,7 +2368,7 @@ function seqCard(o) {
 /*  Animation context                                                  */
 /* ------------------------------------------------------------------ */
 
-function makeCtx(options, index) {
+function makeCtx(options: Partial<DiagramOptions>, index: number) {
   const o = options || {};
   const m = motionState(o, 8800);
   const baseSec = m.durS * m.speed;
@@ -2257,7 +2380,7 @@ function makeCtx(options, index) {
     fallbackDurMs: m.durMs,
     explicitDuration: Number(o.duration) > 0,
     defaultBaseMs: 8800,
-    setBaseDuration: typeof o.setBaseDuration === 'function' ? o.setBaseDuration : null,
+    setBaseDuration: typeof o.setBaseDuration === 'function' ? o.setBaseDuration : undefined,
     speed: m.speed,
     progress: m.progress,
     animate: m.animate,
@@ -2322,7 +2445,7 @@ const STEPS = [
 /*  Renderer                                                           */
 /* ------------------------------------------------------------------ */
 
-function pickMode(container) {
+function pickMode(container: HTMLElement) {
   const w = container.clientWidth || 0;
   const h = container.clientHeight || 0;
   if (!w) return 'wide';
@@ -2331,8 +2454,8 @@ function pickMode(container) {
   return 'wide';
 }
 
-function draw(container, index, ctx, mode) {
-  const step = STEPS[index];
+function draw(container: HTMLElement, index: number, ctx: Context, mode: string) {
+  const step = STEPS[index]!;
   const wide = mode === 'wide';
   const view = wide ? '0 0 900 600' : '0 0 480 400';
   const label = `4G LTE infrastructure — step ${index + 1}: ${step.title}. ${step.description}`;
@@ -2353,7 +2476,7 @@ function draw(container, index, ctx, mode) {
   return ctx.animate ? syncMotion(container, ctx) : () => {};
 }
 
-function render(container, stepIndex, options = {}) {
+function render(container: HTMLElement, stepIndex: number, options: Partial<DiagramOptions> = {}) {
   if (!container || typeof container !== 'object') return () => {};
   const index = clamp(Math.round(Number(stepIndex) || 0), 0, STEPS.length - 1);
   const opts = options || {};
@@ -2361,11 +2484,11 @@ function render(container, stepIndex, options = {}) {
   let mode = pickMode(container);
   let lastDurS = 1;
   let motionCleanup = () => {};
-  let observer = null;
+  let observer: ResizeObserver | null = null;
 
   const paint = () => {
     motionCleanup();
-    const build = (duration) =>
+    const build = (duration?: number) =>
       makeCtx({ ...opts, progress, ...(duration !== undefined ? { duration } : {}) }, index);
     let ctx = build();
     motionCleanup = draw(container, index, ctx, mode);
@@ -2376,9 +2499,9 @@ function render(container, stepIndex, options = {}) {
         ctx = build(resolved);
         motionCleanup = draw(container, index, ctx, mode);
       }
-      lastDurS = ctx.durS;
+      lastDurS = ctx.D;
     } else {
-      lastDurS = ctx.durS;
+      lastDurS = ctx.D;
     }
   };
 
