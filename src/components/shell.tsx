@@ -472,9 +472,9 @@ export function Shell(props: {
           initialFocus="#search-input"
           finalFocus="#search-open"
         >
-          <div class="dialog-head">
-            <span class="search-field">
-              <Icon name="search" size={17} />
+          <div class="flex min-h-14 flex-none items-center gap-3 border-b border-line px-4 py-3">
+            <div class="flex min-w-0 flex-1 items-center gap-3 text-muted">
+              <Icon name="search" size={20} />
               <input
                 id="search-input"
                 role="combobox"
@@ -485,14 +485,15 @@ export function Shell(props: {
                 placeholder="Search lessons, steps, sources…"
                 aria-label="Search lessons and steps"
                 autocomplete="off"
+                class="min-w-0 flex-1 border-0 bg-transparent px-0 py-2 text-base text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent"
                 spellcheck={false}
               />
-            </span>
+            </div>
             <span id="search-title" class="sr-only">
               Search Networking Primers
             </span>
             <DialogClose
-              class="icon-btn sm dialog-close"
+              class="ml-auto size-8 p-0"
               id="search-close"
               type="button"
               aria-label="Close search"
@@ -501,17 +502,26 @@ export function Shell(props: {
             </DialogClose>
           </div>
           <div
-            class="search-results min-h-20 flex-1 overscroll-contain overflow-y-auto p-[7px]"
+            class="search-results min-h-20 flex-1 overscroll-contain overflow-y-auto p-2"
             id="search-results"
             role="listbox"
             aria-label="Search results"
           ></div>
-          <div class="dialog-foot">
-            <span>
-              <kbd class="kbd">↑</kbd>
-              <kbd class="kbd">↓</kbd> navigate <kbd class="kbd">↵</kbd> open
+          <div class="flex flex-none flex-wrap items-center justify-between gap-3 border-t border-line bg-panel2 px-4 py-3 text-sm text-muted">
+            <span class="inline-flex items-center gap-2">
+              <kbd class="kbd inline-flex h-6 min-w-6 items-center justify-center border border-line bg-panel px-2 text-xs font-medium text-muted">
+                ↑
+              </kbd>
+              <kbd class="kbd inline-flex h-6 min-w-6 items-center justify-center border border-line bg-panel px-2 text-xs font-medium text-muted">
+                ↓
+              </kbd>{' '}
+              navigate{' '}
+              <kbd class="kbd inline-flex h-6 min-w-6 items-center justify-center border border-line bg-panel px-2 text-xs font-medium text-muted">
+                ↵
+              </kbd>{' '}
+              open
             </span>
-            <span id="search-count"></span>
+            <span class="text-sm text-muted" id="search-count"></span>
           </div>
         </DialogContent>
       </Dialog>
@@ -526,15 +536,17 @@ export function Shell(props: {
           initialFocus="content"
           finalFocus="#shortcuts-open"
         >
-          <div class="dialog-head">
+          <div class="flex min-h-14 flex-none items-center gap-3 border-b border-line px-4 py-3">
             <div>
-              <h2 class="dialog-title" id="shortcuts-title">
+              <h2 class="m-0 text-lg font-semibold" id="shortcuts-title">
                 KEYBOARD SHORTCUTS
               </h2>
-              <p class="dialog-sub">Drive Networking Primers without leaving the keyboard</p>
+              <p class="mt-1 text-sm text-muted">
+                Drive Networking Primers without leaving the keyboard
+              </p>
             </div>
             <DialogClose
-              class="icon-btn sm dialog-close"
+              class="ml-auto size-8 p-0"
               id="shortcuts-close"
               type="button"
               aria-label="Close keyboard shortcuts"
@@ -542,17 +554,17 @@ export function Shell(props: {
               <Icon name="x" size={14} />
             </DialogClose>
           </div>
-          <div class="shortcuts-body min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4">
-            <div class="shortcut-groups mt-3 grid grid-cols-1 gap-x-[26px] gap-y-4">
+          <div class="shortcuts-body min-h-0 flex-1 overflow-y-auto p-4">
+            <div class="shortcut-groups mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <For each={shortcutGroups}>
                 {(group) => (
                   <section>
-                    <h3 class="shortcut-group-title mb-[6px] border-b border-line pb-[5px] text-[8.5px] leading-[1.3] font-bold tracking-[0.1em] text-accent uppercase">
+                    <h3 class="shortcut-group-title mb-2 border-b border-line pb-2 text-xs font-semibold text-accent uppercase">
                       {group.title}
                     </h3>
                     <For each={group.rows}>
                       {([label, keys]) => (
-                        <div class="shortcut-row flex items-center justify-between gap-3 border-b border-dotted border-b-[color-mix(in_srgb,var(--border)_64%,transparent)] py-[5px] text-[9.5px] leading-[1.45] text-muted">
+                        <div class="shortcut-row flex items-center justify-between gap-3 border-b border-line py-2 text-sm leading-6 text-muted">
                           <span>{label}</span>
                           <span class="shortcut-keys inline-flex flex-none items-center gap-1">
                             <For each={keys}>
@@ -560,7 +572,9 @@ export function Shell(props: {
                                 key === '–' || key === '/' ? (
                                   <span aria-hidden="true">{key}</span>
                                 ) : (
-                                  <kbd class="kbd">{key}</kbd>
+                                  <kbd class="kbd inline-flex h-6 min-w-6 items-center justify-center border border-line bg-panel px-2 text-xs font-medium text-muted">
+                                    {key}
+                                  </kbd>
                                 )
                               }
                             </For>
@@ -572,9 +586,12 @@ export function Shell(props: {
                 )}
               </For>
             </div>
-            <p class="shortcuts-tip mt-[13px] text-[8.5px] leading-[1.6] text-faint">
+            <p class="shortcuts-tip mt-4 text-sm leading-6 text-muted">
               Shortcuts pause while you type in a field or a dialog is open. Reduced motion is also
-              detected from your system preference on first visit. Press <kbd class="kbd">?</kbd>{' '}
+              detected from your system preference on first visit. Press{' '}
+              <kbd class="kbd inline-flex h-6 min-w-6 items-center justify-center border border-line bg-panel px-2 text-xs font-medium text-muted">
+                ?
+              </kbd>{' '}
               any time to reopen this sheet.
             </p>
           </div>
