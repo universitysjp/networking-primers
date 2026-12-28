@@ -1,5 +1,5 @@
-import { cpSync, existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, resolve, sep } from 'node:path';
+import { cpSync, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { extname, relative as pathRelative, resolve, sep } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin } from 'vite-plus';
@@ -31,7 +31,7 @@ const RAW_ROOTS: Array<{ prefix: string; dir: string }> = [
 function serveRawModules(): Plugin {
   const roots = RAW_ROOTS.map((entry) => ({
     prefix: entry.prefix,
-    root: resolve(import.meta.dirname, entry.dir),
+    root: realpathSync(resolve(import.meta.dirname, entry.dir)),
   }));
   return {
     name: 'atlas-serve-raw-modules',
@@ -61,7 +61,7 @@ function serveRawModules(): Plugin {
           res.end('Bad request');
           return;
         }
-        const filePath = resolve(match.root, relative || 'index.js');
+        let filePath = resolve(match.root, relative || 'index.js');
         const rootPrefix = match.root.endsWith(sep) ? match.root : `${match.root}${sep}`;
         if (filePath !== match.root && !filePath.startsWith(rootPrefix)) {
           res.statusCode = 403;
@@ -72,6 +72,18 @@ function serveRawModules(): Plugin {
         let target = filePath;
         try {
           if (statSync(target).isDirectory()) target = resolve(target, 'index.js');
+          target = realpathSync(target);
+          const targetRelative = pathRelative(match.root, target);
+          if (
+            targetRelative === '..' ||
+            targetRelative.startsWith(`..${sep}`) ||
+            resolve(match.root, targetRelative) !== target
+          ) {
+            res.statusCode = 403;
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            res.end('Forbidden');
+            return;
+          }
           const body = readFileSync(target);
           res.statusCode = 200;
           res.setHeader(
