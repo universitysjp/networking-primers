@@ -1,6 +1,7 @@
 import { txt, rect, circle, wire, line, pill, tag, cross } from './lib/kit.js';
 import { icon } from '../shared/icons.js';
 import { content } from './content/etherchannel.js';
+import type { DrawFlow } from './lib/animation.js';
 import { animatedLesson, station } from './lib/animation.js';
 
 /* ================================================================== */
@@ -22,19 +23,22 @@ const IC_TONE = {
   white: 'text-white',
 };
 
-const ic = (name, x, y, size = 44, tone = 'ink') =>
+type Chip = { x: number; y: number; tone?: string; size?: number; h?: number };
+type Panel = { header: string; action: string; sub: string; status: string; tone: string; statusSize?: number };
+
+const ic = (name: string, x: number, y: number, size = 44, tone: keyof typeof IC_TONE = 'ink') =>
   `<g class="${IC_TONE[tone] || IC_TONE.ink}">${icon(name, x, y, size)}</g>`;
 
-const shadow = (x, y, w, h, rx) =>
+const shadow = (x: number, y: number, w: number, h: number, rx: number) =>
   `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="${rx}" class="fill-[#0f172a]" fill-opacity="0.08"/>`;
 
-function panelBox(x, y, w, h) {
+function panelBox(x: number, y: number, w: number, h: number) {
   return (
     shadow(x, y, w, h, 18) + rect(x, y, w, h, { rx: 18, fill: 'panel', stroke: 'border', sw: 1.6 })
   );
 }
 
-function switchTile(cx, cy, name, o = {}) {
+function switchTile(cx: number, cy: number, name: string, o: { sub?: string; subTone?: string; portSide?: number; topPortTone?: string } = {}) {
   const { sub = '', subTone = 'accent', portSide = 1, topPortTone = 'accent' } = o;
   const w = 174;
   const h = 112;
@@ -51,7 +55,7 @@ function switchTile(cx, cy, name, o = {}) {
   return s;
 }
 
-function ecPanel({ header, action, sub, status, tone, statusSize = 13 }) {
+function ecPanel({ header, action, sub, status, tone, statusSize = 13 }: Panel) {
   const x = 240;
   const y = 40;
   const w = 520;
@@ -75,7 +79,7 @@ function ecPanel({ header, action, sub, status, tone, statusSize = 13 }) {
 }
 
 // Append the label chip to the flow group so arrow and label stay one target.
-function addFlow(flow, label, d, start, end, tone, chip) {
+function addFlow(flow: DrawFlow, label: string, d: string, start: number, end: number, tone: string, chip?: Chip) {
   let out = flow(label, d, start, end, tone);
   if (!chip) return out;
   const badge = pill(chip.x, chip.y, label, {
@@ -131,9 +135,9 @@ const PANELS = [
 ];
 
 export const lesson = animatedLesson(content, (i, flow) => {
-  const fl = (label, d, start, end, tone, chip) => addFlow(flow, label, d, start, end, tone, chip);
+  const fl = (label: string, d: string, start: number, end: number, tone: string, chip?: Chip) => addFlow(flow, label, d, start, end, tone, chip);
 
-  let s = ecPanel(PANELS[i]);
+  let s = ecPanel(PANELS[i]!);
 
   // Physical links behind the flows
   if (i === 3) {
