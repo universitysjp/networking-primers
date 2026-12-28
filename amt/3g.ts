@@ -659,7 +659,14 @@ const NODES: Record<string, NodeOptions> = {
 
 const LINKS: Record<
   string,
-  { a: string; b: string; tone: string; label: string; dashed?: boolean; labelAt?: number }
+  {
+    a: keyof typeof P;
+    b: keyof typeof P;
+    tone: string;
+    label: string;
+    dashed?: boolean;
+    labelAt?: number;
+  }
 > = {
   uu: { a: 'ue', b: 'nb1', tone: 'accent', label: 'Uu' },
   iub1: { a: 'nb1', b: 'rnc1', tone: 'accent', label: 'Iub' },
