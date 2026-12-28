@@ -1514,70 +1514,12 @@
   font-weight: 600;
 }
 
-.row-desc {
-  color: var(--muted);
-}
-
 /* ------------------------------------------------------------------ */
 /* Sequence view                                                       */
 /* ------------------------------------------------------------------ */
 
-.seq-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  width: 100%;
-  max-width: 840px;
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 16px 4px 6px;
-}
-
-.seq-rail {
-  display: flex;
-  align-items: flex-start;
-  gap: 0;
-  width: 100%;
-  padding: 1px 2px 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
 .seq-rail::-webkit-scrollbar {
   display: none;
-}
-
-.seq-node {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  width: 86px;
-  color: var(--faint);
-  font-size: 7.5px;
-  line-height: 1.35;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.seq-node-dot {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--diagram-border);
-  border-radius: 999px;
-  background: var(--diagram-panel);
-  color: var(--diagram-muted);
-  font-size: 8.5px;
-  font-weight: 700;
-  transition:
-    transform 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease;
 }
 
 .seq-node.is-past .seq-node-dot {
@@ -1602,14 +1544,6 @@
   color: var(--diagram-accent);
 }
 
-.seq-node-name {
-  display: -webkit-box;
-  overflow: hidden;
-  max-width: 82px;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
 .seq-link {
   flex: 1 0 18px;
   height: 26px;
@@ -1626,13 +1560,6 @@
 
 .seq-link.is-past::before {
   background: color-mix(in srgb, var(--good) 60%, var(--diagram-border));
-}
-
-.seq-wire {
-  position: relative;
-  height: 24px;
-  margin: -2px 8px -4px;
-  overflow: hidden;
 }
 
 .seq-wire::before {
@@ -1667,90 +1594,9 @@
   animation: seq-travel var(--seq-dur, 3s) linear infinite;
 }
 
-.seq-card {
-  position: relative;
-  overflow: hidden;
-  padding: 17px 19px 15px;
-  border: 1px solid var(--diagram-border);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--diagram-panel) 92%, transparent);
-  box-shadow: 0 18px 42px -32px rgba(var(--shadow), 0.45);
-}
-
-.seq-watermark {
-  position: absolute;
-  top: -14px;
-  right: 6px;
-  color: var(--diagram-accent);
-  font-size: clamp(92px, 13vw, 150px);
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.08em;
-  opacity: 0.075;
-  pointer-events: none;
-  user-select: none;
-}
-
-.seq-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  color: var(--diagram-accent);
-  font-size: 8px;
-  line-height: 1.4;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.seq-title {
-  position: relative;
-  margin: 8px 0 0;
-  color: var(--diagram-text);
-  font-size: clamp(18px, 2.2vw, 25px);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-}
-
-.seq-desc {
-  position: relative;
-  max-width: 66ch;
-  margin: 10px 0 0;
-  color: var(--diagram-text);
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-.seq-foot {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px 12px;
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--diagram-border);
-  color: var(--diagram-muted);
-  font-size: 8px;
-  line-height: 1.45;
-  letter-spacing: 0.03em;
-}
-
 .seq-foot strong {
   color: var(--diagram-text);
   font-weight: 600;
-}
-
-.seq-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--diagram-muted);
-  white-space: nowrap;
 }
 
 /* Empty state ------------------------------------------------------- */
