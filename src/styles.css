@@ -512,65 +512,6 @@
   color: var(--accent-ink);
 }
 
-.pending-strip {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-top: 1px dashed color-mix(in srgb, var(--warn) 40%, var(--border));
-  background: color-mix(in srgb, var(--warn) 5%, transparent);
-  color: var(--muted);
-  font-size: 8px;
-  line-height: 1.45;
-  letter-spacing: 0.03em;
-}
-
-.pending-strip strong {
-  color: var(--warn);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.pending-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pending-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--panel-2) 78%, transparent);
-  color: var(--muted);
-  font-size: 8.5px;
-  line-height: 1.5;
-}
-
-.pending-list code {
-  color: var(--text);
-  font-size: 8.5px;
-}
-
-.pending-state {
-  flex: none;
-  min-width: 48px;
-  color: var(--warn);
-  font-size: 7.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
 .topbar-tools {
   display: flex;
   align-items: center;
@@ -982,8 +923,7 @@
 }
 .next-topic span {
   margin-bottom: 4px;
-  font:
-    700 10px/1.4 var(--font-mono);
+  font: 700 10px/1.4 var(--font-mono);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--accent);

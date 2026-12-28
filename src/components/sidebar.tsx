@@ -8,13 +8,19 @@ export function PendingModules(props: { statuses?: Record<string, ModuleStatus> 
   const pending = Object.values(props.statuses ?? {}).filter((entry) => entry.status !== 'ready');
   return (
     <Show when={pending.length}>
-      <ul class="pending-list" aria-label="Pending AMT modules">
+      <ul
+        class="pending-list mt-[10px] flex list-none flex-col gap-[5px] p-0"
+        aria-label="Pending AMT modules"
+      >
         <For each={pending}>
           {(entry) => (
-            <li>
-              <span class="pending-state">{entry.status}</span>
+            <li class="flex items-start gap-[7px] rounded-[2px] border border-[color-mix(in_srgb,var(--border)_80%,transparent)] bg-[color-mix(in_srgb,var(--panel-2)_78%,transparent)] px-2 py-1.5 text-[8.5px] leading-[1.5] text-muted">
+              <span class="pending-state min-w-12 flex-none text-[7.5px] font-bold tracking-[0.07em] text-warn uppercase">
+                {entry.status}
+              </span>
               <span>
-                <strong>{entry.label}</strong> · <code>amt/{entry.file}</code>
+                <strong>{entry.label}</strong> ·{' '}
+                <code class="text-[8.5px] text-ink">amt/{entry.file}</code>
                 <br />
                 {entry.reason ?? 'Waiting for this module to land.'}
               </span>
@@ -194,8 +200,10 @@ export function Sidebar(props: SidebarOptions) {
         </Switch>
       </div>
       <Show when={!isDn && props.lessons.length && pending.length}>
-        <div class="pending-strip">
-          <strong>Pending</strong>
+        <div class="pending-strip flex flex-none items-center gap-[7px] border-t border-dashed border-t-[color-mix(in_srgb,var(--warn)_40%,var(--border))] bg-[color-mix(in_srgb,var(--warn)_5%,transparent)] px-3 py-[7px] text-[8px] leading-[1.45] tracking-[0.03em] text-muted">
+          <strong class="font-bold tracking-[0.07em] whitespace-nowrap text-warn uppercase">
+            Pending
+          </strong>
           <span>
             {pending.map((entry) => entry.label).join(' · ')} module
             {pending.length === 1 ? '' : 's'}
