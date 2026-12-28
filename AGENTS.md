@@ -35,29 +35,30 @@ src/                       shared shell only (state, player, views, styles, shel
   player.ts                step timer / auto-advance / progress (duration = base / speed)
   guides.ts                overview, progressive close-ups and detailed examples
   scenarios.ts             one-shot scenarios and DTP port combinations
-  ui.ts                    shell markup, sidebar, brief, timeline, sequence, dialogs
+  ui.ts                    shell mount and shared UI types
   styles.css               Tailwind entry, tokens, shell/layout/responsive/reduced-motion CSS
   maps/                    shared interactive MAP canvas (pan/zoom/camera playback) + scene graphs
                            for AMT 2G–5G and DN; map.css holds its themed styles
 amt/                       Advanced Mobile Technologies (AMT) track
-  index.js                 aggregator: validates modules, filters missing/null, reports status
-  2g.js 3g.js 4g.js 5g.js  generation lessons, each `export const lesson` (or `null`)
+  index.ts                 aggregator: validates modules, filters missing/null, reports status
+  2g.ts 3g.ts 4g.ts 5g.ts  generation lessons, each `export const lesson` (or `null`)
   guide/*.ts               typed order and close-ups for the four mobile generations
-shared/icons.js            visual primitive: `icon(name, x, y, size=40)` → centered SVG markup
-shared/motion.js           common travel time from rendered path length
+shared/icons.ts            visual primitive: `icon(name, x, y, size=40)` → centered SVG markup
+shared/motion.ts           common travel time from rendered path length
 dn/                        Distributed Networks (DN) track (owned by DN lead)
-  index.js                 exports named `lessons` array; loaded lazily as raw ESM
-  stp.js stp-variants.js vtp.js vtp-variants.js wan.js   DN lessons
+  index.ts                 exports named `lessons` array; emitted and loaded lazily as ESM
+  *.ts                     DN lessons
   guide/ content/           guided paths and interactive scenario text
-  lib/kit.js README.md     DN kit + DN source/coverage notes
+  lib/ README.md           DN kit + DN source/coverage notes
 tests/                     Vitest unit tests for player, util/normalizer, aggregator, UI markup
-vite.config.ts             Vite+ config: Tailwind, raw `/dn/*` + `/shared/*` dev serving, copy both on build
+vite.config.ts             Vite+ config for Solid, Tailwind, checks and raw modules
+build/raw-modules.ts       serves and emits browser ESM for DN and shared modules
 ```
 
 ### Lesson contracts
 
-- **AMT generation module:** `export const lesson = { id, title, subtitle, sources: string[], steps: [{ title, description, ref? }], render(container, stepIndex, options) }` or `lesson = null` while blocked. `amt/index.js` loads present modules via `import.meta.glob('./{2g,3g,4g,5g}.js')`, skips missing/null/invalid modules, adds presentation defaults (`category`, `era`, `figure`), and never throws. Pending modules are surfaced in the library, lens chips, brief and empty state.
-- **DN module:** `dn/index.js` exports named `export const lessons = [...]` with the same step/render interface. It is loaded lazily on first DN open (or search). Because DN uses non-analyzable dynamic imports to skip optional lesson files, it is kept as raw browser ESM: dev middleware serves `/dn/*` and `/shared/*` raw, and the build copies `dn/` → `dist/dn/` plus `shared/` → `dist/shared/` so imports such as `../shared/icons.js` resolve in production. AMT modules use ordinary Vite code splitting (`import.meta.glob` + per-generation chunks).
+- **AMT generation module:** `export const lesson = { id, title, subtitle, sources: string[], steps: [{ title, description, ref? }], render(container, stepIndex, options) }` or `lesson = null` while blocked. `amt/index.ts` loads present modules via `import.meta.glob('./{2g,3g,4g,5g}.ts')`, skips missing/null/invalid modules, adds presentation defaults (`category`, `era`, `figure`), and never throws. Pending modules are surfaced in the library, lens chips, brief and empty state.
+- **DN module:** `dn/index.ts` exports named `export const lessons = [...]` with the same step/render interface. It is loaded lazily on first DN open (or search). Because DN uses non-analyzable dynamic imports to skip optional lesson files, its TypeScript is transpiled to browser ESM: dev middleware serves `.js` requests from `.ts` sources, and the build emits `dn/` → `dist/dn/` plus `shared/` → `dist/shared/` so imports such as `../shared/icons.js` resolve in production. AMT modules use ordinary Vite code splitting (`import.meta.glob` + per-generation chunks).
 - **Renderer options:** `{ playing, speed, reducedMotion, duration, progress, setBaseDuration }`; `stepIndex` is zero-based. Use `travelMs` with the fitted path length in CSS pixels, report the full step time at 1× via `setBaseDuration(ms)` and use its returned duration at the current speed. Resume from the `progress` fraction on remount. Return a cleanup function; the shell calls it before replacing/clearing a diagram.
 - **Diagram tokens:** `#diagram-host` sets `--bg`, `--panel`, `--text`, `--muted`, `--border`, `--accent` (light/dark + generation accent for AMT; cobalt for DN). Lesson diagrams must consume these tokens so both themes work. Diagram area only — navigation, titles and step text belong to the shell.
 - **View modes:** `MAP` (default), `DIAGRAM` and `SEQUENCE`. MAP uses `lesson.scenes[stepIndex]` for guided lessons and `maps[lesson.id][stepIndex]` for native lessons. DIAGRAM calls `lesson.render()`; SEQUENCE uses the current lesson's step text. `V` cycles map → diagram → sequence → map.
@@ -74,5 +75,5 @@ All teaching content must be grounded **only** in actual course materials retrie
 ## Boundaries
 
 - Do not edit `dn/` from shell/tooling work; DN lead owns it.
-- Do not edit `shared/icons.js` from shell/tooling work; visual primitive owner owns it.
-- Keep `src/` shell-focused; generation lessons live in `amt/*.js` and should not depend on shell internals. GitHub Pages serves the built site from the root of `gh-pages`.
+- Do not edit `shared/icons.ts` from shell/tooling work; visual primitive owner owns it.
+- Keep `src/` shell-focused; generation lessons live in `amt/*.ts` and should not depend on shell internals. GitHub Pages serves the built site from the root of `gh-pages`.
