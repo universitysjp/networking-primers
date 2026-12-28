@@ -389,7 +389,7 @@ export function Shell(props: { brandMark: string }) {
             </Button>
           </div>
           <div
-            class="search-results"
+            class="search-results min-h-20 flex-1 overscroll-contain overflow-y-auto p-[7px]"
             id="search-results"
             role="listbox"
             aria-label="Search results"

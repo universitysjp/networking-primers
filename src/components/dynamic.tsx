@@ -170,7 +170,7 @@ export function SearchResults(props: {
     <Show
       when={props.results.length}
       fallback={
-        <div class="search-empty">
+        <div class="search-empty px-[14px] py-7 text-center text-[10px] leading-[1.7] text-muted">
           {props.query
             ? `No lessons or steps match “${props.query}”.`
             : 'Start typing to search every loaded lesson and step.'}
@@ -185,7 +185,7 @@ export function SearchResults(props: {
         {(result, i) => (
           <>
             <Show when={i() === 0 || props.results[i() - 1]?.track !== result.track}>
-              <div class="search-group-label">
+              <div class="search-group-label flex items-center justify-between gap-2 px-[7px] pt-2 pb-1 text-[7.5px] leading-[1.3] font-bold tracking-[0.1em] text-faint uppercase">
                 <span>
                   {result.track === 'amt'
                     ? 'AMT · ADVANCED MOBILE TECHNOLOGIES'
@@ -195,30 +195,34 @@ export function SearchResults(props: {
               </div>
             </Show>
             <Button
-              class={`search-item ${i() === props.activeIndex ? 'is-active' : ''}`}
+              class={`search-item flex w-full items-start gap-[9px] rounded-[2px] border border-transparent p-2 text-left ${i() === props.activeIndex ? 'is-active' : ''}`}
               type="button"
               role="option"
               aria-selected={i() === props.activeIndex ? 'true' : 'false'}
               data-result-index={i()}
             >
-              <span class="search-item-index">
+              <span class="search-item-index grid size-6 flex-none place-items-center rounded-[2px] border border-line bg-panel2 text-[8px] font-semibold text-faint">
                 <Show when={result.kind === 'step'} fallback={<Icon name="layers" size={12} />}>
                   {pad2((result.stepIndex ?? 0) + 1)}
                 </Show>
               </span>
-              <span class="search-item-body">
-                <span class="search-item-top">
+              <span class="search-item-body flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="search-item-top flex flex-wrap items-center gap-[5px]">
                   <span class="cat-badge" data-cat={result.category}>
                     {result.category}
                   </span>
-                  <span class="search-item-kind">
+                  <span class="search-item-kind text-[7.5px] leading-[1.3] tracking-[0.06em] whitespace-nowrap text-faint uppercase">
                     {result.kind === 'step'
                       ? `Step ${(result.stepIndex ?? 0) + 1} · ${result.lessonTitle}`
                       : 'Lesson'}
                   </span>
                 </span>
-                <span class="search-item-title">{result.title}</span>
-                <span class="search-item-sub">{result.subtitle}</span>
+                <span class="search-item-title text-[10px] leading-[1.4] font-bold tracking-[0.035em] text-ink">
+                  {result.title}
+                </span>
+                <span class="search-item-sub line-clamp-1 text-[9px] leading-[1.45] text-muted">
+                  {result.subtitle}
+                </span>
               </span>
               <Icon name="arrowRight" size={13} />
             </Button>
@@ -226,7 +230,7 @@ export function SearchResults(props: {
         )}
       </For>
       <Show when={props.loadingDn}>
-        <div class="search-group-label">
+        <div class="search-group-label flex items-center justify-between gap-2 px-[7px] pt-2 pb-1 text-[7.5px] leading-[1.3] font-bold tracking-[0.1em] text-faint uppercase">
           <span>DN · DISTRIBUTED NETWORKS</span>
           <span>loading…</span>
         </div>
