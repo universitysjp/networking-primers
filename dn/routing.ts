@@ -34,7 +34,11 @@ const HALF_N = { w: 52, h: 18 };
 const P = { ...R, ...N };
 const HALF = { r1: HALF_R, r2: HALF_R, r3: HALF_R, n1: HALF_N, n2: HALF_N, n3: HALF_N, n4: HALF_N };
 
-function lineOf(a, b, halfA, halfB) {
+type Point = { x: number; y: number };
+type HalfSize = { w: number; h: number };
+type NodeId = keyof typeof P;
+
+function lineOf(a: Point, b: Point, halfA: HalfSize, halfB: HalfSize) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -58,7 +62,7 @@ function lineOf(a, b, halfA, halfB) {
   };
 }
 
-function lineD(a, b, halfA, halfB, off = 0) {
+function lineD(a: Point, b: Point, halfA: HalfSize, halfB: HalfSize, off = 0) {
   const g = lineOf(a, b, halfA, halfB);
   return `M${(g.x1 + g.nx * off).toFixed(1)} ${(g.y1 + g.ny * off).toFixed(1)} L${(g.x2 + g.nx * off).toFixed(1)} ${(g.y2 + g.ny * off).toFixed(1)}`;
 }
@@ -124,17 +128,17 @@ const TBL_Y = 326;
 const TBL_W = 304;
 const TBL_H = 266;
 
-function headerStrip(i) {
-  const ph = PHASE[i];
-  const st = STATE[i];
+function headerStrip(i: number) {
+  const ph = PHASE[i]!;
+  const st = STATE[i]!;
   let s = `<rect x="26" y="25" width="952" height="58" rx="16" class="fill-[#0f172a]" fill-opacity="0.06"/>`;
   s += rect(24, 20, 952, 58, { rx: 16, fill: 'panel', stroke: 'border', sw: 1.5 });
   s += pill(42, 49, ph.label, { tone: ph.tone, size: 15, h: 31, anchor: 'start' });
   let cx = 204;
   for (let r = 0; r < 3; r++) {
-    const changed = i === 3 ? false : i === 0 ? true : st.fresh[r].length > 0;
+    const changed = i === 3 ? false : i === 0 ? true : st.fresh[r]!.length > 0;
     const tone = i === 3 ? 'green' : changed ? 'blue' : 'slate';
-    s += pill(cx, 49, `${ROUTERS[r].name} · ${st.counts[r]} routes`, {
+    s += pill(cx, 49, `${ROUTERS[r]!.name} · ${st.counts[r]} routes`, {
       tone,
       size: 13,
       h: 28,
@@ -146,14 +150,14 @@ function headerStrip(i) {
   return s;
 }
 
-function routerStation(id, name) {
+function routerStation(id: keyof typeof R, name: string) {
   const p = R[id];
   let s = routerIcon(p.x, p.y, { w: 96, tone: 'ink' });
   s += txt(p.x, p.y + 64, name, { size: 21, weight: 700 });
   return station(id, s);
 }
 
-function networkStation(id, label) {
+function networkStation(id: keyof typeof N, label: string) {
   const p = N[id];
   let s = `<rect x="${p.x - 51}" y="${p.y - 15}" width="104" height="36" rx="18" class="fill-[#0f172a]" fill-opacity="0.06"/>`;
   s += rect(p.x - 52, p.y - 18, 104, 36, {
@@ -181,15 +185,15 @@ function interfaceLabels() {
     .join('');
 }
 
-function tablePanel(i, rIdx) {
-  const x = TBL_X[rIdx];
+function tablePanel(i: number, rIdx: number) {
+  const x = TBL_X[rIdx]!;
   const y = TBL_Y;
   const w = TBL_W;
   const h = TBL_H;
-  const info = ROUTERS[rIdx];
-  const st = STATE[i];
-  const count = st.counts[rIdx];
-  const fresh = st.fresh[rIdx];
+  const info = ROUTERS[rIdx]!;
+  const st = STATE[i]!;
+  const count = st.counts[rIdx]!;
+  const fresh = st.fresh[rIdx]!;
   const tone = i === 3 ? 'green' : i === 0 || fresh.length > 0 ? 'blue' : 'slate';
   let s = `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="16" class="fill-[#0f172a]" fill-opacity="0.07"/>`;
   s += rect(x, y, w, h, { rx: 16, fill: 'panel', stroke: 'border', sw: 1.6 });
@@ -233,7 +237,7 @@ function tablePanel(i, rIdx) {
   const rowH = 44;
   for (let r = 0; r < 4; r++) {
     const ry = top + r * rowH;
-    const row = info.rows[r];
+    const row = info.rows[r]!;
     const visible = r < count;
     const isNew = fresh.includes(r);
     if (isNew) {
@@ -290,7 +294,7 @@ function splitHorizonPanel() {
   for (const [net, intf, y] of [
     ['10.1.0.0', 'S0/0/0', 273],
     ['10.4.0.0', 'S0/0/1', 296],
-  ]) {
+  ] as const) {
     s += txt(408, y, net, { size: 13, tone: 'ink', weight: 700, mono: true, anchor: 'start' });
     s += wire(`M478 ${y - 5} L506 ${y - 5}`, { tone: 'rose', w: 2, dash: '4 4', arrow: true });
     s += cross(492, y - 5, 8);
@@ -304,7 +308,7 @@ function splitHorizonPanel() {
 /* ------------------------------------------------------------------ */
 
 export const lesson = animatedLesson(content, (i, flow) => {
-  const hop = (label, from, to, start, end, tone = 'teal', off = 0) =>
+  const hop = (label: string, from: NodeId, to: NodeId, start: number, end: number, tone = 'teal', off = 0) =>
     flow(label, lineD(P[from], P[to], HALF[from], HALF[to], off), start, end, tone);
 
   let s = headerStrip(i);
@@ -317,7 +321,7 @@ export const lesson = animatedLesson(content, (i, flow) => {
     ['r2', 'n3'],
     ['r3', 'n3'],
     ['r3', 'n4'],
-  ]) {
+  ] as const) {
     s += wire(lineD(P[a], P[b], HALF[a], HALF[b]), { tone: 'ink', w: 2.4, op: 0.42 });
   }
 
