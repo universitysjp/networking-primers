@@ -635,16 +635,6 @@
   display: inline-flex;
 }
 
-.lesson-item {
-  margin-top: 4px;
-  border: 1px solid transparent;
-  border-bottom-color: color-mix(in srgb, var(--border) 58%, transparent);
-  border-radius: 2px;
-  transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease;
-}
-
 .lesson-item.is-active {
   margin-bottom: 7px;
   border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
@@ -653,97 +643,21 @@
   box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
-.lesson-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 9px 8px 9px 8px;
-  text-align: left;
-  border-radius: 2px;
-}
-
 .lesson-row:hover {
   background: color-mix(in srgb, var(--accent) 4%, transparent);
-}
-
-.lesson-index {
-  flex: none;
-  width: 17px;
-  padding-top: 2px;
-  color: var(--faint);
-  font-size: 9px;
-  line-height: 1.3;
-  font-weight: 600;
-  letter-spacing: 0.03em;
 }
 
 .lesson-item.is-active .lesson-index {
   color: var(--accent);
 }
 
-.lesson-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.lesson-count {
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.lesson-title {
-  color: var(--text);
-  font-size: 12px;
-  line-height: 1.35;
-  font-weight: 700;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-  transition: color 0.14s ease;
-}
-
 .lesson-item.is-active .lesson-title {
   color: var(--accent);
-}
-
-.lesson-chev {
-  flex: none;
-  color: var(--muted);
-  transition:
-    transform 0.18s ease,
-    color 0.18s ease;
 }
 
 .lesson-row[aria-expanded='true'] .lesson-chev {
   color: var(--accent);
   transform: rotate(180deg);
-}
-
-.step-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 0 8px 8px 33px;
-  padding: 2px 0 2px 0;
-  border-left: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
-  list-style: none;
-}
-
-.step-section {
-  margin: 9px 0 4px 17px;
-  color: var(--accent);
-  font-size: 10px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  font-weight: 700;
 }
 
 .step-link:hover {

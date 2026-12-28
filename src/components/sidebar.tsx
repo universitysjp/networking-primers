@@ -76,29 +76,44 @@ export function Sidebar(props: SidebarOptions) {
                 const expanded = active && !props.collapsed;
                 return (
                   <article
-                    class={`lesson-item ${active ? 'is-active' : ''}`}
+                    class={`lesson-item mt-1 rounded-[2px] border border-transparent border-b-[color-mix(in_srgb,var(--border)_58%,transparent)] transition-colors duration-[160ms] ${active ? 'is-active' : ''}`}
                     data-lesson-item={lesson.id}
                     role="listitem"
                   >
                     <Button
-                      class="lesson-row"
+                      class="lesson-row flex w-full items-center gap-[9px] rounded-[2px] px-2 py-[9px] text-left"
                       type="button"
                       data-lesson-id={lesson.id}
                       aria-expanded={expanded ? 'true' : 'false'}
                       aria-controls={expanded ? `steps-${lesson.id}` : undefined}
                       aria-current={active ? 'true' : undefined}
                     >
-                      <span class="lesson-index" aria-hidden="true">
+                      <span
+                        class="lesson-index w-[17px] flex-none pt-0.5 text-[9px] leading-[1.3] font-semibold tracking-[0.03em] text-faint"
+                        aria-hidden="true"
+                      >
                         {pad2(index() + 1)}
                       </span>
-                      <span class="lesson-main">
-                        <span class="lesson-title">{lesson.title}</span>
-                        <span class="lesson-count">{lesson.steps.length} steps</span>
+                      <span class="lesson-main flex min-w-0 flex-1 flex-col gap-[3px]">
+                        <span class="lesson-title text-[12px] leading-[1.35] font-bold tracking-[0.055em] text-ink uppercase transition-colors">
+                          {lesson.title}
+                        </span>
+                        <span class="lesson-count text-[9px] leading-[1.2] font-semibold tracking-[0.08em] whitespace-nowrap text-muted uppercase">
+                          {lesson.steps.length} steps
+                        </span>
                       </span>
-                      <Icon class="lesson-chev" hidden name="chevronDown" size={13} />
+                      <Icon
+                        class="lesson-chev flex-none text-muted transition-[transform,color] duration-[180ms]"
+                        hidden
+                        name="chevronDown"
+                        size={13}
+                      />
                     </Button>
                     <Show when={expanded}>
-                      <ol class="step-list" id={`steps-${lesson.id}`}>
+                      <ol
+                        class="step-list mt-0 mr-2 mb-2 ml-[33px] flex list-none flex-col gap-px border-l border-l-[color-mix(in_srgb,var(--accent)_30%,var(--border))] py-0.5"
+                        id={`steps-${lesson.id}`}
+                      >
                         <For each={lesson.steps}>
                           {(step, i) => (
                             <li>
@@ -107,7 +122,9 @@ export function Sidebar(props: SidebarOptions) {
                                   step.section && step.section !== lesson.steps[i() - 1]?.section
                                 }
                               >
-                                <div class="step-section">{step.section}</div>
+                                <div class="step-section mt-[9px] mb-1 ml-[17px] text-[10px] font-bold tracking-[0.09em] text-accent uppercase">
+                                  {step.section}
+                                </div>
                               </Show>
                               <Button
                                 class={`step-link relative -ml-px flex w-[calc(100%+1px)] items-start gap-2 rounded-[2px] pt-[5px] pr-[5px] pb-[6px] text-left ${i() === props.stepIndex ? 'is-current' : i() < props.stepIndex ? 'is-past' : ''}`}
