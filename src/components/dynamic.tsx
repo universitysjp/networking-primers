@@ -20,7 +20,10 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
   if (!lesson)
     return (
       <tr>
-        <td class="timeline-empty" colspan="5">
+        <td
+          class="timeline-empty grid min-h-24 place-items-center p-4 text-center text-[9px] tracking-[0.05em] text-faint uppercase"
+          colspan="5"
+        >
           No steps to show
         </td>
       </tr>
@@ -40,7 +43,7 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
           <tr class={`timeline-row ${state}`} data-step={i}>
             <td class="col-num">
               <Button
-                class="row-jump"
+                class="row-jump grid size-5 place-items-center rounded-full border border-strong bg-panel text-[8px] leading-none font-bold text-muted transition-colors"
                 type="button"
                 data-step={i}
                 aria-current={i === props.stepIndex ? 'step' : undefined}
@@ -50,22 +53,25 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
               </Button>
             </td>
             <td class="col-stage">
-              <div class="row-title" title={step.title}>
+              <div
+                class="row-title overflow-hidden text-ellipsis text-[8.5px] font-bold tracking-[0.055em] text-ink uppercase"
+                title={step.title}
+              >
                 {step.title}
               </div>
             </td>
             <td>
-              <div class="row-desc" title={step.description}>
+              <div class="row-desc text-muted" title={step.description}>
                 {step.description}
               </div>
             </td>
             <td class="col-ref">
-              <div class="row-ref" title={ref}>
+              <div class="row-ref text-[8.5px] text-muted" title={ref}>
                 {ref}
               </div>
             </td>
             <td class="col-time">
-              <span class="row-time">{duration}</span>
+              <span class="row-time text-[8.5px] tabular-nums text-muted">{duration}</span>
             </td>
           </tr>
         );
