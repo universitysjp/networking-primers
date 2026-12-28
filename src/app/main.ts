@@ -89,7 +89,7 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
 }
 
 const views = createViewHost();
-const renderView = views.mount;
+const renderView: typeof views.mount = (element, view) => views.mount(element, view);
 
 const shell = byId('shell');
 const sidebar = byId('sidebar');
