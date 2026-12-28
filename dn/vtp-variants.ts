@@ -1,3 +1,4 @@
+import type { MotionApi, Scene } from './lib/kit.js';
 /**
  * Distributed Networks (IIN3502) — VTP variants: versions, modes and their interactions.
  *
@@ -30,7 +31,7 @@ import { icon } from '../shared/icons.js';
 /* ------------------------------------------------------------------ */
 
 /* Solid chip fills that keep white text legible in both themes. */
-const SOLID = {
+const SOLID: Record<string, string> = {
   accent: 'blue',
   teal: 'teal',
   amber: 'amber',
@@ -42,7 +43,7 @@ const SOLID = {
 };
 
 /* Adaptive tone colours: fixed hue mixed toward the theme's ink colour. */
-const ACC = {
+const ACC: Record<string, string> = {
   accent: 'var(--accent, #2563eb)',
   teal: 'color-mix(in srgb, #0d9488 72%, var(--text, #0f172a))',
   amber: 'color-mix(in srgb, #d97706 78%, var(--text, #0f172a))',
@@ -54,7 +55,7 @@ const ACC = {
 };
 
 /* Raw hues for translucent highlight bars. */
-const HL = {
+const HL: Record<string, string> = {
   accent: 'var(--accent, #2563eb)',
   teal: '#0d9488',
   amber: '#d97706',
@@ -65,7 +66,9 @@ const HL = {
 };
 
 /* Text in an adaptive tone (overrides the utility fill with an inline style). */
-function ct(x, y, s, tone, o = {}) {
+type Options = { size?: number; weight?: number; anchor?: string; cap?: boolean; mono?: boolean; lh?: number; ref?: string; dy?: number; rx?: number; header?: number; titleSize?: number; glyph?: string; tone?: string; r?: number; iconSize?: number; role?: string; sub?: string; halo?: boolean; nameSize?: number; roleSize?: number; subSize?: number; roleTone?: string | null; showName?: boolean; dim?: boolean; valueTone?: string; h?: number; strong?: boolean; note?: string; mark?: string | null; idW?: number; chipW?: number; id?: string; w?: number; badge?: string; badgeW?: number; compact?: boolean };
+
+function ct(x: number, y: number, s: string, tone: string, o: Options = {}) {
   return txt(x, y, s, { ...o, tone: 'ink' }).replace(
     'class="',
     `style="fill:${ACC[tone] || ACC.accent}" class="`,
@@ -73,14 +76,14 @@ function ct(x, y, s, tone, o = {}) {
 }
 
 /* Top-left eyebrow label inside the canvas. */
-const kicker = (s, tone = 'accent') =>
+const kicker = (s: string, tone = 'accent') =>
   ct(34, 46, s, tone, { size: 12, weight: 700, anchor: 'start', cap: true });
 
 /* Footer takeaway line. */
-const footer = (s) => txt(500, 604, s, { size: 13, tone: 'muted', weight: 600 });
+const footer = (s: string) => txt(500, 604, s, { size: 13, tone: 'muted', weight: 600 });
 
 /* Card frame with a small colour tick and title (no body). */
-function frameCard(x, y, w, h, title, tone = 'accent', ref = '') {
+function frameCard(x: number, y: number, w: number, h: number, title: string, tone = 'accent', ref = '') {
   let s = `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="14" class="fill-[#0f172a]" fill-opacity="0.06"/>`;
   s += rect(x, y, w, h, { rx: 14, fill: 'panel', stroke: 'border', sw: 1.5 });
   s += rect(x, y + 13, 4, 20, { rx: 2, fill: tone, stroke: 'none' });
@@ -90,7 +93,7 @@ function frameCard(x, y, w, h, title, tone = 'accent', ref = '') {
 }
 
 /* Card frame with body lines (left aligned, ink). */
-function noteCard(x, y, w, h, title, tone, body, o = {}) {
+function noteCard(x: number, y: number, w: number, h: number, title: string, tone: string, body: string[], o: Options = {}) {
   const { size = 13, lh = 19, ref = '', dy = 50 } = o;
   let s = frameCard(x, y, w, h, title, tone, ref);
   if (body && body.length) {
@@ -100,7 +103,7 @@ function noteCard(x, y, w, h, title, tone, body, o = {}) {
 }
 
 /* Panel with a solid header strip (white title, readable in both themes). */
-function panel(x, y, w, h, title, tone = 'accent', o = {}) {
+function panel(x: number, y: number, w: number, h: number, title: string, tone = 'accent', o: Options = {}) {
   const { rx = 16, header = 34, titleSize = 12 } = o;
   const solid = SOLID[tone] || 'slate';
   let s = `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="${rx}" class="fill-[#0f172a]" fill-opacity="0.07"/>`;
@@ -119,7 +122,7 @@ function panel(x, y, w, h, title, tone = 'accent', o = {}) {
 }
 
 /* Tinted takeaway strip along the bottom of a scene. */
-function strip(x, y, w, h, title, tone, body, o = {}) {
+function strip(x: number, y: number, w: number, h: number, title: string, tone: string, body: string[], o: Options = {}) {
   const { size = 12, lh = 18 } = o;
   let s = rect(x, y, w, h, { rx: 14, fill: tone, stroke: tone, sw: 1.3, fo: 0.08 });
   s += rect(x, y + 12, 4, h - 24, { rx: 2, fill: tone, stroke: 'none' });
@@ -131,11 +134,11 @@ function strip(x, y, w, h, title, tone, body, o = {}) {
 }
 
 /* Solid pill anchored at its left edge. */
-const pillL = (x, y, label, tone = 'accent', size = 12, h = 26) =>
+const pillL = (x: number, y: number, label: string, tone = 'accent', size = 12, h = 26) =>
   pill(x, y, label, { tone: SOLID[tone] || 'slate', size, h, anchor: 'start' });
 
 /* Device node: circular plate with a shared icon, name, role and sub-line. */
-function device(x, y, name, o = {}) {
+function device(x: number, y: number, name: string, o: Options = {}) {
   const {
     glyph = 'switch',
     tone = 'accent',
@@ -180,7 +183,7 @@ function device(x, y, name, o = {}) {
 }
 
 /* Terminal frame (dark in both themes). */
-function termFrame(x, y, w, h, title, rightNote = '') {
+function termFrame(x: number, y: number, w: number, h: number, title: string, rightNote = '') {
   let s = `<rect x="${x + 2}" y="${y + 5}" width="${w}" height="${h}" rx="16" class="fill-[#0f172a]" fill-opacity="0.14"/>`;
   s += rect(x, y, w, h, { rx: 16, fill: 'navy', stroke: 'none' });
   s += `<path d="M${x + 16} ${y} H${x + w - 16} A16 16 0 0 1 ${x + w} ${y + 16} V${y + 36} H${x} V${y + 16} A16 16 0 0 1 ${x + 16} ${y} Z" class="fill-[#1e293b]"/>`;
@@ -191,7 +194,7 @@ function termFrame(x, y, w, h, title, rightNote = '') {
 }
 
 /* One `show vtp status` row inside a dark terminal, with optional highlight. */
-function statusRow(x, y, w, label, value, o = {}) {
+function statusRow(x: number, y: number, w: number, label: string, value: string, o: Omit<Options, 'tone'> & { tone?: string | null } = {}) {
   const { tone = null, valueTone = 'chalk', h = 32, size = 14, strong = false } = o;
   let s = '';
   if (tone) {
@@ -214,7 +217,7 @@ function statusRow(x, y, w, label, value, o = {}) {
 }
 
 /* Key/value row inside a light panel. */
-function kvRow(x, y, w, label, value, o = {}) {
+function kvRow(x: number, y: number, w: number, label: string, value: string, o: Omit<Options, 'tone'> & { tone?: string | null } = {}) {
   const { tone = null, h = 26, size = 12, valueTone = 'ink' } = o;
   let s = '';
   if (tone) {
@@ -235,7 +238,7 @@ function kvRow(x, y, w, label, value, o = {}) {
 }
 
 /* VLAN table row. */
-function vlanRow(x, y, w, id, name, tone, o = {}) {
+function vlanRow(x: number, y: number, w: number, id: string, name: string, tone: string, o: Options = {}) {
   const { h = 40, note = '', mark = null, idW = 82 } = o;
   let s = rect(x, y, w, h, { rx: 10, fill: 'bg', stroke: 'border', sw: 1.2 });
   s += rect(x, y + 5, 4, h - 10, { rx: 2, fill: tone === 'slate' ? 'slate' : tone, stroke: 'none' });
@@ -250,7 +253,7 @@ function vlanRow(x, y, w, id, name, tone, o = {}) {
 }
 
 /* Memory module: IC chip silhouette plus two short caption lines. */
-function memBlock(x, y, w, h, label, tone, body, o = {}) {
+function memBlock(x: number, y: number, w: number, h: number, label: string, tone: string, body: string[], o: Options = {}) {
   const { chipW = 78, size = 12 } = o;
   const c = ACC[tone];
   const cy = y + h / 2;
@@ -272,22 +275,22 @@ function memBlock(x, y, w, h, label, tone, body, o = {}) {
 }
 
 /* Small lock glyph (own drawing, uses currentColor). */
-function lockGlyph(x, y, tone = 'teal', s = 1) {
+function lockGlyph(x: number, y: number, tone = 'teal', s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})" style="color:${ACC[tone]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-2" width="16" height="12" rx="2.5"/><path d="M-5 -2V-5a5 5 0 0 1 10 0v3"/><circle cx="0" cy="4" r="1.7" fill="currentColor" stroke="none"/></g>`;
 }
 
 /* Green tick used in rows and checklists (solid fill + white stroke in both themes). */
-function checkMark(cx, cy, r = 9) {
+function checkMark(cx: number, cy: number, r = 9) {
   return `<g><circle cx="${cx}" cy="${cy}" r="${r}" class="${CHIP.green}"/><path d="M${cx - r * 0.45} ${cy + r * 0.02} L${cx - r * 0.1} ${cy + r * 0.36} L${cx + r * 0.48} ${cy - r * 0.32}" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 
 /* VTP advertisement chip, authored at its resting point and moved via CSS transforms. */
-function adChip(x, y, title, sub, tone, o = {}) {
+function adChip(x: number, y: number, title: string, sub: string, tone: string, o: Options = {}) {
   const { id = '', w = 214, h = 44, badge = 'VTP', badgeW = 36, compact = false } = o;
   const tx = -w / 2 + badgeW + (compact ? 13 : 17);
   let g = `<rect x="${-w / 2 + 1}" y="${-h / 2 + 4}" width="${w}" height="${h}" rx="12" class="fill-[#0f172a]" fill-opacity="0.13"/>`;
   g += rect(-w / 2, -h / 2, w, h, { rx: 12, fill: 'panel', stroke: tone, sw: 2 });
-  g += `<rect x="${-w / 2 + 7}" y="${-h / 2 + 8}" width="${badgeW}" height="${h - 16}" rx="6" class="${CHIP[SOLID[tone]]}"/>`;
+  g += `<rect x="${-w / 2 + 7}" y="${-h / 2 + 8}" width="${badgeW}" height="${h - 16}" rx="6" class="${CHIP[SOLID[tone]!]}"/>`;
   g += txt(-w / 2 + 7 + badgeW / 2, 3.5, badge, { size: 10, tone: 'white', weight: 700 });
   g += txt(tx, -2, title, { size: compact ? 10 : 11, tone: 'ink', weight: 700, anchor: 'start' });
   g += txt(tx, 13, sub, { size: 11, tone: 'muted', weight: 600, anchor: 'start' });
@@ -295,19 +298,19 @@ function adChip(x, y, title, sub, tone, o = {}) {
 }
 
 /* Moving dashed flow overlay. */
-const flowLine = (d, tone, id, dash = '2 16', w = 4) =>
+const flowLine = (d: string, tone: string, id: string, dash = '2 16', w = 4) =>
   wire(d, { tone, w, dash, data: `data-flow="${id}"` }).replace(
     'stroke-linecap="round"',
     'stroke-linecap="round" stroke-dashoffset="0"',
   );
 
 /* Move a chip along a hidden path during [t0, t1]. */
-function travel(a, pathSel, chipSel, p, t0, t1) {
+function travel(a: MotionApi, pathSel: string, chipSel: string, p: number, t0: number, t1: number) {
   const t = a.paced(pathSel, p, { start: t0 });
   a.along(pathSel, chipSel, t, { opacity: p < t0 ? 0 : 1 });
 }
 
-function fitTravel(a, specs) {
+function fitTravel(a: MotionApi, specs: [string, number, number][]) {
   let need = a.baseDuration();
   for (const [pathSel, t0, t1] of specs) {
     const travelMs = a.travelTime(pathSel);
@@ -320,7 +323,7 @@ function fitTravel(a, specs) {
 /*  Step 1 — versions vs modes                                         */
 /* ------------------------------------------------------------------ */
 
-function s1() {
+function s1(): Scene {
   const tx = 34;
   const ty = 76;
   const tw = 600;
@@ -375,7 +378,7 @@ function s1() {
   /* Mode card */
   let mode = frameCard(656, 250, 310, 190, 'VTP MODE', 'amber', 'p.12–14');
   mode += txt(674, 298, 'Operating role — one of three', { size: 13, tone: 'muted', weight: 600, anchor: 'start' });
-  const mRows = [
+  const mRows: [string, string, string][] = [
     ['Server', 'accent', 'manages domain VLANs'],
     ['Client', 'teal', 'applies; cannot edit'],
     ['Transparent', 'amber', 'forwards; local only'],
@@ -399,7 +402,7 @@ function s1() {
   cmp += txt(966 - 14, 476, 'show vtp status', { size: 11, tone: 'muted', weight: 600, anchor: 'end', mono: true });
   cmp += wire('M 344 488 L 344 566', { tone: 'border', w: 1.4 });
   cmp += wire('M 648 488 L 648 566', { tone: 'border', w: 1.4 });
-  const miniCol = (x, w, label, modeVal, modeTone, vlans) => {
+  const miniCol = (x: number, w: number, label: string, modeVal: string, modeTone: string, vlans: string) => {
     let s = txt(x, 498, label, { size: 11, tone: 'muted', weight: 700, anchor: 'start', cap: true });
     s += txt(x, 522, 'Operating Mode', { size: 12, tone: 'muted', weight: 600, anchor: 'start' });
     s += ct(x + w, 522, modeVal, modeTone, { size: 13, weight: 700, anchor: 'end', mono: true });
@@ -436,7 +439,7 @@ function s1() {
 /*  Step 2 — VTP vs VLAN tagging                                       */
 /* ------------------------------------------------------------------ */
 
-function s2() {
+function s2(): Scene {
   const adLane = 'M 176 168 L 824 168';
   const frLane = 'M 176 366 L 824 366';
   const svg = `
@@ -522,7 +525,7 @@ function s2() {
 /*  Step 3 — server mode                                               */
 /* ------------------------------------------------------------------ */
 
-function s3() {
+function s3(): Scene {
   const dbX = 380;
   const rowX = 396;
   const rowW = 284;
@@ -644,7 +647,7 @@ function s3() {
 /*  Step 4 — client mode                                               */
 /* ------------------------------------------------------------------ */
 
-function s4() {
+function s4(): Scene {
   const rowX = 396;
   const rowW = 284;
   const rows = [
@@ -677,7 +680,7 @@ function s4() {
   });
 
   let stat = panel(712, 76, 254, 300, 'S2# show vtp status', 'teal');
-  const sRows = [
+  const sRows: [string, string, string | null][] = [
     ['VTP Version capable', '1 to 3', 'sky'],
     ['VTP Version running', '1', 'sky'],
     ['VTP Domain Name', 'CCNA', null],
@@ -769,12 +772,12 @@ function s4() {
 const ARC = 'M 232 178 Q 500 48 768 178';
 /* Exact sub-arc of ARC from t=0.08 to t=0.78; ends at the chip resting point. */
 const ARC_MOVE = 'M 274.88 158.86 Q 462.5 82.42 650.12 133.38';
-const ARC_REST = [650.12, 133.38];
+const ARC_REST = [650.12, 133.38] as const;
 
-function s5() {
+function s5(): Scene {
   let db1 = panel(34, 310, 288, 172, 'S1 · SERVER · CCNA', 'accent');
   ['10', '20', '30'].forEach((id, i) => {
-    db1 += vlanRow(48, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i], 'accent', { h: 32, idW: 60 });
+    db1 += vlanRow(48, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i]!, 'accent', { h: 32, idW: 60 });
   });
 
   let db2 = panel(356, 310, 288, 172, 'S3 · TRANSPARENT · LOCAL', 'amber');
@@ -785,7 +788,7 @@ function s5() {
 
   let db3 = panel(678, 310, 288, 172, 'S2 · CLIENT · CCNA', 'teal');
   ['10', '20', '30'].forEach((id, i) => {
-    const row = vlanRow(692, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i], 'teal', { h: 32, idW: 60, mark: 'check' });
+    const row = vlanRow(692, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i]!, 'teal', { h: 32, idW: 60, mark: 'check' });
     db3 += at(row, 0.66 + i * 0.08, { to: 0.74 + i * 0.08, rise: true });
   });
 
@@ -849,7 +852,7 @@ function s5() {
 /*  Step 6 — domain/password gate and advertisement types              */
 /* ------------------------------------------------------------------ */
 
-function s6() {
+function s6(): Scene {
   const l1 = 'M 156 120 L 508 120';
   const l2 = 'M 508 176 L 156 176';
   const l3 = 'M 156 232 L 508 232';
@@ -867,14 +870,14 @@ function s6() {
 
   let synced = panel(338, 318, 300, 172, 'S2 · AFTER SYNC', 'teal');
   ['10', '20', '30'].forEach((id, i) => {
-    const row = vlanRow(354, 356 + i * 34, 268, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i], 'teal', { h: 30, idW: 56, mark: 'check' });
+    const row = vlanRow(354, 356 + i * 34, 268, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i]!, 'teal', { h: 30, idW: 56, mark: 'check' });
     synced += at(row, 0.74 + i * 0.06, { to: 0.8 + i * 0.06, rise: true });
   });
   synced += txt(354, 474, '8 existing VLANs · revision 6', { size: 12, tone: 'muted', weight: 600, anchor: 'start' });
   synced += txt(630, 474, 'p.22', { size: 12, tone: 'muted', weight: 600, anchor: 'end' });
 
   let types = frameCard(654, 76, 312, 208, 'THREE ADVERTISEMENT TYPES', 'accent', 'p.15');
-  const typeRows = [
+  const typeRows: [string, string, string[], number][] = [
     ['SUMMARY', 'accent', ['domain name + configuration', 'revision number'], 136],
     ['REQUEST', 'amber', ['sent when the summary has a', 'higher revision than current'], 188],
     ['SUBSET', 'teal', ['VLAN information including', 'any changes'], 240],
@@ -967,10 +970,10 @@ function s6() {
 /*  Step 7 — transparent in the middle                                 */
 /* ------------------------------------------------------------------ */
 
-function s7() {
+function s7(): Scene {
   let db1 = panel(34, 310, 288, 172, 'S1 · SERVER · CCNA', 'accent');
   ['10', '20', '30'].forEach((id, i) => {
-    db1 += vlanRow(48, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i], 'accent', { h: 32, idW: 60 });
+    db1 += vlanRow(48, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i]!, 'accent', { h: 32, idW: 60 });
   });
 
   let db2 = panel(356, 310, 288, 172, 'S3 · TRANSPARENT · LOCAL', 'amber');
@@ -981,7 +984,7 @@ function s7() {
 
   let db3 = panel(678, 310, 288, 172, 'S2 · CLIENT · CCNA', 'teal');
   ['10', '20', '30'].forEach((id, i) => {
-    const row = vlanRow(692, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i], 'teal', { h: 32, idW: 60, mark: 'check' });
+    const row = vlanRow(692, 354 + i * 36, 260, id, ['SALES', 'MARKETING', 'ACCOUNTING'][i]!, 'teal', { h: 32, idW: 60, mark: 'check' });
     db3 += at(row, 0.64 + i * 0.08, { to: 0.72 + i * 0.08, rise: true });
   });
 
@@ -1048,8 +1051,8 @@ function s7() {
 /*  Step 8 — restart persistence and the versions × modes rule         */
 /* ------------------------------------------------------------------ */
 
-function s8() {
-  const cols = [
+function s8(): Scene {
+  const cols: { x: number; tone: string; title: string; role: string; sub: string; mem: string; lines: string[]; rows: [string, string, string, string | null][]; note: string; id?: string }[] = [
     {
       x: 34,
       tone: 'accent',
