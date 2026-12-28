@@ -1,13 +1,9 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Match, Show, Switch } from 'solid-js';
-import { icon } from '../icons';
+import { Icon } from './icon';
 import type { OverviewOptions } from '../ui';
 import { factsFor, formatStepLabel } from '../util';
 import { PendingModules } from './sidebar';
-
-function Icon(props: { name: string; size: number }) {
-  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
-}
 
 export function Overview(props: OverviewOptions) {
   const pending = Object.values(props.moduleStatuses ?? {}).some(

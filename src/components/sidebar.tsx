@@ -1,6 +1,6 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Show, Switch, Match } from 'solid-js';
-import { icon } from '../icons';
+import { Icon } from './icon';
 import type { ModuleStatus, SidebarOptions } from '../ui';
 import { pad2 } from '../util';
 
@@ -51,7 +51,7 @@ export function Sidebar(props: SidebarOptions) {
               type="button"
               aria-label="Close lesson library"
             >
-              <span class="inline-flex" innerHTML={icon('x', 13)} />
+              <Icon name="x" size={13} />
             </Button>
           </div>
         </div>
@@ -95,11 +95,7 @@ export function Sidebar(props: SidebarOptions) {
                         <span class="lesson-title">{lesson.title}</span>
                         <span class="lesson-count">{lesson.steps.length} steps</span>
                       </span>
-                      <span
-                        class="lesson-chev"
-                        aria-hidden="true"
-                        innerHTML={icon('chevronDown', 13)}
-                      />
+                      <Icon class="lesson-chev" hidden name="chevronDown" size={13} />
                     </Button>
                     <Show when={expanded}>
                       <ol class="step-list" id={`steps-${lesson.id}`}>

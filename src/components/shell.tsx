@@ -1,11 +1,7 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For } from 'solid-js';
 import { Header } from './header';
-import { icon } from '../icons';
-
-function Icon(props: { name: string; size: number }) {
-  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
-}
+import { Icon } from './icon';
 
 const shortcutGroups: Array<{ title: string; rows: Array<[string, string[]]> }> = [
   {

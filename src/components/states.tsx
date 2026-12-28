@@ -1,13 +1,10 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
-import { icon } from '../icons';
+import { Icon } from './icon';
 import type { SidebarOptions } from '../ui';
 import { computeStepDuration, formatSpeed, SPEED_OPTIONS } from '../util';
 import { PendingModules } from './sidebar';
 
-function Icon(props: { name: string; size: number }) {
-  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
-}
 export function SpeedMenu(props: { currentSpeed: number; baseMs: number }) {
   return (
     <For each={SPEED_OPTIONS}>

@@ -1,6 +1,6 @@
 import { Button } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
-import { icon } from '../icons';
+import { Icon } from './icon';
 import type { Lesson } from '../types';
 import type { SearchResult } from '../ui';
 import {
@@ -10,10 +10,6 @@ import {
   formatStepLabel,
   pad2,
 } from '../util';
-
-function Icon(props: { name: string; size: number }) {
-  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
-}
 
 export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; speed: number }) {
   const lesson = props.lesson;

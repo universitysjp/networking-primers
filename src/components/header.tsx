@@ -1,14 +1,10 @@
 import { Button } from '@ui-sdk/solid/button';
-import { icon } from '../icons';
+import { Icon } from './icon';
 
 const iconButton =
   'inline-flex size-9 shrink-0 items-center justify-center border border-line bg-panel text-ink transition-colors hover:bg-panel2 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const trackButton =
   'min-w-[68px] px-3 py-2 text-xs font-medium text-muted hover:bg-panel2 hover:text-ink aria-selected:bg-accent aria-selected:text-accentink';
-
-function Icon(props: { name: string; size?: number }) {
-  return <span class="inline-flex shrink-0" innerHTML={icon(props.name, props.size)} />;
-}
 
 export function Header(props: { brandMark: string }) {
   return (
