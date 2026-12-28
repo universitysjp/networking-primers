@@ -1,3 +1,4 @@
+import { Sidebar } from './components/sidebar';
 import { render } from '@solidjs/web';
 import { SearchResults, Sequence, TimelineRows } from './components/dynamic';
 import './styles.css';
@@ -87,7 +88,7 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
 }
 
 const mountedViews = new WeakMap<HTMLElement, () => void>();
-function renderView(element: HTMLElement, view: () => import('solid-js').JSX.Element): void {
+function renderView(element: HTMLElement, view: () => import('@solidjs/web').JSX.Element): void {
   mountedViews.get(element)?.();
   element.replaceChildren();
   mountedViews.set(element, render(view, element));
@@ -390,16 +391,18 @@ function renderSidebar(options: SidebarRenderOptions = {}): void {
       : null;
   const focusState = captureSidebarFocus();
 
-  sidebar.innerHTML = UI.sidebarMarkup({
-    track,
-    lessons,
-    collapsed,
-    activeLessonId,
-    stepIndex: player.stepIndex,
-    dnStatus,
-    dnSkipped,
-    moduleStatuses: amtStatuses,
-  });
+  renderView(sidebar, () =>
+    Sidebar({
+      track,
+      lessons,
+      collapsed,
+      activeLessonId,
+      stepIndex: player.stepIndex,
+      dnStatus,
+      dnSkipped,
+      moduleStatuses: amtStatuses,
+    }),
+  );
   paintMotionToggle();
   const newList = document.getElementById('lesson-list');
   if (newList) {
