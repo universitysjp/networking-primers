@@ -6,12 +6,12 @@ import { factsFor, formatStepLabel } from '@/util';
 import { PendingModules } from './sidebar';
 
 export function Overview(props: OverviewOptions) {
-  const pending = Object.values(props.moduleStatuses ?? {}).some(
-    (entry) => entry.status !== 'ready',
-  );
-  const lesson = props.lesson;
-  if (!lesson)
-    return (
+  const pending = () =>
+    Object.values(props.moduleStatuses ?? {}).some((entry) => entry.status !== 'ready');
+  return (
+    <Show
+      when={props.lesson}
+      fallback={
       <Switch
         fallback={
           <>
@@ -84,7 +84,7 @@ export function Overview(props: OverviewOptions) {
             </li>
           </ul>
         </Match>
-        <Match when={props.track === 'amt' && pending}>
+        <Match when={props.track === 'amt' && pending()}>
           <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
             AMT LESSONS ARE LANDING
           </h3>
@@ -107,8 +107,21 @@ export function Overview(props: OverviewOptions) {
           </div>
         </Match>
       </Switch>
-    );
-  const step = lesson.steps[props.stepIndex] ?? lesson.steps[0];
+      }
+    >
+      {(lesson) => <ActiveOverview props={props} lesson={lesson} />}
+    </Show>
+  );
+}
+
+function ActiveOverview({
+  props,
+  lesson,
+}: {
+  props: OverviewOptions;
+  lesson: () => NonNullable<OverviewOptions['lesson']>;
+}) {
+  const step = () => lesson().steps[props.stepIndex] ?? lesson().steps[0];
   return (
     <>
       <section
@@ -116,22 +129,22 @@ export function Overview(props: OverviewOptions) {
         aria-label="Active step"
       >
         <div class="text-xs font-semibold tracking-wide text-accent uppercase">
-          {step?.section ? `${step.section} · ` : ''}
-          {formatStepLabel(props.stepIndex, lesson.steps.length)}
+          {step()?.section ? `${step()?.section} · ` : ''}
+          {formatStepLabel(props.stepIndex, lesson().steps.length)}
         </div>
         <h3 class="mt-2 text-lg leading-6 font-semibold text-pretty text-ink">
-          {step?.title ?? ''}
+          {step()?.title ?? ''}
         </h3>
         <p class="mt-3 text-base leading-7 text-ink [overflow-wrap:anywhere]">
-          {step?.description ?? ''}
+          {step()?.description ?? ''}
         </p>
-        <Show when={step?.ref}>
+        <Show when={step()?.ref}>
           <span class="mt-3 inline-flex items-center border border-line bg-panel px-2 py-1 text-xs text-muted">
-            {step?.ref}
+            {step()?.ref}
           </span>
         </Show>
       </section>
-      <Show when={lesson.steps[props.stepIndex + 1]}>
+      <Show when={lesson().steps[props.stepIndex + 1]}>
         {(next) => (
           <Button
             type="button"
@@ -150,16 +163,16 @@ export function Overview(props: OverviewOptions) {
           Lesson notes
         </summary>
         <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
-          {lesson.title}
+          {lesson().title}
         </h3>
-        <Show when={lesson.subtitle}>
-          <p class="mt-1 text-sm font-medium text-ink">{lesson.subtitle}</p>
+        <Show when={lesson().subtitle}>
+          <p class="mt-1 text-sm font-medium text-ink">{lesson().subtitle}</p>
         </Show>
-        <Show when={lesson.summary}>
-          <p class="ov-summary mt-2 text-sm leading-6 text-muted">{lesson.summary}</p>
+        <Show when={lesson().summary}>
+          <p class="ov-summary mt-2 text-sm leading-6 text-muted">{lesson().summary}</p>
         </Show>
         <dl class="mt-3 border-t border-line">
-          <For each={factsFor(lesson, props.track)}>
+          <For each={factsFor(lesson(), props.track)}>
             {(fact) => (
               <div class="grid grid-cols-[minmax(5rem,0.4fr)_minmax(0,1fr)] gap-3 border-b border-line py-2">
                 <dt class="m-0 text-xs font-medium text-muted">{fact.label}</dt>
@@ -173,10 +186,10 @@ export function Overview(props: OverviewOptions) {
       </details>
       <details class="lesson-notes mt-4 border-t border-line pt-3">
         <summary class="cursor-pointer py-1 text-sm font-semibold text-muted hover:text-accent">
-          SOURCES · {lesson.sources.length}
+          SOURCES · {lesson().sources.length}
         </summary>
         <Show
-          when={lesson.sources.length}
+          when={lesson().sources.length}
           fallback={
             <p class="mt-2 text-sm leading-6 text-muted">
               No citation strings were supplied with this module.
@@ -184,7 +197,7 @@ export function Overview(props: OverviewOptions) {
           }
         >
           <ul class="mt-2 flex list-none flex-col gap-3 p-0">
-            <For each={lesson.sources}>
+            <For each={lesson().sources}>
               {(source) => (
                 <li class="flex items-start gap-2 text-sm leading-6 text-muted">
                   <Icon class="mt-1 size-4 flex-none" name="file" size={14} />
@@ -194,7 +207,7 @@ export function Overview(props: OverviewOptions) {
             </For>
           </ul>
         </Show>
-        <Show when={lesson.gaps?.length}>
+        <Show when={lesson().gaps?.length}>
           <section
             class="mt-4 border border-dashed border-warn/50 bg-warn/5 p-3"
             aria-label="Evidence boundary"
@@ -202,7 +215,7 @@ export function Overview(props: OverviewOptions) {
             <div class="mb-1 flex items-center gap-2 text-xs font-semibold text-warn">
               <Icon name="info" size={14} /> EVIDENCE BOUNDARY
             </div>
-            <For each={lesson.gaps}>
+            <For each={lesson().gaps}>
               {(gap) => <p class="m-0 text-sm leading-6 text-muted">{gap}</p>}
             </For>
           </section>

@@ -28,63 +28,89 @@ export function SpeedMenu(props: { currentSpeed: number; baseMs: number }) {
 export function StageEmpty(
   props: Pick<SidebarOptions, 'track' | 'dnStatus' | 'dnSkipped' | 'moduleStatuses'>,
 ) {
-  const pending = Object.values(props.moduleStatuses ?? {}).some(
-    (entry) => entry.status !== 'ready',
+  return (
+    <Show when={props.track === 'amt'} fallback={<DnStageEmpty props={props} />}>
+      <AmtStageEmpty props={props} />
+    </Show>
   );
-  if (props.track === 'amt')
-    return (
-      <Show
-        when={pending}
-        fallback={
-          <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8">
-            <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
-              <Icon name="info" size={20} />
-            </div>
-            <p class="mt-4 text-xs font-semibold text-muted uppercase">AMT TRACK</p>
-            <h3 class="mt-2 text-xl font-semibold text-ink">No lesson selected</h3>
-            <p class="mt-2 text-base leading-7 text-muted">
-              Pick a lesson from the library to begin.
-            </p>
+}
+
+type StageEmptyProps = Pick<SidebarOptions, 'track' | 'dnStatus' | 'dnSkipped' | 'moduleStatuses'>;
+
+function AmtStageEmpty(props: { props: StageEmptyProps }) {
+  const pending = () =>
+    Object.values(props.props.moduleStatuses ?? {}).some((entry) => entry.status !== 'ready');
+  return (
+    <Show
+      when={pending()}
+      fallback={
+        <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8">
+          <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+            <Icon name="info" size={20} />
           </div>
-        }
-      >
-        <div
-          class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8"
-          role="status"
-        >
+          <p class="mt-4 text-xs font-semibold text-muted uppercase">AMT TRACK</p>
+          <h3 class="mt-2 text-xl font-semibold text-ink">No lesson selected</h3>
+          <p class="mt-2 text-base leading-7 text-muted">Pick a lesson from the library to begin.</p>
+        </div>
+      }
+    >
+      <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
+        <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+          <Icon name="layers" size={20} />
+        </div>
+        <p class="mt-4 text-xs font-semibold text-muted uppercase">ADVANCED MOBILE TECHNOLOGIES</p>
+        <h3 class="mt-2 text-xl font-semibold text-ink">AMT modules are landing</h3>
+        <p class="mt-2 text-base leading-7 text-muted">
+          The aggregator <code>amt/index.js</code> is ready. Modules that have not landed yet are
+          listed below; nothing is fabricated in their place.
+        </p>
+        <PendingModules statuses={props.props.moduleStatuses} />
+        <div class="mt-4 flex flex-wrap gap-3">
+          <Button class="action-btn h-auto gap-2 px-3 py-2" type="button" data-empty-action="retry-amt">
+            <Icon name="reset" size={12} /> Reload modules
+          </Button>
+          <Button class="action-btn h-auto gap-2 px-3 py-2" type="button" data-empty-action="go-dn">
+            <Icon name="arrowRight" size={13} /> Check DN track
+          </Button>
+        </div>
+      </div>
+    </Show>
+  );
+}
+
+function DnStageEmpty(props: { props: StageEmptyProps }) {
+  const loading = () => props.props.dnStatus === 'loading' || props.props.dnStatus === 'idle';
+  const detail = () =>
+    props.props.dnStatus === 'invalid'
+      ? `${props.props.dnSkipped || 'The'} module ${props.props.dnSkipped === 1 ? 'entry was' : 'entries were'} skipped because the shared lesson contract was not met.`
+      : props.props.dnStatus === 'empty'
+        ? 'The module resolved, but its lessons array is empty.'
+        : 'The shell looked for dn/index.js and could not load it. AMT is unaffected, and no DN content has been invented in its place.';
+  return (
+    <Show
+      when={loading()}
+      fallback={
+        <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
           <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
             <Icon name="layers" size={20} />
           </div>
-          <p class="mt-4 text-xs font-semibold text-muted uppercase">
-            ADVANCED MOBILE TECHNOLOGIES
-          </p>
-          <h3 class="mt-2 text-xl font-semibold text-ink">AMT modules are landing</h3>
-          <p class="mt-2 text-base leading-7 text-muted">
-            The aggregator <code>amt/index.js</code> is ready. Modules that have not landed yet are
-            listed below; nothing is fabricated in their place.
-          </p>
-          <PendingModules statuses={props.moduleStatuses} />
+          <p class="mt-4 text-xs font-semibold text-muted uppercase">DISTRIBUTED NETWORKS</p>
+          <h3 class="mt-2 text-xl font-semibold text-ink">DN module not integrated yet</h3>
+          <p class="mt-2 text-base leading-7 text-muted">{detail()}</p>
+          <div class="empty-code mt-4 overflow-x-auto border border-line bg-panel2 p-3 font-mono text-sm text-ink whitespace-nowrap">
+            {'dn/index.js → export const lessons = [ { id, title, subtitle, sources, steps, render } ]'}
+          </div>
           <div class="mt-4 flex flex-wrap gap-3">
-            <Button
-              class="action-btn h-auto gap-2 px-3 py-2"
-              type="button"
-              data-empty-action="retry-amt"
-            >
-              <Icon name="reset" size={12} /> Reload modules
+            <Button class="action-btn h-auto gap-2 border-accent bg-accent px-3 py-2 text-accentink" type="button" data-empty-action="go-amt">
+              <Icon name="arrowRight" size={13} /> Explore AMT
             </Button>
-            <Button
-              class="action-btn h-auto gap-2 px-3 py-2"
-              type="button"
-              data-empty-action="go-dn"
-            >
-              <Icon name="arrowRight" size={13} /> Check DN track
+            <Button class="action-btn h-auto gap-2 px-3 py-2" type="button" data-empty-action="retry-dn">
+              <Icon name="reset" size={12} /> Retry DN load
             </Button>
           </div>
         </div>
-      </Show>
-    );
-  if (props.dnStatus === 'loading' || props.dnStatus === 'idle')
-    return (
+      }
+    >
       <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
         <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
           <Icon name="layers" size={20} />
@@ -101,40 +127,6 @@ export function StageEmpty(
           <div class="skeleton-line w-10/12" />
         </div>
       </div>
-    );
-  const detail =
-    props.dnStatus === 'invalid'
-      ? `${props.dnSkipped || 'The'} module ${props.dnSkipped === 1 ? 'entry was' : 'entries were'} skipped because the shared lesson contract was not met.`
-      : props.dnStatus === 'empty'
-        ? 'The module resolved, but its lessons array is empty.'
-        : 'The shell looked for dn/index.js and could not load it. AMT is unaffected, and no DN content has been invented in its place.';
-  return (
-    <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
-      <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
-        <Icon name="layers" size={20} />
-      </div>
-      <p class="mt-4 text-xs font-semibold text-muted uppercase">DISTRIBUTED NETWORKS</p>
-      <h3 class="mt-2 text-xl font-semibold text-ink">DN module not integrated yet</h3>
-      <p class="mt-2 text-base leading-7 text-muted">{detail}</p>
-      <div class="empty-code mt-4 overflow-x-auto border border-line bg-panel2 p-3 font-mono text-sm text-ink whitespace-nowrap">
-        {'dn/index.js → export const lessons = [ { id, title, subtitle, sources, steps, render } ]'}
-      </div>
-      <div class="mt-4 flex flex-wrap gap-3">
-        <Button
-          class="action-btn h-auto gap-2 border-accent bg-accent px-3 py-2 text-accentink"
-          type="button"
-          data-empty-action="go-amt"
-        >
-          <Icon name="arrowRight" size={13} /> Explore AMT
-        </Button>
-        <Button
-          class="action-btn h-auto gap-2 px-3 py-2"
-          type="button"
-          data-empty-action="retry-dn"
-        >
-          <Icon name="reset" size={12} /> Retry DN load
-        </Button>
-      </div>
-    </div>
+    </Show>
   );
 }

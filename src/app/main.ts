@@ -6,14 +6,20 @@ import { loadDnModule } from '@/app/load-dn';
 import { SearchResults, Sequence, TimelineRows } from '@/components/dynamic';
 import '@/styles.css';
 import { loadAmtLessons } from '@/amt/index.js';
-import { guidedLesson } from '@/guides';
+import { amtGuides, guidedLesson } from '@/guides';
 import type { Guide } from '@/guide-types';
 import { icon } from '@/icons';
-import { maps, mountMap } from '@/maps/map';
+import { mountMap } from '@/maps/map';
+import type { Scene } from '@/maps/scene';
+import {
+  createNetworkingLessonRegistry,
+  type NetworkingLessonEntry,
+} from '@/networking/lesson-registry';
 import { inspectDiagram } from '@/maps/components/diagram';
 import { mountZoomControls, zoomControls, type ZoomAction } from '@/maps/components/zoom';
 import { StepPlayer, type PlayerChangeReason } from '@/player';
 import { scenarioControls } from '@/scenarios';
+import { ScenarioView } from '@/scenario-view';
 import type { ModuleStatus, SearchResult } from '@/components/types';
 import type { Lesson, LessonCleanup, ThemeName, TrackId, ViewMode } from '@/types';
 import * as UI from '@/app/ui';
@@ -80,7 +86,8 @@ const GEN_ACCENTS: Record<ThemeName, Record<string, string>> = {
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Networking Primers root element #app was not found');
 const appRoot: HTMLElement = root;
-const ui = UI.mountShell(appRoot, { onTrackChange: switchTrack, onViewChange: setView });
+const views = createViewHost();
+const ui = UI.mountShell(appRoot, { onTrackChange: switchTrack, onViewChange: setView }, views);
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -88,8 +95,8 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   return element as T;
 }
 
-const views = createViewHost();
-const renderView: typeof views.mount = (element, view) => views.mount(element, view);
+const renderComponent: typeof views.mountComponent = (element, component, props) =>
+  views.mountComponent(element, component, props);
 
 const shell = byId('shell');
 const sidebar = byId('sidebar');
@@ -142,7 +149,9 @@ if (!persisted.guided) {
   for (const position of Object.values(lastByTrack)) position.stepIndex = 0;
 }
 
-const lessonStore: Record<TrackId, Lesson[]> = { amt: [], dn: [] };
+const lessonRegistry: Record<TrackId, NetworkingLessonEntry[]> = { amt: [], dn: [] };
+const lessonsFor = (trackId: TrackId): Lesson[] =>
+  lessonRegistry[trackId].map((entry) => entry.lesson);
 let amtStatuses: Record<string, ModuleStatus> = {};
 let track: TrackId = 'amt';
 let collapsed = false;
@@ -150,7 +159,7 @@ let lastContentKey: string | null = null;
 let lastLessonKey = '';
 let view: ViewMode = 'map';
 let networkMap: ReturnType<typeof mountMap> | undefined;
-let mapScene: (typeof maps)[string][number] | undefined;
+let mapScene: Scene | undefined;
 let mapReduced = false;
 let focus = false;
 let libraryHidden = false;
@@ -191,9 +200,17 @@ const player = new StepPlayer(
 );
 player.speed = initialSpeed;
 player.reducedMotion = initialReduced;
-const paintScenarios = scenarioControls(byId('scenarios'), (index) =>
-  player.goToStep(index, { runOnce: true }),
+const scenarioRoot = byId('scenarios');
+const paintScenarios = scenarioControls(
+  scenarioRoot,
+  (index) => player.goToStep(index, { runOnce: true }),
+  (lesson) => lessonRegistry[track].find((entry) => entry.id === lesson.id)?.capabilities.scenario,
+  {
+    mount: (props) => views.mountComponent(scenarioRoot, ScenarioView, props),
+    clear: () => views.clear(scenarioRoot),
+  },
 );
+views.own(() => paintScenarios.dispose());
 
 /* ------------------------------------------------------------------ */
 /* Theme + diagram tokens                                              */
@@ -281,7 +298,7 @@ function cleanupCurrent(): void {
 
 function setLive(message: string): void {
   liveRegion.textContent = '';
-  window.setTimeout(() => {
+  views.timeout(() => {
     liveRegion.textContent = message;
   }, 30);
 }
@@ -333,21 +350,6 @@ function paintPlayButtons(): void {
     });
 }
 
-interface SidebarRenderOptions {
-  contentChanged?: boolean;
-  preserveAnchor?: boolean;
-}
-
-function findLessonItem(list: HTMLElement, lessonId: string): HTMLElement | null {
-  return list.querySelector<HTMLElement>(`[data-lesson-item="${CSS.escape(lessonId)}"]`);
-}
-
-function lessonRowOffsetInList(list: HTMLElement, lessonId: string): number | null {
-  const row = findLessonItem(list, lessonId)?.querySelector<HTMLElement>('.lesson-row');
-  if (!row) return null;
-  return row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-}
-
 function revealCurrentSidebarItem(list: HTMLElement): void {
   let target: HTMLElement | null = null;
   if (!collapsed) {
@@ -376,18 +378,10 @@ function paintMotionToggle(): void {
   if (label) label.textContent = player.reducedMotion ? 'MOTION REDUCED' : 'MOTION ON';
 }
 
-function renderSidebar(options: SidebarRenderOptions = {}): void {
-  const lessons = lessonStore[track];
-  const previousList = document.getElementById('lesson-list');
-  const scrollTop = previousList?.scrollTop ?? 0;
-  const anchorOffset =
-    options.preserveAnchor && previousList && activeLessonId
-      ? lessonRowOffsetInList(previousList, activeLessonId)
-      : null;
-  const focusState = captureSidebarFocus();
+function renderSidebar(contentChanged = false): void {
+  const lessons = lessonsFor(track);
 
-  renderView(sidebar, () =>
-    Sidebar({
+  renderComponent(sidebar, Sidebar, {
       track,
       lessons,
       collapsed,
@@ -396,64 +390,17 @@ function renderSidebar(options: SidebarRenderOptions = {}): void {
       dnStatus,
       dnSkipped,
       moduleStatuses: amtStatuses,
-    }),
-  );
+    });
   paintMotionToggle();
   const newList = document.getElementById('lesson-list');
-  if (newList) {
-    newList.scrollTop = scrollTop;
-    if (anchorOffset !== null && activeLessonId) {
-      const nextOffset = lessonRowOffsetInList(newList, activeLessonId);
-      if (nextOffset !== null) newList.scrollTop += nextOffset - anchorOffset;
-    } else if (options.contentChanged) {
-      revealCurrentSidebarItem(newList);
-    }
-  }
-  restoreSidebarFocus(focusState);
+  if (contentChanged && newList) revealCurrentSidebarItem(newList);
 }
 
 function toggleLessonCollapsed(): void {
   collapsed = !collapsed;
-  renderSidebar({ preserveAnchor: true });
+  renderSidebar();
 }
 
-interface SidebarFocusState {
-  kind: 'lesson' | 'step' | 'motion' | 'close';
-  lessonId?: string;
-  step?: string;
-}
-
-function captureSidebarFocus(): SidebarFocusState | null {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement) || !sidebar.contains(active)) return null;
-  if (active.id === 'motion-toggle') return { kind: 'motion' };
-  if (active.id === 'sidebar-close') return { kind: 'close' };
-  if (active.classList.contains('step-link')) {
-    return {
-      kind: 'step',
-      lessonId: active.dataset.lessonId,
-      step: active.dataset.step,
-    };
-  }
-  if (active.classList.contains('lesson-row')) {
-    return { kind: 'lesson', lessonId: active.dataset.lessonId };
-  }
-  return null;
-}
-
-function restoreSidebarFocus(state: SidebarFocusState | null): void {
-  if (!state) return;
-  let selector: string | null = null;
-  if (state.kind === 'motion') selector = '#motion-toggle';
-  else if (state.kind === 'close') selector = '#sidebar-close';
-  else if (state.kind === 'step') {
-    selector = `.step-link[data-lesson-id="${CSS.escape(state.lessonId ?? '')}"][data-step="${CSS.escape(state.step ?? '0')}"]`;
-  } else if (state.kind === 'lesson') {
-    selector = `.lesson-row[data-lesson-id="${CSS.escape(state.lessonId ?? '')}"]`;
-  }
-  if (!selector) return;
-  sidebar.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
-}
 
 function paintStageAndOverview(
   lesson: Lesson | null,
@@ -461,7 +408,7 @@ function paintStageAndOverview(
   contentChanged: boolean,
 ): void {
   const cat = lesson ? categoryOf(lesson, track) : track === 'dn' ? 'DN' : 'AMT';
-  const allIndex = lesson ? lessonStore[track].findIndex((item) => item.id === lesson.id) : -1;
+  const allIndex = lesson ? lessonRegistry[track].findIndex((item) => item.id === lesson.id) : -1;
   paintScenarios(lesson, stepIndex);
 
   byId('stage-fig').textContent = lesson
@@ -491,7 +438,11 @@ function paintStageAndOverview(
   statusPill.classList.toggle('is-visible', Boolean(pillText));
 
   // Keep the viewport and packet position when pausing, changing speed or theme.
-  const figure = lesson ? (lesson.scenes ?? maps[lesson.id])?.[stepIndex] : undefined;
+  const figure = lesson
+    ? lessonRegistry[track].find((entry) => entry.id === lesson.id)?.capabilities.map?.scenes[
+        stepIndex
+      ]
+    : undefined;
   const scene = view === 'map' ? figure : undefined;
   const showFigureTools = Boolean(lesson && view === 'diagram');
   if (figureTools.hidden === showFigureTools) {
@@ -509,9 +460,12 @@ function paintStageAndOverview(
     diagramHost.hidden = true;
     sequenceView.hidden = true;
     stageEmpty.hidden = false;
-    renderView(stageEmpty, () =>
-      StageEmpty({ track, dnStatus, dnSkipped, moduleStatuses: amtStatuses }),
-    );
+    renderComponent(stageEmpty, StageEmpty, {
+      track,
+      dnStatus,
+      dnSkipped,
+      moduleStatuses: amtStatuses,
+    });
   } else {
     stageEmpty.hidden = true;
     views.clear(stageEmpty);
@@ -526,9 +480,10 @@ function paintStageAndOverview(
             const time = timelineBody.querySelector('.is-current .row-time');
             if (time) time.textContent = formatSeconds(player.duration);
             timeReadout.textContent = `${formatSeconds(player.elapsed)} / ${formatSeconds(player.duration)}`;
-            renderView(speedMenu, () =>
-              SpeedMenu({ currentSpeed: player.speed, baseMs: player.baseDuration }),
-            );
+            renderComponent(speedMenu, SpeedMenu, {
+              currentSpeed: player.speed,
+              baseMs: player.baseDuration,
+            });
           });
           mapScene = scene;
           mapReduced = player.reducedMotion;
@@ -563,9 +518,12 @@ function paintStageAndOverview(
     } else {
       diagramHost.hidden = true;
       sequenceView.hidden = false;
-      renderView(sequenceView, () =>
-        Sequence({ lesson, stepIndex, category: cat, durationMs: player.duration }),
-      );
+      renderComponent(sequenceView, Sequence, {
+        lesson,
+        stepIndex,
+        category: cat,
+        durationMs: player.duration,
+      });
       const rail = sequenceView.querySelector<HTMLElement>('.seq-rail');
       const active = rail?.querySelector<HTMLElement>('.is-current');
       if (rail && active)
@@ -577,16 +535,14 @@ function paintStageAndOverview(
   // Overview
   const ovScroll = contentChanged ? 0 : overviewBody.scrollTop;
   const expanded = Array.from(overviewBody.querySelectorAll('details'), (el) => el.open);
-  renderView(overviewBody, () =>
-    Overview({
+  renderComponent(overviewBody, Overview, {
       track,
       lesson,
       stepIndex,
       dnStatus,
       dnSkipped,
       moduleStatuses: amtStatuses,
-    }),
-  );
+    });
   if (!contentChanged)
     overviewBody.querySelectorAll('details').forEach((el, i) => {
       el.open = !!expanded[i];
@@ -595,7 +551,7 @@ function paintStageAndOverview(
 
   // Timeline table
   const previousTimelineScroll = timelineWrap.scrollTop;
-  renderView(timelineBody, () => TimelineRows({ lesson, stepIndex, speed: player.speed }));
+  renderComponent(timelineBody, TimelineRows, { lesson, stepIndex, speed: player.speed });
   timelineWrap.scrollTop = previousTimelineScroll;
   if (lesson) {
     // scroll active row into view inside the timeline body only
@@ -615,9 +571,10 @@ function paintStageAndOverview(
   // Speed menu + labels
   speedLabel.textContent = formatSpeed(player.speed);
   stageSpeedChip.textContent = formatSpeed(player.speed);
-  renderView(speedMenu, () =>
-    SpeedMenu({ currentSpeed: player.speed, baseMs: player.baseDuration }),
-  );
+  renderComponent(speedMenu, SpeedMenu, {
+    currentSpeed: player.speed,
+    baseMs: player.baseDuration,
+  });
   paintPlayButtons();
   paintProgress(player.progress, player.elapsed, player.duration);
 }
@@ -679,7 +636,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   );
 
   // Sidebar
-  renderSidebar({ contentChanged });
+  renderSidebar(contentChanged);
 
   // View tabs and focus buttons
   ui.setSelectedView(view);
@@ -701,7 +658,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
       window.history.replaceState(null, '', hash);
     }
     const brandLink = byId<HTMLAnchorElement>('brand-link');
-    const firstAmt = lessonStore.amt[0];
+    const firstAmt = lessonRegistry.amt[0]?.lesson;
     if (firstAmt) brandLink.href = buildHash('amt', firstAmt.id, 0);
   } else {
     const targetHash = track === 'dn' ? '#/dn' : '';
@@ -738,7 +695,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
 /* ------------------------------------------------------------------ */
 
 function selectLessonById(lessonId: string, stepIndex: number): boolean {
-  const list = lessonStore[track];
+  const list = lessonsFor(track);
   const lesson = list.find((item) => item.id === lessonId) ?? list[0];
   if (!lesson) return false;
   const step = clamp(Math.floor(stepIndex), 0, lesson.steps.length - 1);
@@ -769,7 +726,7 @@ function switchTrack(nextTrack: TrackId): void {
 
   if (nextTrack === 'amt') {
     const saved = lastByTrack.amt;
-    const list = lessonStore.amt;
+    const list = lessonsFor('amt');
     const target =
       saved && list.some((item) => item.id === saved.lessonId) ? saved.lessonId : list[0]?.id;
     if (target) selectLessonById(target, saved?.stepIndex ?? 0);
@@ -782,9 +739,9 @@ function switchTrack(nextTrack: TrackId): void {
 
   // DN track
   pendingDn = lastByTrack.dn ? { ...lastByTrack.dn } : null;
-  if (dnStatus === 'ready' && lessonStore.dn.length > 0) {
+  if (dnStatus === 'ready' && lessonRegistry.dn.length > 0) {
     const saved = lastByTrack.dn;
-    const list = lessonStore.dn;
+    const list = lessonsFor('dn');
     const target =
       saved && list.some((item) => item.id === saved.lessonId) ? saved.lessonId : list[0]?.id;
     if (target) {
@@ -813,7 +770,7 @@ function navigateTo(targetTrack: TrackId, lessonId: string, stepIndex: number): 
     closeLibrary();
     closeSpeedMenu();
     track = targetTrack;
-    if (targetTrack === 'dn' && !(dnStatus === 'ready' && lessonStore.dn.length > 0)) {
+    if (targetTrack === 'dn' && !(dnStatus === 'ready' && lessonRegistry.dn.length > 0)) {
       pendingDn = { lessonId, stepIndex };
       player.unload();
       if (dnStatus !== 'loading') {
@@ -825,7 +782,7 @@ function navigateTo(targetTrack: TrackId, lessonId: string, stepIndex: number): 
     selectLessonById(lessonId, stepIndex);
     return;
   }
-  if (targetTrack === 'dn' && !(dnStatus === 'ready' && lessonStore.dn.length > 0)) {
+  if (targetTrack === 'dn' && !(dnStatus === 'ready' && lessonRegistry.dn.length > 0)) {
     pendingDn = { lessonId, stepIndex };
     if (dnStatus !== 'loading') {
       dnStatus = 'idle';
@@ -838,9 +795,9 @@ function navigateTo(targetTrack: TrackId, lessonId: string, stepIndex: number): 
 
 function stepLesson(delta: number): void {
   storeCurrent();
-  if (track === 'dn' && lessonStore.dn.length === 0) return;
+  if (track === 'dn' && lessonRegistry.dn.length === 0) return;
   if (track === 'dn' && dnStatus !== 'ready') return;
-  const lessons = lessonStore[track];
+  const lessons = lessonsFor(track);
   if (lessons.length === 0) return;
   const currentIndex = lessons.findIndex((lesson) => lesson.id === activeLessonId);
   const nextIndex = (currentIndex + delta + lessons.length) % lessons.length;
@@ -853,8 +810,9 @@ function stepLesson(delta: number): void {
 /* ------------------------------------------------------------------ */
 
 async function ensureDnLoaded(): Promise<void> {
+  if (views.disposed) return;
   if (dnPromise) return dnPromise;
-  if (dnStatus === 'ready' && lessonStore.dn.length > 0) return;
+  if (dnStatus === 'ready' && lessonRegistry.dn.length > 0) return;
   dnStatus = 'loading';
   dnSkipped = 0;
   if (track === 'dn' && !player.lesson) syncAll('ui');
@@ -866,6 +824,10 @@ async function ensureDnLoaded(): Promise<void> {
     let hadExport = false;
     try {
       const mod = await loadDnModule();
+      if (views.disposed) {
+        dnPromise = null;
+        return;
+      }
       if (mod && typeof mod === 'object' && 'lessons' in mod) {
         hadExport = true;
         rawLessons = (mod as { lessons?: unknown }).lessons;
@@ -874,6 +836,10 @@ async function ensureDnLoaded(): Promise<void> {
     } catch (error) {
       console.warn('[atlas] Could not load dn/index.js lazily:', error);
     }
+    if (views.disposed) {
+      dnPromise = null;
+      return;
+    }
 
     if (!hadExport) {
       dnStatus = 'missing';
@@ -881,7 +847,11 @@ async function ensureDnLoaded(): Promise<void> {
       const { lessons, skipped } = normalizeLessons(rawLessons, 'dn');
       dnSkipped = skipped;
       if (lessons.length > 0) {
-        lessonStore.dn = lessons.map((lesson) => guidedLesson(lesson, guides[lesson.id]));
+        lessonRegistry.dn = createNetworkingLessonRegistry(
+          lessons.map((lesson) => guidedLesson(lesson, guides[lesson.id])),
+          'dn',
+          guides,
+        );
         dnStatus = 'ready';
       } else if (Array.isArray(rawLessons) && rawLessons.length === 0) {
         dnStatus = 'empty';
@@ -892,11 +862,11 @@ async function ensureDnLoaded(): Promise<void> {
     dnPromise = null;
 
     if (track === 'dn' && !player.lesson) {
-      if (dnStatus === 'ready' && lessonStore.dn.length > 0) {
+      if (dnStatus === 'ready' && lessonRegistry.dn.length > 0) {
         const target = pendingDn;
         pendingDn = null;
         const saved = lastByTrack.dn;
-        const list = lessonStore.dn;
+        const list = lessonsFor('dn');
         let lessonId = list[0]?.id ?? '';
         let step = 0;
         if (target?.lessonId && list.some((item) => item.id === target.lessonId)) {
@@ -972,7 +942,7 @@ function toggleLibrary(): void {
     shell.classList.toggle('library-open', libraryOpen);
     libraryToggle.setAttribute('aria-pressed', String(libraryOpen));
     if (libraryOpen) {
-      window.setTimeout(() => {
+      views.timeout(() => {
         const activeRow =
           sidebar.querySelector<HTMLElement>('.lesson-row[aria-current="true"]') ??
           sidebar.querySelector<HTMLElement>('.lesson-row');
@@ -995,7 +965,9 @@ async function toggleFullscreen(): Promise<void> {
     } else if (document.exitFullscreen) {
       await document.exitFullscreen();
     }
+    if (views.disposed) return;
   } catch {
+    if (views.disposed) return;
     // Fullscreen may be blocked by the embedding context; diagram-only is the graceful fallback.
     if (!focus) toggleFocus();
   }
@@ -1051,8 +1023,8 @@ function closeSpeedMenu(): void {
 }
 
 function bindSpeedMenuDismiss(): void {
-  window.addEventListener('resize', closeSpeedMenu);
-  window.addEventListener('scroll', closeSpeedMenu, true);
+  views.listen(window, 'resize', closeSpeedMenu);
+  views.listen(window, 'scroll', closeSpeedMenu, { capture: true });
 }
 
 function toggleSpeedMenu(): void {
@@ -1071,7 +1043,7 @@ function buildSearchResults(query: string): SearchResult[] {
   const needle = query.trim().toLowerCase();
   const results: SearchResult[] = [];
   for (const trackId of ['amt', 'dn'] as const) {
-    const list = lessonStore[trackId];
+    const list = lessonsFor(trackId);
     list.forEach((lesson, lessonIndex) => {
       const cat = categoryOf(lesson, trackId);
       const lessonHaystack = [
@@ -1126,19 +1098,17 @@ function refreshSearchResults(resetActive = false): void {
   searchResults = buildSearchResults(query);
   if (resetActive) searchActiveIndex = 0;
   else searchActiveIndex = clamp(searchActiveIndex, 0, Math.max(0, searchResults.length - 1));
-  renderView(searchResultsEl, () =>
-    SearchResults({
+  renderComponent(searchResultsEl, SearchResults, {
       results: searchResults,
       activeIndex: searchActiveIndex,
       query,
       loadingDn: dnStatus === 'loading' || dnStatus === 'idle',
-      counts: { amt: lessonStore.amt.length, dn: lessonStore.dn.length },
-    }),
-  );
+      counts: { amt: lessonRegistry.amt.length, dn: lessonRegistry.dn.length },
+    });
   if (searchResults.length)
     searchInput.setAttribute('aria-activedescendant', `search-result-${searchActiveIndex}`);
   else searchInput.removeAttribute('aria-activedescendant');
-  const total = lessonStore.amt.length + lessonStore.dn.length;
+  const total = lessonRegistry.amt.length + lessonRegistry.dn.length;
   searchCountEl.textContent = query.trim()
     ? `${searchResults.length} match${searchResults.length === 1 ? '' : 'es'}`
     : `${total} lesson${total === 1 ? '' : 's'} indexed`;
@@ -1191,12 +1161,12 @@ function openShortcuts(): void {
 
 function bindEvents(): void {
   // Topbar
-  byId('search-open').addEventListener('click', openSearch);
-  byId('shortcuts-open').addEventListener('click', openShortcuts);
-  libraryToggle.addEventListener('click', toggleLibrary);
-  themeToggle.addEventListener('click', toggleTheme);
-  byId('brand-link').addEventListener('click', (event) => {
-    const first = lessonStore.amt[0];
+  views.listen(byId('search-open'), 'click', openSearch);
+  views.listen(byId('shortcuts-open'), 'click', openShortcuts);
+  views.listen(libraryToggle, 'click', toggleLibrary);
+  views.listen(themeToggle, 'click', toggleTheme);
+  views.listen(byId('brand-link'), 'click', (event) => {
+    const first = lessonRegistry.amt[0]?.lesson;
     if (!first) return;
     event.preventDefault();
     if (track !== 'amt') track = 'amt';
@@ -1204,7 +1174,7 @@ function bindEvents(): void {
   });
 
   // Sidebar (delegated so it survives re-renders)
-  sidebar.addEventListener('click', (event) => {
+  views.listen(sidebar, 'click', (event) => {
     const target = event.target as Element | null;
     if (!target) return;
     if (target.closest('#sidebar-close')) {
@@ -1242,13 +1212,13 @@ function bindEvents(): void {
   });
 
   // Stage tabs + buttons
-  byId('stage-focus-btn').addEventListener('click', toggleFocus);
-  byId('stage-fullscreen-btn').addEventListener('click', () => {
+  views.listen(byId('stage-focus-btn'), 'click', toggleFocus);
+  views.listen(byId('stage-fullscreen-btn'), 'click', () => {
     void toggleFullscreen();
   });
 
   // Workspace dynamic actions: seq nodes, timeline rows, empty-state buttons
-  byId('flow-toggle').addEventListener('click', (event) => {
+  views.listen(byId('flow-toggle'), 'click', (event) => {
     timelineWrap.hidden = !timelineWrap.hidden;
     (event.currentTarget as HTMLElement).setAttribute(
       'aria-expanded',
@@ -1258,7 +1228,7 @@ function bindEvents(): void {
     const row = timelineBody.querySelector<HTMLElement>('.is-current');
     if (row) timelineWrap.scrollTop = row.offsetTop - 30;
   });
-  byId('workspace').addEventListener('click', (event) => {
+  views.listen(byId('workspace'), 'click', (event) => {
     const target = event.target as Element | null;
     if (!target) return;
     if (sidebar.contains(target)) return;
@@ -1285,7 +1255,7 @@ function bindEvents(): void {
       player.goToStep(Number.parseInt(timelineRow.dataset.step, 10));
     }
   });
-  timelineBody.addEventListener('keydown', (event) => {
+  views.listen(timelineBody, 'keydown', (event) => {
     const target = event.target as HTMLElement | null;
     if (!(target instanceof HTMLButtonElement) || !target.classList.contains('row-jump')) return;
     if (event.key === 'Enter' || event.key === ' ') {
@@ -1295,7 +1265,7 @@ function bindEvents(): void {
   });
 
   // Player actions (timeline + focus overlay)
-  shell.addEventListener('click', (event) => {
+  views.listen(shell, 'click', (event) => {
     const actionBtn = (event.target as Element | null)?.closest<HTMLElement>(
       '[data-player-action]',
     );
@@ -1313,11 +1283,11 @@ function bindEvents(): void {
   });
 
   // Speed menu
-  speedBtn.addEventListener('click', (event) => {
+  views.listen(speedBtn, 'click', (event) => {
     event.stopPropagation();
     toggleSpeedMenu();
   });
-  speedMenu.addEventListener('click', (event) => {
+  views.listen(speedMenu, 'click', (event) => {
     const option = (event.target as Element | null)?.closest<HTMLElement>('[data-speed]');
     if (!option?.dataset.speed) return;
     const speed = Number.parseFloat(option.dataset.speed);
@@ -1325,7 +1295,7 @@ function bindEvents(): void {
     closeSpeedMenu();
     speedBtn.focus({ preventScroll: true });
   });
-  document.addEventListener('click', (event) => {
+  views.listen(document, 'click', (event) => {
     if (!speedMenuOpen) return;
     const target = event.target as Node | null;
     if (target && (speedMenu.contains(target) || speedBtn.contains(target))) return;
@@ -1334,14 +1304,14 @@ function bindEvents(): void {
   bindSpeedMenuDismiss();
 
   // Drawer
-  byId('drawer-backdrop').addEventListener('click', () => {
+  views.listen(byId('drawer-backdrop'), 'click', () => {
     closeLibrary();
     libraryToggle.focus({ preventScroll: true });
   });
 
   // Search dialog
-  searchInput.addEventListener('input', () => refreshSearchResults(true));
-  searchInput.addEventListener('keydown', (event) => {
+  views.listen(searchInput, 'input', () => refreshSearchResults(true));
+  views.listen(searchInput, 'keydown', (event) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       moveSearchActive(1);
@@ -1356,12 +1326,12 @@ function bindEvents(): void {
       closeSearch();
     }
   });
-  searchResultsEl.addEventListener('click', (event) => {
+  views.listen(searchResultsEl, 'click', (event) => {
     const item = (event.target as Element | null)?.closest<HTMLElement>('[data-result-index]');
     if (item?.dataset.resultIndex)
       chooseSearchResult(Number.parseInt(item.dataset.resultIndex, 10));
   });
-  searchResultsEl.addEventListener('mousemove', (event) => {
+  views.listen(searchResultsEl, 'mousemove', (event) => {
     const item = (event.target as Element | null)?.closest<HTMLElement>('[data-result-index]');
     if (!item?.dataset.resultIndex) return;
     const index = Number.parseInt(item.dataset.resultIndex, 10);
@@ -1376,10 +1346,10 @@ function bindEvents(): void {
     }
   });
   // Global keyboard shortcuts
-  document.addEventListener('keydown', handleKeydown);
+  views.listen(document, 'keydown', handleKeydown);
 
   // Native fullscreen state
-  document.addEventListener('fullscreenchange', () => {
+  views.listen(document, 'fullscreenchange', () => {
     const btn = byId('stage-fullscreen-btn');
     const active = Boolean(document.fullscreenElement);
     btn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Fullscreen');
@@ -1387,11 +1357,11 @@ function bindEvents(): void {
   });
 
   // Hash navigation (manual URL edits / back-forward)
-  window.addEventListener('hashchange', () => {
+  views.listen(window, 'hashchange', () => {
     const route = parseHash(window.location.hash);
     if (!route) return;
     if (route.track === 'amt') {
-      const list = lessonStore.amt;
+      const list = lessonsFor('amt');
       const lesson =
         route.lessonId && list.some((item) => item.id === route.lessonId)
           ? route.lessonId
@@ -1413,12 +1383,13 @@ function bindEvents(): void {
 
   // Follow system reduced-motion changes until the user chooses explicitly.
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  motionQuery.addEventListener('change', (event) => {
+  views.listen(motionQuery, 'change', (event) => {
     if (motionUserSet) return;
     player.setReducedMotion(event.matches);
   });
 
-  window.addEventListener('beforeunload', () => {
+  views.listen(window, 'pagehide', (event) => {
+    if (event.persisted) return;
     cleanupCurrent();
     player.destroy();
     views.dispose();
@@ -1569,13 +1540,19 @@ function handleKeydown(event: KeyboardEvent): void {
 /* ------------------------------------------------------------------ */
 
 async function boot(): Promise<void> {
+  if (views.disposed) return;
   applyTheme();
   shell.dataset.reduced = String(player.reducedMotion);
 
   // AMT generation modules are aggregated through amt/index.js. Missing,
   // blocked or invalid modules resolve to statuses instead of throwing.
   const amt = await loadAmtLessons();
-  lessonStore.amt = amt.lessons.map((lesson: Lesson) => guidedLesson(lesson));
+  if (views.disposed) return;
+  lessonRegistry.amt = createNetworkingLessonRegistry(
+    amt.lessons.map((lesson: Lesson) => guidedLesson(lesson)),
+    'amt',
+    amtGuides,
+  );
   amtStatuses = amt.statuses;
   bindEvents();
 
@@ -1592,7 +1569,7 @@ async function boot(): Promise<void> {
   }
 
   track = 'amt';
-  const list = lessonStore.amt;
+  const list = lessonsFor('amt');
   if (list.length === 0) {
     syncAll('ui');
     return;

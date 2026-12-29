@@ -12,45 +12,53 @@ import {
 } from '@/util';
 
 export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; speed: number }) {
-  const lesson = props.lesson;
-  if (!lesson)
-    return (
+  return (
+    <Show
+      when={props.lesson}
+      fallback={
       <tr>
         <td class="timeline-empty p-6 text-center text-sm text-muted" colspan="5">
           No steps to show
         </td>
       </tr>
-    );
-  return (
-    <>
-      {lesson.steps.map((step, i) => {
-        const ref = step.ref ?? (lesson.sources.length ? 'See brief sources' : '—');
-        const state = i === props.stepIndex ? 'is-current' : i < props.stepIndex ? 'is-past' : '';
-        const duration = formatSeconds(
-          computeStepDuration(
-            step.baseDuration ?? lesson.baseDuration ?? DEFAULT_BASE_DURATION,
-            props.speed,
-          ),
-        );
-        return (
+      }
+    >
+      {(lesson) => (
+        <For each={lesson().steps}>
+          {(step, index) => {
+            const ref = step.ref ?? (lesson().sources.length ? 'See brief sources' : '—');
+            const state = () =>
+              index() === props.stepIndex
+                ? 'is-current'
+                : index() < props.stepIndex
+                  ? 'is-past'
+                  : '';
+            const duration = () =>
+              formatSeconds(
+                computeStepDuration(
+                  step.baseDuration ?? lesson().baseDuration ?? DEFAULT_BASE_DURATION,
+                  props.speed,
+                ),
+              );
+            return (
           <tr
-            class={`timeline-row ${state} cursor-pointer border-b border-line hover:bg-panel2 ${i === props.stepIndex ? 'bg-panel2' : ''}`}
-            data-step={i}
+            class={`timeline-row ${state()} cursor-pointer border-b border-line hover:bg-panel2 ${index() === props.stepIndex ? 'bg-panel2' : ''}`}
+            data-step={index()}
           >
             <td class="col-num w-12 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-9 max-[639px]:pl-2">
               <Button
-                class={`row-jump grid size-7 place-items-center border border-strong bg-panel text-xs font-medium tabular-nums text-muted hover:border-accent hover:text-accent aria-current:border-accent aria-current:bg-accent aria-current:text-accentink ${i < props.stepIndex ? 'border-good text-good' : ''}`}
+                class={`row-jump grid size-7 place-items-center border border-strong bg-panel text-xs font-medium tabular-nums text-muted hover:border-accent hover:text-accent aria-current:border-accent aria-current:bg-accent aria-current:text-accentink ${index() < props.stepIndex ? 'border-good text-good' : ''}`}
                 type="button"
-                data-step={i}
-                aria-current={i === props.stepIndex ? 'step' : undefined}
-                aria-label={`Go to step ${i + 1}: ${step.title}`}
+                data-step={index()}
+                aria-current={index() === props.stepIndex ? 'step' : undefined}
+                aria-label={`Go to step ${index() + 1}: ${step.title}`}
               >
-                {i + 1}
+                {index() + 1}
               </Button>
             </td>
             <td class="col-stage w-48 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-[132px] max-[639px]:px-2">
               <div
-                class={`row-title truncate text-sm font-medium ${i < props.stepIndex ? 'text-muted' : 'text-ink'}`}
+                class={`row-title truncate text-sm font-medium ${index() < props.stepIndex ? 'text-muted' : 'text-ink'}`}
                 title={step.title}
               >
                 {step.title}
@@ -67,12 +75,14 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
               </div>
             </td>
             <td class="col-time w-20 overflow-hidden px-3 py-2 text-right align-middle whitespace-nowrap max-[639px]:hidden">
-              <span class="row-time text-xs tabular-nums text-muted">{duration}</span>
+              <span class="row-time text-xs tabular-nums text-muted">{duration()}</span>
             </td>
           </tr>
-        );
-      })}
-    </>
+            );
+          }}
+        </For>
+      )}
+    </Show>
   );
 }
 
@@ -82,9 +92,9 @@ export function Sequence(props: {
   category: string;
   durationMs: number;
 }) {
-  const step = props.lesson.steps[props.stepIndex] ?? props.lesson.steps[0];
-  if (!step) return null;
-  const duration = Math.max(1.2, props.durationMs / 1000).toFixed(2);
+  const step = () => props.lesson.steps[props.stepIndex] ?? props.lesson.steps[0];
+  if (!step()) return null;
+  const duration = () => Math.max(1.2, props.durationMs / 1000).toFixed(2);
   return (
     <div class="seq-wrap mx-auto flex min-h-full w-full max-w-4xl flex-col gap-6 px-4 py-6">
       <div
@@ -124,14 +134,14 @@ export function Sequence(props: {
       </div>
       <div
         class="seq-wire relative mx-2 -mt-3 -mb-3 h-6 flex-none overflow-hidden border-t border-dashed border-accent/50"
-        style={{ '--seq-dur': `${duration}s` }}
+        style={{ '--seq-dur': `${duration()}s` }}
         aria-hidden="true"
       >
         <For each={[0, 1, 2]}>
           {(i) => (
             <span
               class="seq-packet absolute top-0 left-0 size-2 -translate-y-1/2 rounded-full bg-accent opacity-0"
-              style={{ 'animation-delay': `-${((i * Number(duration)) / 3).toFixed(2)}s` }}
+              style={{ 'animation-delay': `-${((i * Number(duration())) / 3).toFixed(2)}s` }}
             />
           )}
         </For>
@@ -146,14 +156,14 @@ export function Sequence(props: {
           <span>{props.category}</span>
           <span aria-hidden="true">·</span>
           <span>{formatStepLabel(props.stepIndex, props.lesson.steps.length)}</span>
-          <Show when={step.ref}>
+          <Show when={step()?.ref}>
             <span class="border border-line bg-panel2 px-2 py-1 text-xs font-normal text-muted normal-case">
-              {step.ref}
+              {step()?.ref}
             </span>
           </Show>
         </div>
-        <h3 class="seq-title mt-3 text-xl leading-7 font-semibold text-ink">{step.title}</h3>
-        <p class="seq-desc mt-3 max-w-3xl text-base leading-7 text-ink">{step.description}</p>
+        <h3 class="seq-title mt-3 text-xl leading-7 font-semibold text-ink">{step()?.title}</h3>
+        <p class="seq-desc mt-3 max-w-3xl text-base leading-7 text-ink">{step()?.description}</p>
         <div class="seq-foot mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-sm text-muted">
           <span>
             <strong class="font-semibold text-ink">{props.lesson.sources.length}</strong> source

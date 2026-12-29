@@ -30,16 +30,15 @@ export function PendingModules(props: { statuses?: Record<string, ModuleStatus> 
 }
 
 export function Sidebar(props: SidebarOptions) {
-  const isDn = props.track === 'dn';
-  const pending = Object.values(props.moduleStatuses ?? {}).filter(
-    (entry) => entry.status !== 'ready',
-  );
+  const isDn = () => props.track === 'dn';
+  const pending = () =>
+    Object.values(props.moduleStatuses ?? {}).filter((entry) => entry.status !== 'ready');
   return (
     <>
       <div class="flex-none border-b border-line px-3">
         <div class="flex min-h-12 items-center justify-between gap-3">
           <h2 class="m-0 whitespace-nowrap text-base font-semibold">
-            {isDn ? 'DISTRIBUTED NETWORKS' : 'LESSON LIBRARY'}
+            {isDn() ? 'DISTRIBUTED NETWORKS' : 'LESSON LIBRARY'}
           </h2>
           <div class="flex items-center gap-1.5">
             <span
@@ -63,7 +62,7 @@ export function Sidebar(props: SidebarOptions) {
         class="lesson-list min-h-0 flex-1 overscroll-contain overflow-y-auto px-2 py-2"
         id="lesson-list"
         role="list"
-        aria-label={isDn ? 'Distributed Networks lessons' : 'Advanced Mobile Technologies lessons'}
+        aria-label={isDn() ? 'Distributed Networks lessons' : 'Advanced Mobile Technologies lessons'}
       >
         <Switch
           fallback={
@@ -75,11 +74,11 @@ export function Sidebar(props: SidebarOptions) {
           <Match when={props.lessons.length}>
             <For each={props.lessons}>
               {(lesson, index) => {
-                const active = lesson.id === props.activeLessonId;
-                const expanded = active && !props.collapsed;
+                const active = () => lesson.id === props.activeLessonId;
+                const expanded = () => active() && !props.collapsed;
                 return (
                   <article
-                    class={`lesson-item mb-1 border-b border-line ${active ? 'is-active' : ''}`}
+                    class={`lesson-item mb-1 border-b border-line ${active() ? 'is-active' : ''}`}
                     data-lesson-item={lesson.id}
                     role="listitem"
                   >
@@ -87,19 +86,19 @@ export function Sidebar(props: SidebarOptions) {
                       class="lesson-row group h-auto w-full justify-start gap-3 border border-transparent px-2 py-2.5 text-left aria-current:border-accent aria-current:bg-panel2"
                       type="button"
                       data-lesson-id={lesson.id}
-                      aria-expanded={expanded ? 'true' : 'false'}
-                      aria-controls={expanded ? `steps-${lesson.id}` : undefined}
-                      aria-current={active ? 'true' : undefined}
+                      aria-expanded={expanded() ? 'true' : 'false'}
+                      aria-controls={expanded() ? `steps-${lesson.id}` : undefined}
+                      aria-current={active() ? 'true' : undefined}
                     >
                       <span
-                        class={`w-6 flex-none text-xs tabular-nums ${active ? 'text-accent' : 'text-muted'}`}
+                        class={`w-6 flex-none text-xs tabular-nums ${active() ? 'text-accent' : 'text-muted'}`}
                         aria-hidden="true"
                       >
                         {pad2(index() + 1)}
                       </span>
                       <span class="flex min-w-0 flex-1 flex-col gap-1">
                         <span
-                          class={`text-sm font-semibold ${active ? 'text-accent' : 'text-ink'}`}
+                          class={`text-sm font-semibold ${active() ? 'text-accent' : 'text-ink'}`}
                         >
                           {lesson.title}
                         </span>
@@ -114,7 +113,7 @@ export function Sidebar(props: SidebarOptions) {
                         size={13}
                       />
                     </Button>
-                    <Show when={expanded}>
+                    <Show when={expanded()}>
                       <ol
                         class="ml-8 mb-2 flex list-none flex-col gap-1 border-l border-line py-1 pl-3"
                         id={`steps-${lesson.id}`}
@@ -162,7 +161,7 @@ export function Sidebar(props: SidebarOptions) {
               }}
             </For>
           </Match>
-          <Match when={isDn && (props.dnStatus === 'loading' || props.dnStatus === 'idle')}>
+          <Match when={isDn() && (props.dnStatus === 'loading' || props.dnStatus === 'idle')}>
             <div class="px-2 py-3" aria-label="Loading DN lessons">
               <p class="text-sm font-medium text-muted">Loading DN module…</p>
               <div class="skeleton-stack" aria-hidden="true">
@@ -173,7 +172,7 @@ export function Sidebar(props: SidebarOptions) {
               </div>
             </div>
           </Match>
-          <Match when={isDn}>
+          <Match when={isDn()}>
             <div class="px-2 py-4">
               <p class="text-sm font-medium text-muted">DN track is waiting</p>
               <p class="mt-1.5 text-sm leading-6 text-muted">
@@ -188,7 +187,7 @@ export function Sidebar(props: SidebarOptions) {
               </p>
             </div>
           </Match>
-          <Match when={pending.length}>
+          <Match when={pending().length}>
             <div class="px-2 py-4">
               <p class="text-sm font-medium text-muted">AMT modules are landing</p>
               <p class="mt-1.5 text-sm leading-6 text-muted">
@@ -200,12 +199,12 @@ export function Sidebar(props: SidebarOptions) {
           </Match>
         </Switch>
       </div>
-      <Show when={!isDn && props.lessons.length && pending.length}>
+      <Show when={!isDn() && props.lessons.length && pending().length}>
         <div class="pending-strip flex flex-none items-center gap-2 border-t border-line px-3 py-2 text-sm text-muted">
           <strong class="whitespace-nowrap font-semibold text-warn">Pending</strong>
           <span>
-            {pending.map((entry) => entry.label).join(' · ')} module
-            {pending.length === 1 ? '' : 's'}
+            {pending().map((entry) => entry.label).join(' · ')} module
+            {pending().length === 1 ? '' : 's'}
           </span>
         </div>
       </Show>

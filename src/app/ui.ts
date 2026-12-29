@@ -1,7 +1,8 @@
 import { render } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, getOwner, onCleanup } from 'solid-js';
 import { Shell } from '@/components/shell';
 import type { TrackId, ViewMode } from '@/types';
+import type { createViewHost } from '@/app/view-host';
 
 export const BRAND_MARK = `
 <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true" focusable="false">
@@ -19,6 +20,7 @@ export function mountShell(
     onTrackChange?: (track: TrackId) => void;
     onViewChange?: (view: ViewMode) => void;
   } = {},
+  views?: ReturnType<typeof createViewHost>,
 ) {
   const [selectedTrack, setSelectedTrack] = createSignal<TrackId>('amt');
   const [selectedView, setSelectedView] = createSignal<ViewMode>('map');
@@ -26,8 +28,13 @@ export function mountShell(
   const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
 
   const dispose = render(
-    () =>
-      Shell({
+    () => {
+      const owner = getOwner();
+      if (owner && views) {
+        views.attach(owner);
+        onCleanup(() => views.dispose());
+      }
+      return Shell({
         brandMark: BRAND_MARK,
         selectedTrack,
         selectedView,
@@ -36,7 +43,8 @@ export function mountShell(
         shortcutsOpen,
         setShortcutsOpen,
         ...callbacks,
-      }),
+      });
+    },
     root,
   );
   return {
