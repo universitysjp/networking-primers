@@ -39,15 +39,15 @@ describe('Guided lessons', () => {
     expect(dn[0]?.id).toBe('lan');
     expect(amt.flatMap((lesson: Lesson) => lesson.steps)).toHaveLength(51);
     expect(dn.flatMap((lesson) => lesson.steps)).toHaveLength(138);
-    for (const lesson of [...amt, ...dn] as Lesson[]) {
+    for (const lesson of [...amt, ...dn]) {
       expect(lesson.steps[0]?.section, lesson.id).toBe('Overview');
       expect(lesson.steps[1]?.section, lesson.id).toBe('Build the path');
-      expect(lesson.scenes![1]?.nodes, lesson.id).toHaveLength(2);
-      expect(lesson.scenes, lesson.id).toHaveLength(lesson.steps.length);
+      expect(lesson.map?.scenes[1]?.nodes, lesson.id).toHaveLength(2);
+      expect(lesson.map?.scenes, lesson.id).toHaveLength(lesson.steps.length);
       expect(['Explore', 'Scenarios']).toContain(lesson.steps.at(-1)?.section);
       for (const [i, step] of lesson.steps.entries()) {
         const where = `${lesson.id} ${i}`;
-        const scene = lesson.scenes![i]!;
+        const scene = lesson.map!.scenes[i]!;
         expect(scene.beats.length, where).toBeGreaterThan(0);
         if (step.section === 'Overview' || step.section === 'Build the path') {
           expect(step.ref, where).toMatch(/\d/);
@@ -68,8 +68,8 @@ describe('Guided lessons', () => {
   });
 
   it('introduces GSM one link at a time after the complete overview', () => {
-    const gsm: Lesson = amt[0]!;
-    const scenes = gsm.scenes!;
+    const gsm = amt[0]!;
+    const scenes = gsm.map!.scenes;
     expect(scenes[0]!.nodes.map((n) => n.id).sort()).toEqual(
       ['ms', 'bts', 'bsc', 'msc', 'pstn', 'hlr', 'auc', 'eir', 'sgsn', 'ggsn', 'net'].sort(),
     );
@@ -86,7 +86,7 @@ describe('Guided lessons', () => {
   });
 
   it('keeps the GSM overview and each close-up inspectable at both stage sizes', () => {
-    const gsm: Lesson = amt[0]!;
+    const gsm = amt[0]!;
     for (const width of [350, 850]) {
       const host = document.createElement('div');
       Object.defineProperties(host, {
@@ -94,7 +94,7 @@ describe('Guided lessons', () => {
         clientHeight: { value: 520 },
       });
       for (let i = 0; i < 8; i++) {
-        const current = gsm.scenes![i]!;
+        const current = gsm.map!.scenes[i]!;
         let duration = 0;
         const cleanup = gsm.render(host, i, {
           playing: false,
@@ -142,7 +142,7 @@ describe('Guided lessons', () => {
   });
 
   it('keeps user traffic on the data planes under either control model', () => {
-    const scenes = dn.find((l) => l.id === 'evolution')!.scenes!;
+    const scenes = dn.find((l) => l.id === 'evolution')!.map!.scenes;
     for (const index of [-4, -1]) {
       expect(
         scenes

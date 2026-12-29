@@ -43,7 +43,6 @@ export type LessonRender = (
  * when a module supplies it.
  */
 export interface Lesson {
-  scenes?: import('./maps/scene').Scene[];
   id: string;
   title: string;
   subtitle: string;

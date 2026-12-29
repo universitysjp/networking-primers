@@ -1,4 +1,5 @@
 import type { Lesson, LessonStep } from '@/types';
+import { withMapCapability, type NetworkLesson } from '@/maps/capability';
 import type { Guide, GuideCloseup } from '@/guide-types';
 import { maps } from '@/maps/map';
 import { gsmOverview } from '@/maps/gsm';
@@ -6,7 +7,10 @@ import { renderGsmOverview } from '@/maps/gsm-overview';
 import { renderCloseup } from '@/maps/closeup';
 import { portrait, route, scene, type Scene } from '@/maps/scene';
 
-const mobile = import.meta.glob<Guide>('./amt/guide/*.ts', { eager: true, import: 'guide' });
+export const amtGuides = import.meta.glob<Guide>('./amt/guide/*.ts', {
+  eager: true,
+  import: 'guide',
+});
 
 // Reuse the authored devices, including their lesson-specific inspection text.
 // Each step adds just one exchange; previous links stay visible for context.
@@ -53,8 +57,8 @@ function guideProblem(guide: Guide, lesson: Lesson, originals: Scene[]): string 
 
 export function guidedLesson(
   lesson: Lesson,
-  guide = mobile[`./amt/guide/${lesson.id}.ts`],
-): Lesson {
+  guide = amtGuides[`./amt/guide/${lesson.id}.ts`],
+): NetworkLesson {
   const originals = maps[lesson.id];
   if (!guide || !originals) return lesson;
   const problem = guideProblem(guide, lesson, originals);
@@ -78,9 +82,8 @@ export function guidedLesson(
     }),
   ];
   return {
-    ...lesson,
+    ...withMapCapability(lesson, scenes),
     steps,
-    scenes,
     render(host, i, options) {
       if (i === 0 && gsm) return renderGsmOverview(host, gsmOverview, options);
       if (i > 0 && i <= build.length) return renderCloseup(host, scenes[i]!, options);
