@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { render } from '@solidjs/web';
 import { getOwner } from 'solid-js';
 import { createViewHost } from '../src/app/view-host';
@@ -103,5 +103,32 @@ describe('Scenario controls', () => {
     expect(root.childElementCount).toBe(0);
     views.dispose();
     disposeRoot();
+  });
+
+  it('falls back to action buttons when choice cases refer to missing steps', () => {
+    const root = document.createElement('div');
+    const lesson = { ...content, id: 'invalid-config', render() {} };
+    const runs: number[] = [];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const paint = scenarioControls(
+        root,
+        (index) => runs.push(index),
+        () => ({
+          kind: 'choice-group',
+          label: 'Choose',
+          fields: [{ label: 'Mode', accessibleLabel: 'Mode', options: ['One'] }],
+          cases: [{ values: ['One'], stepOffset: 99 }],
+        }),
+      );
+      paint(lesson, 0);
+      expect(root.querySelector('select')).toBeNull();
+      root.querySelector<HTMLButtonElement>('[data-scenario="1"]')!.click();
+      expect(runs).toEqual([1]);
+      expect(warn).toHaveBeenCalledOnce();
+      paint.dispose();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

@@ -12,6 +12,34 @@ export interface ScenarioViewHost {
   clear(): void;
 }
 
+function isValidConfiguration(
+  config: ScenarioConfiguration,
+  lesson: Lesson,
+  start: number,
+): boolean {
+  if (config.fields.length === 0 || config.cases.length === 0) return false;
+  if (config.fields.some((field) => field.options.length === 0)) return false;
+  const seenSteps = new Set<number>();
+  const seenChoices = new Set<string>();
+  for (const item of config.cases) {
+    const index = start + item.stepOffset;
+    const choices = JSON.stringify(item.values);
+    if (
+      !Number.isInteger(item.stepOffset) ||
+      item.stepOffset < 0 ||
+      !lesson.steps[index]?.action ||
+      item.values.length !== config.fields.length ||
+      item.values.some((value, i) => !config.fields[i]?.options.includes(value)) ||
+      seenSteps.has(index) ||
+      seenChoices.has(choices)
+    )
+      return false;
+    seenSteps.add(index);
+    seenChoices.add(choices);
+  }
+  return true;
+}
+
 /** Mount controls for lesson actions; optional choice groups are course data. */
 export function scenarioControls(
   root: HTMLElement,
@@ -78,8 +106,14 @@ export function scenarioControls(
     }
     if (current !== lesson) {
       current = lesson;
-      config = lookup(lesson);
       start = lesson.steps.findIndex(({ action }) => action);
+      const candidate = lookup(lesson);
+      config = candidate && isValidConfiguration(candidate, lesson, start) ? candidate : undefined;
+      if (candidate && !config) {
+        console.warn(
+          `[scenarios] ${lesson.id}: invalid choice configuration; using action buttons.`,
+        );
+      }
       values = config?.fields.map((field) => field.options[0] ?? '') ?? [];
     }
     const activeCase = config?.cases.find((item) => start + item.stepOffset === step);
