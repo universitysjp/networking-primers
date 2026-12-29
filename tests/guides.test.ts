@@ -5,6 +5,7 @@ import { guidedLesson } from '../src/guides';
 import { guide as gsmGuide } from '../src/amt/guide/2g';
 import { describeStation, describeSignal } from '../src/maps/descriptions';
 import { scenarioControls } from '../src/scenarios';
+import { networkScenarioConfigurations } from '../src/networking/scenario-config';
 import type { Lesson } from '../src/types';
 import { normalizeLessons } from '../src/util';
 
@@ -125,13 +126,17 @@ describe('Guided lessons', () => {
     const lesson = dn.find((item) => item.id === 'vlans')!;
     const root = document.createElement('div');
     const runs: number[] = [];
-    const paint = scenarioControls(root, (i) => runs.push(i));
+    const paint = scenarioControls(
+      root,
+      (i) => runs.push(i),
+      (item) => networkScenarioConfigurations[item.id],
+    );
     paint(lesson, 0);
     expect(root.hidden).toBe(true);
     const start = lesson.steps.findIndex((s) => s.action);
     paint(lesson, start);
     const [a, b] = root.querySelectorAll('select');
-    root.querySelector<HTMLButtonElement>('[data-scenario="dtp"]')!.click();
+    root.querySelector<HTMLButtonElement>('[data-scenario="choice-group"]')!.click();
     for (const port of [a!, b!, a!]) {
       port.selectedIndex = 1 - port.selectedIndex;
       port.dispatchEvent(new Event('change', { bubbles: true }));

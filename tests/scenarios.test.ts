@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { content } from '@/dn/content/vlans.js';
 import { scenarioControls } from '../src/scenarios';
+import { networkScenarioConfigurations } from '../src/networking/scenario-config';
 
 describe('Scenario controls', () => {
   it('selects all port combinations and restores the pair on a step change', () => {
     const root = document.createElement('div');
     const lesson = { ...content, render() {} };
     const runs: number[] = [];
-    const paint = scenarioControls(root, (index) => runs.push(index));
+    const paint = scenarioControls(
+      root,
+      (index) => runs.push(index),
+      (item) => networkScenarioConfigurations[item.id],
+    );
     paint(lesson, 0);
     const [a, b] = root.querySelectorAll('select');
-    const dtp = root.querySelector<HTMLButtonElement>('[data-scenario="dtp"]')!;
+    const dtp = root.querySelector<HTMLButtonElement>('[data-scenario="choice-group"]')!;
     dtp.click();
     for (const port of [a!, b!, a!]) {
       port.selectedIndex = 1 - port.selectedIndex;
@@ -26,5 +31,32 @@ describe('Scenario controls', () => {
     paint(null, 0);
     expect(root.hidden).toBe(true);
     expect(root.childElementCount).toBe(0);
+  });
+
+  it('renders supplied choice cases for a different lesson without special-casing its id', () => {
+    const root = document.createElement('div');
+    const lesson = { ...content, id: 'another-lesson', render() {} };
+    const runs: number[] = [];
+    const paint = scenarioControls(
+      root,
+      (index) => runs.push(index),
+      () => ({
+        kind: 'choice-group',
+        label: 'Choose',
+        fields: [{ label: 'Mode', accessibleLabel: 'Mode', options: ['One', 'Two'] }],
+        cases: [
+          { values: ['One'], stepOffset: 1 },
+          { values: ['Two'], stepOffset: 2 },
+        ],
+      }),
+    );
+    paint(lesson, 1);
+    const field = root.querySelector('select')!;
+    expect(field.value).toBe('One');
+    field.value = 'Two';
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(runs).toEqual([2]);
+    paint(lesson, 1);
+    expect(field.value).toBe('One');
   });
 });
