@@ -1,7 +1,7 @@
 import type { Guide } from '@/guide-types';
 import { createLessonRegistry, type RegisteredLesson } from '@/lesson-registry';
 import type { Lesson, TrackId } from '@/types';
-import { maps } from '@/maps/map';
+import { maps } from '@/maps/registry';
 import { mapScenes, type LessonMapCapability } from '@/maps/capability';
 import { networkScenarioConfigurations } from './scenario-config';
 import type { ScenarioConfiguration } from '@/scenario-types';
