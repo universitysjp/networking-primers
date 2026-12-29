@@ -1,8 +1,5 @@
 import type { Guide } from '@/guide-types';
-import {
-  createLessonRegistry,
-  type RegisteredLesson,
-} from '@/lesson-registry';
+import { createLessonRegistry, type RegisteredLesson } from '@/lesson-registry';
 import type { Lesson, TrackId } from '@/types';
 import { maps } from '@/maps/map';
 import { mapScenes, type LessonMapCapability } from '@/maps/capability';
@@ -25,8 +22,9 @@ export function createNetworkingLessonRegistry(
   lessons: readonly Lesson[],
   track: TrackId,
   guides: Readonly<Record<string, Guide | undefined>> = {},
-  scenarios: Readonly<Record<string, ScenarioConfiguration | undefined>> =
-    networkScenarioConfigurations,
+  scenarios: Readonly<
+    Record<string, ScenarioConfiguration | undefined>
+  > = networkScenarioConfigurations,
 ): NetworkingLessonEntry[] {
   return createLessonRegistry(lessons, track, (lesson) => {
     const scenes = mapScenes(lesson) ?? maps[lesson.id];

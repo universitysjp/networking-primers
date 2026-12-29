@@ -28,7 +28,7 @@ describe('lesson registry', () => {
       ['second', 'amt', 1],
     ]);
     expect(registry[0]?.lesson).toBe(first);
-    expect(registry[0]?.customCapability).toBe(sceneCapability);
+    expect(registry[0]?.capabilities.customCapability).toBe(sceneCapability);
     expect(findRegisteredLesson(registry, 'second')?.lesson).toBe(second);
     expect(findRegisteredLesson(registry, 'missing')).toBeUndefined();
   });
@@ -41,8 +41,8 @@ describe('lesson registry', () => {
 
   it('attaches existing scenes and declared course scenario data by lesson ID', () => {
     const [entry] = createNetworkingLessonRegistry([lesson('vlans')], 'dn');
-    expect(entry?.map?.scenes.length).toBeGreaterThan(0);
-    expect(entry?.scenario?.kind).toBe('choice-group');
-    expect(entry?.guide).toBeUndefined();
+    expect(entry?.capabilities.map?.scenes.length).toBeGreaterThan(0);
+    expect(entry?.capabilities.scenario?.kind).toBe('choice-group');
+    expect(entry?.capabilities.guide).toBeUndefined();
   });
 });

@@ -1,12 +1,16 @@
 import type { Lesson, TrackId } from '@/types';
 
 /** A loaded lesson paired with its position and track-specific capabilities. */
-export type RegisteredLesson<Capabilities extends object = Record<never, never>> = {
+export type RegisteredLesson<
+  Capabilities extends object = Record<never, never>,
+  Track extends string = TrackId,
+> = {
   readonly id: string;
-  readonly track: TrackId;
+  readonly track: Track;
   readonly order: number;
   readonly lesson: Lesson;
-} & Capabilities;
+  readonly capabilities: Capabilities;
+};
 
 /**
  * Build the runtime registry from lessons already discovered by a track loader.
@@ -15,11 +19,14 @@ export type RegisteredLesson<Capabilities extends object = Record<never, never>>
  * Duplicate IDs within a track are rejected instead of making lookup order
  * silently decide which lesson wins.
  */
-export function createLessonRegistry<Capabilities extends object = Record<never, never>>(
+export function createLessonRegistry<
+  Track extends string,
+  Capabilities extends object = Record<never, never>,
+>(
   lessons: readonly Lesson[],
-  track: TrackId,
+  track: Track,
   resolveCapabilities?: (lesson: Lesson) => Capabilities,
-): RegisteredLesson<Capabilities>[] {
+): RegisteredLesson<Capabilities, Track>[] {
   const seen = new Set<string>();
   return lessons.map((lesson, order) => {
     if (!lesson.id.trim()) throw new Error(`Cannot register a ${track} lesson without an id.`);
@@ -32,15 +39,15 @@ export function createLessonRegistry<Capabilities extends object = Record<never,
       track,
       order,
       lesson,
-      ...(resolveCapabilities?.(lesson) ?? ({} as Capabilities)),
+      capabilities: resolveCapabilities?.(lesson) ?? ({} as Capabilities),
     };
   });
 }
 
 /** Find a loaded lesson without losing its attached capability types. */
-export function findRegisteredLesson<Capabilities extends object>(
-  registry: readonly RegisteredLesson<Capabilities>[],
+export function findRegisteredLesson<Capabilities extends object, Track extends string>(
+  registry: readonly RegisteredLesson<Capabilities, Track>[],
   id: string,
-): RegisteredLesson<Capabilities> | undefined {
+): RegisteredLesson<Capabilities, Track> | undefined {
   return registry.find((entry) => entry.id === id);
 }
