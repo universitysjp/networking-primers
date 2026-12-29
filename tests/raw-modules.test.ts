@@ -1,6 +1,6 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { rawModulePlugins } from '../tools/build/raw-modules';
 
@@ -79,6 +79,22 @@ describe('raw module build plugins', () => {
     expect(typed.response.headers['Content-Type']).toBe('text/javascript; charset=utf-8');
     expect((await request(handler, '/dn/outside.js')).response.statusCode).toBe(403);
     expect((await request(handler, '/utils/diagram-icons.js')).response.statusCode).toBe(404);
+  });
+
+  it('serves the actual DN entry, lesson, guide and shared utility after relocation', async () => {
+    const handler = serveHandler(resolve(import.meta.dirname, '..'));
+    for (const path of [
+      '/dn/index.js',
+      '/dn/lan.js',
+      '/dn/guide/lan.js',
+      '/utils/diagram-icons.js',
+      '/utils/motion.js',
+    ]) {
+      const { response } = await request(handler, path);
+      expect(response.statusCode, path).toBe(200);
+      expect(response.headers['Content-Type'], path).toBe('text/javascript; charset=utf-8');
+      expect(response.body?.toString().length, path).toBeGreaterThan(0);
+    }
   });
 
   it('copies raw files and compiles TypeScript to browser JS paths', async () => {
