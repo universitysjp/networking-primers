@@ -1,5 +1,5 @@
 import { bindDrag } from '@ui-sdk/core';
-import { travelMs } from '@/utils/motion.js';
+import { travelMs } from '@/lessons/networking/utils/motion.js';
 import { esc } from '@/util';
 import { ArrowMarker } from './components/arrow';
 import { mountInspection } from './components/element';

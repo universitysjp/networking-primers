@@ -1,4 +1,4 @@
-import { travelMs } from '@/utils/motion.js';
+import { travelMs } from '@/lessons/networking/utils/motion.js';
 import type { DiagramOptions } from '@/types';
 import { esc } from '@/util';
 import { ArrowMarker } from './components/arrow';

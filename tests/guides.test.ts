@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { loadAmtLessons } from '@/amt/index.js';
-import { lessons, guides } from '@/dn/index.js';
+import { loadAmtLessons } from '@/lessons/networking/amt/index.js';
+import { lessons, guides } from '@/lessons/networking/dn/index.js';
 import { guidedLesson } from '../src/guides';
-import { guide as gsmGuide } from '../src/amt/guide/2g';
+import { guide as gsmGuide } from '../src/lessons/networking/amt/guide/2g';
 import { describeStation, describeSignal } from '../src/maps/descriptions';
 import { scenarioControls } from '../src/scenarios';
 import { networkScenarioConfigurations } from '../src/networking/scenario-config';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { lessons as raw } from '@/dn/index.js';
+import { lessons as raw } from '@/lessons/networking/dn/index.js';
 import { inspectDiagram } from '../src/maps/components/diagram';
 import { describeSignal, describeStation } from '../src/maps/descriptions';
 import { maps } from '../src/maps/registry';

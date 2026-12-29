@@ -14,14 +14,14 @@ export default defineConfig({
   preview: { host: '127.0.0.1', port: 4173 },
   build: { target: 'es2022', sourcemap: false },
   lint: {
-    ignorePatterns: ['dist/**', '.firecrawl/**', 'src/dn/**'],
+    ignorePatterns: ['dist/**', '.firecrawl/**', 'src/lessons/networking/dn/**'],
     options: { typeAware: true, typeCheck: true },
   },
   fmt: {
     singleQuote: true,
     semi: true,
     printWidth: 100,
-    ignorePatterns: ['dist/**', '.firecrawl/**', 'src/dn/**', 'bun.lock'],
+    ignorePatterns: ['dist/**', '.firecrawl/**', 'src/lessons/networking/dn/**', 'bun.lock'],
   },
   test: {
     environment: 'happy-dom',

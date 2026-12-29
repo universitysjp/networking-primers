@@ -12,14 +12,14 @@
  * cleanup function that cancels any pending animation frame.
  *
  * Integration note: this file is loaded lazily as a raw browser ES module (the
- * build emits src/dn as /dn beside the app instead of bundling it), so bundler-only
+ * build emits src/lessons/networking/dn as /dn beside the app instead of bundling it), so bundler-only
  * features such as import.meta.glob are intentionally not used. Each lesson
  * module exports a named `lesson` (or `null` when the LMS materials do not
  * support it). Every slot below tries its expected file paths in order and
  * silently skips missing or null modules, so the DN track still works while
  * separate lesson modules land.
  *
- * See src/dn/README.md for source mapping, coverage and documented gaps.
+ * See src/lessons/networking/dn/README.md for source mapping, coverage and documented gaps.
  */
 
 const SLOTS = [

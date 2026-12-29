@@ -14,7 +14,7 @@ type Lesson = {
 };
 
 const modules = import.meta.glob<{ lesson: Lesson }>(
-  ['../src/amt/[2-5]g.{js,ts}', '../src/dn/{stp,stp-variants,vtp,vtp-variants,wan}.{js,ts}'],
+  ['../src/lessons/networking/amt/[2-5]g.{js,ts}', '../src/lessons/networking/dn/{stp,stp-variants,vtp,vtp-variants,wan}.{js,ts}'],
   { eager: true },
 );
 

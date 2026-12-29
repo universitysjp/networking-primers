@@ -1,4 +1,4 @@
-import type { DiagramOptions } from '../types';
+import type { DiagramOptions } from '../../../types';
 
 type MotionContext = Partial<DiagramOptions> & {
   defaultBaseMs?: number;
@@ -10,7 +10,7 @@ type MotionContext = Partial<DiagramOptions> & {
   timeS?: number;
 };
 
-import { travelMs } from '@/utils/motion.js';
+import { travelMs } from '@/lessons/networking/utils/motion.js';
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 const mod1 = (value: number) => ((value % 1) + 1) % 1;

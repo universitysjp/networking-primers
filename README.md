@@ -46,9 +46,9 @@ src/main.ts                small Vite entrypoint
 src/app/                   app composition, routing, persistence and shell state
 src/components/            Solid UI SDK components and their prop contracts
 src/maps/                  framework-independent network maps, scenes and renderers
-src/amt/                   AMT lesson modules, guide data and motion helpers
-src/dn/                    DN lesson modules, guides, content and lesson kit
-src/utils/                 canvas SVG icons and path-based motion utility
+src/lessons/networking/amt/                   AMT lesson modules, guide data and motion helpers
+src/lessons/networking/dn/                    DN lesson modules, guides, content and lesson kit
+src/lessons/networking/utils/                 canvas SVG icons and path-based motion utility
 src/guides.ts              maps track lessons into overview/build/explore steps
 src/player.ts              playback state and timing
 src/scenarios.ts           interactive one-shot scenarios
@@ -58,11 +58,11 @@ tools/build/               Vite middleware and emitted raw lesson modules
 tests/                     unit and integration tests
 ```
 
-`@/` resolves to `src/` in both TypeScript and Vite. Use it for imports across the app; keep relative imports for nearby files within a feature. AMT is code-split through Vite. DN stays lazy and is served/emitted as browser ESM under `/dn/`; `src/utils/` is emitted under `/utils/` for DN's shared diagram icons and motion helper.
+`@/` resolves to `src/` in both TypeScript and Vite. Use it for imports across the app; keep relative imports for nearby files within a feature. AMT is code-split through Vite. DN stays lazy and is served/emitted as browser ESM under `/dn/`; `src/lessons/networking/utils/` is emitted under `/utils/` for DN's shared diagram icons and motion helper.
 
 ## Distributed Networks study guide
 
-[Open the DN track](https://universitysjp.github.io/networking-primers/#/dn) · [Lecture sources and coverage](src/dn/README.md)
+[Open the DN track](https://universitysjp.github.io/networking-primers/#/dn) · [Lecture sources and coverage](src/lessons/networking/dn/README.md)
 
 The 13 lessons contain **138 displayed steps**: 13 overviews, 39 close-ups and 86 native lesson steps. Start with **Overview** to see the network, then follow **Build the path** one connection at a time. The remaining steps appear under **Explore** or **Scenarios**.
 

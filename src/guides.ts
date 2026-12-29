@@ -7,7 +7,7 @@ import { renderGsmOverview } from '@/maps/gsm-overview';
 import { renderCloseup } from '@/maps/closeup';
 import { portrait, route, scene, type Scene } from '@/maps/scene';
 
-const amtGuideModules = import.meta.glob<Guide>('./amt/guide/*.ts', {
+const amtGuideModules = import.meta.glob<Guide>('./lessons/networking/amt/guide/*.ts', {
   eager: true,
   import: 'guide',
 });

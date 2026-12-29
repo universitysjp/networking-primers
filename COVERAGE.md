@@ -51,7 +51,7 @@ Lecture 08 is the 2G/3G infrastructure deck. The LMS lists Mobile IP as Lecture 
 
 **IIN3502 · LMS course 2881 · 13 lessons · 138 guided steps**
 
-Start with [LAN design](https://universitysjp.github.io/networking-primers/#/dn/lan/0). The [lesson library](./src/dn/index.ts) continues in this order:
+Start with [LAN design](https://universitysjp.github.io/networking-primers/#/dn/lan/0). The [lesson library](./src/lessons/networking/dn/index.ts) continues in this order:
 
 - **Lessons 2–7:** VLANs, STP, STP variants, EtherChannel, VTP and VTP variants.
 - **Lessons 8–11:** HSRP, routing, access control lists and quality of service.

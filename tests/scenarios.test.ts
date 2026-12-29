@@ -3,7 +3,7 @@ import { render } from '@solidjs/web';
 import { getOwner } from 'solid-js';
 import { createViewHost } from '../src/app/view-host';
 import { ScenarioView } from '../src/scenario-view';
-import { content } from '@/dn/content/vlans.js';
+import { content } from '@/lessons/networking/dn/content/vlans.js';
 import { scenarioControls } from '../src/scenarios';
 import { networkScenarioConfigurations } from '../src/networking/scenario-config';
 

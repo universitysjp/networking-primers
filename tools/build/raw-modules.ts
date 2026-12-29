@@ -12,8 +12,8 @@ import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { transformWithOxc, type Plugin } from 'vite-plus';
 
 const RAW_ROOTS = [
-  { prefix: '/dn', sourceDir: 'src/dn', outputDir: 'dn' },
-  { prefix: '/utils', sourceDir: 'src/utils', outputDir: 'utils' },
+  { prefix: '/dn', sourceDir: 'src/lessons/networking/dn', outputDir: 'dn' },
+  { prefix: '/utils', sourceDir: 'src/lessons/networking/utils', outputDir: 'utils' },
 ] as const;
 
 const MIME_TYPES: Readonly<Record<string, string>> = {

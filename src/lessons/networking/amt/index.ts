@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import type { Lesson, LessonStep } from '../types';
+import type { Lesson, LessonStep } from '../../../types';
 
 type Generation = (typeof AMT_GENERATIONS)[number];
 type Status = { status: string; label: string; file: string; reason?: string };
@@ -152,7 +152,7 @@ export function normalizeAmtLesson(
 
 /**
  * Load every available AMT module. Always resolves; never throws.
- * @returns {Promise<{lessons: import('../types').Lesson[], statuses: Record<string, {status: string, label: string, file: string, reason?: string}>}>}
+ * @returns {Promise<{lessons: import('../../../types').Lesson[], statuses: Record<string, {status: string, label: string, file: string, reason?: string}>}>}
  */
 export async function loadAmtLessons() {
   const statuses: Record<string, Status> = {};

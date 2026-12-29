@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { scheduleFlows } from '@/dn/lib/animation.js';
-import { measureBaseMs, syncMotion } from '@/amt/motion.js';
-import { travelMs } from '@/utils/motion.js';
+import { scheduleFlows } from '@/lessons/networking/dn/lib/animation.js';
+import { measureBaseMs, syncMotion } from '@/lessons/networking/amt/motion.js';
+import { travelMs } from '@/lessons/networking/utils/motion.js';
 import { mountMap } from '../src/maps/map';
 import { fork, node, route, scene } from '../src/maps/scene';
 

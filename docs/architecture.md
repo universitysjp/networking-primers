@@ -6,7 +6,7 @@ This repository is a working networking course application, not yet a generic le
 
 - `src/types.ts` defines a lesson's metadata, steps, renderer and playback options. A renderer receives a DOM host and returns an optional cleanup function; it must handle the supplied progress and reduced-motion settings.
 - `src/guide-types.ts` describes the network-specific guide data. `src/guides.ts` combines it with scenes and native lesson steps. Invalid step, scene and station references fall back to the native lesson with a warning.
-- `src/amt/` and `src/dn/` own course content, citations, guides and diagram renderers. `src/maps/` owns the network scene model and visualization; `src/scenarios.ts` owns the current interactive scenarios. These are not general-purpose lesson primitives.
+- `src/lessons/networking/amt/` and `src/lessons/networking/dn/` own course content, citations, guides and diagram renderers. `src/maps/` owns the network scene model and visualization; `src/scenarios.ts` owns the current interactive scenarios. These are not general-purpose lesson primitives.
 - `src/player.ts` owns timing, step transitions and playback state without depending on Solid. `src/components/` provides the Solid UI SDK shell. `src/app/` connects the player, lessons, browser state and views.
 - `src/app/view-host.ts` owns Solid roots mounted into existing imperative containers. It disposes an old view before replacing it and disposes all tracked views on shutdown. Diagram renderers keep their own cleanup contract.
 
@@ -19,7 +19,7 @@ The application currently mounts several Solid view roots and updates them from 
 3. Add scenario data and controls if the lesson needs them. Current scenario behavior includes track-specific code in `src/scenarios.ts`.
 4. Update coverage documentation and add tests for the lesson, its scene and guide references, and both static and animated rendering where applicable.
 
-AMT uses Vite's module discovery. DN is lazy-loaded as browser ESM under `/dn/`; `tools/build/raw-modules.ts` compiles and serves TypeScript as `.js` paths, including shared diagram utilities under `/utils/`. The test-only guide-resolution plugin exists because Vitest analyzes dynamic guide imports differently. Preserve this dev/build contract until the loader is intentionally replaced and both missing-lesson behavior and deployed output are tested.
+AMT uses Vite's module discovery. DN source lives under `src/lessons/networking/dn/` and is lazy-loaded as browser ESM under `/dn/`; `tools/build/raw-modules.ts` compiles and serves TypeScript as `.js` paths, including shared diagram utilities under `/utils/`. The emitted URL layout stays shallow so relative imports keep working under the GitHub Pages base path. The test-only guide-resolution plugin exists because Vitest analyzes dynamic guide imports differently. Preserve this dev/build contract until the loader is intentionally replaced and both missing-lesson behavior and deployed output are tested.
 
 ## Direction for a reusable starting point
 

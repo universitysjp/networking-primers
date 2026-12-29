@@ -55,12 +55,18 @@ afterEach(() => {
 describe('raw module build plugins', () => {
   it('serves raw and typed modules, blocks symlink escapes, and treats missing roots as 404', async () => {
     const root = tempRoot();
-    mkdirSync(join(root, 'src', 'dn'), { recursive: true });
-    writeFileSync(join(root, 'src', 'dn', 'index.js'), 'export const lessons = [];');
-    writeFileSync(join(root, 'src', 'dn', 'typed.ts'), 'export const answer: number = 42;');
+    mkdirSync(join(root, 'src', 'lessons', 'networking', 'dn'), { recursive: true });
+    writeFileSync(
+      join(root, 'src', 'lessons', 'networking', 'dn', 'index.js'),
+      'export const lessons = [];',
+    );
+    writeFileSync(
+      join(root, 'src', 'lessons', 'networking', 'dn', 'typed.ts'),
+      'export const answer: number = 42;',
+    );
     const outside = join(root, 'private.js');
     writeFileSync(outside, 'private');
-    symlinkSync(outside, join(root, 'src', 'dn', 'outside.js'));
+    symlinkSync(outside, join(root, 'src', 'lessons', 'networking', 'dn', 'outside.js'));
 
     const handler = serveHandler(root);
     const result = await request(handler, '/dn/index.js?raw=1');
@@ -78,13 +84,20 @@ describe('raw module build plugins', () => {
   it('copies raw files and compiles TypeScript to browser JS paths', async () => {
     const root = tempRoot();
     const output = join(root, 'output');
-    mkdirSync(join(root, 'src', 'utils'), { recursive: true });
+    const dn = join(root, 'src', 'lessons', 'networking', 'dn');
+    mkdirSync(join(root, 'src', 'lessons', 'networking', 'utils'), { recursive: true });
+    mkdirSync(join(dn, 'guide'), { recursive: true });
+    writeFileSync(join(dn, 'index.ts'), 'export const lessons: unknown[] = [];');
+    writeFileSync(join(dn, 'guide', 'sample.ts'), 'export const guide = { overview: {} };');
     writeFileSync(
-      join(root, 'src', 'utils', 'diagram-icons.js'),
+      join(root, 'src', 'lessons', 'networking', 'utils', 'diagram-icons.js'),
       'export const icon = () => null;',
     );
-    writeFileSync(join(root, 'src', 'utils', '.DS_Store'), 'ignore');
-    writeFileSync(join(root, 'src', 'utils', 'typed.ts'), 'export const answer: number = 42;');
+    writeFileSync(join(root, 'src', 'lessons', 'networking', 'utils', '.DS_Store'), 'ignore');
+    writeFileSync(
+      join(root, 'src', 'lessons', 'networking', 'utils', 'typed.ts'),
+      'export const answer: number = 42;',
+    );
     const [, plugin] = rawModulePlugins(root, output);
 
     if (!plugin) throw new Error('copy plugin was not created');
@@ -96,6 +109,8 @@ describe('raw module build plugins', () => {
     expect(readFileSync(join(output, 'utils', 'typed.js'), 'utf8')).toContain('answer = 42');
     expect(() => readFileSync(join(output, 'utils', 'typed.ts'))).toThrow();
     expect(() => readFileSync(join(output, 'utils', '.DS_Store'))).toThrow();
-    expect(() => readFileSync(join(output, 'dn', 'index.js'))).toThrow();
+    expect(readFileSync(join(output, 'dn', 'index.js'), 'utf8')).toContain('lessons = []');
+    expect(readFileSync(join(output, 'dn', 'guide', 'sample.js'), 'utf8')).toContain('guide =');
+    expect(() => readFileSync(join(output, 'dn', 'index.ts'))).toThrow();
   });
 });

@@ -1,4 +1,4 @@
-import type { Guide } from '../../guide-types';
+import type { Guide } from '../../../../guide-types';
 
 export const guide = {
   overview: {

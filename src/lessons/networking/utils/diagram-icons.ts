@@ -22,7 +22,7 @@
  *   times without collisions.
  *
  * Use:
- *   import { icon } from '@/utils/diagram-icons';
+ *   import { icon } from '@/lessons/networking/utils/diagram-icons';
  *
  * API: `icon(name, x, y, size = 40)` centres the icon on (x, y) inside the host
  * SVG user space and fits it to a `size × size` square; `iconNames` lists the

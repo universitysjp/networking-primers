@@ -11,8 +11,8 @@
  * `render(container, stepIndex, options)` draws only the responsive diagram; the shell
  * owns titles, descriptions, transport controls and progress.
  */
-import type { DiagramOptions } from '../types';
-import { icon } from '@/utils/diagram-icons.js';
+import type { DiagramOptions } from '../../../types';
+import { icon } from '@/lessons/networking/utils/diagram-icons.js';
 import {
   liveProgress,
   measureBaseMs,

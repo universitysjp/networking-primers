@@ -5,7 +5,7 @@ import { createViewHost } from '@/app/view-host';
 import { loadDnModule } from '@/app/load-dn';
 import { SearchResults, Sequence, TimelineRows } from '@/components/dynamic';
 import '@/styles.css';
-import { loadAmtLessons } from '@/amt/index.js';
+import { loadAmtLessons } from '@/lessons/networking/amt/index.js';
 import { amtGuides, guidedLesson } from '@/guides';
 import type { Guide } from '@/guide-types';
 import { icon } from '@/icons';
