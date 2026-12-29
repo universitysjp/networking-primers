@@ -11,10 +11,7 @@ export interface NetworkLesson extends Lesson {
   map?: LessonMapCapability;
 }
 
-export function withMapCapability(
-  lesson: Lesson,
-  scenes: readonly Scene[],
-): NetworkLesson {
+export function withMapCapability(lesson: Lesson, scenes: readonly Scene[]): NetworkLesson {
   return { ...lesson, map: { scenes } };
 }
 

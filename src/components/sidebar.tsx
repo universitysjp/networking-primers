@@ -62,7 +62,9 @@ export function Sidebar(props: SidebarOptions) {
         class="lesson-list min-h-0 flex-1 overscroll-contain overflow-y-auto px-2 py-2"
         id="lesson-list"
         role="list"
-        aria-label={isDn() ? 'Distributed Networks lessons' : 'Advanced Mobile Technologies lessons'}
+        aria-label={
+          isDn() ? 'Distributed Networks lessons' : 'Advanced Mobile Technologies lessons'
+        }
       >
         <Switch
           fallback={
@@ -203,7 +205,10 @@ export function Sidebar(props: SidebarOptions) {
         <div class="pending-strip flex flex-none items-center gap-2 border-t border-line px-3 py-2 text-sm text-muted">
           <strong class="whitespace-nowrap font-semibold text-warn">Pending</strong>
           <span>
-            {pending().map((entry) => entry.label).join(' · ')} module
+            {pending()
+              .map((entry) => entry.label)
+              .join(' · ')}{' '}
+            module
             {pending().length === 1 ? '' : 's'}
           </span>
         </div>

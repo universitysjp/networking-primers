@@ -66,7 +66,9 @@ function AmtStageEmpty(props: { props: StageEmptyProps }) {
           </div>
           <p class="mt-4 text-xs font-semibold text-muted uppercase">AMT TRACK</p>
           <h3 class="mt-2 text-xl font-semibold text-ink">No lesson selected</h3>
-          <p class="mt-2 text-base leading-7 text-muted">Pick a lesson from the library to begin.</p>
+          <p class="mt-2 text-base leading-7 text-muted">
+            Pick a lesson from the library to begin.
+          </p>
         </div>
       }
     >
@@ -82,7 +84,11 @@ function AmtStageEmpty(props: { props: StageEmptyProps }) {
         </p>
         <PendingModules statuses={props.props.moduleStatuses} />
         <div class="mt-4 flex flex-wrap gap-3">
-          <Button class="action-btn h-auto gap-2 px-3 py-2" type="button" data-empty-action="retry-amt">
+          <Button
+            class="action-btn h-auto gap-2 px-3 py-2"
+            type="button"
+            data-empty-action="retry-amt"
+          >
             <Icon name="reset" size={12} /> Reload modules
           </Button>
           <Button class="action-btn h-auto gap-2 px-3 py-2" type="button" data-empty-action="go-dn">
@@ -106,7 +112,10 @@ function DnStageEmpty(props: { props: StageEmptyProps }) {
     <Show
       when={loading()}
       fallback={
-        <div class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8" role="status">
+        <div
+          class="empty-card w-full max-w-lg border border-line bg-panel p-6 sm:p-8"
+          role="status"
+        >
           <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
             <Icon name="layers" size={20} />
           </div>
@@ -114,13 +123,23 @@ function DnStageEmpty(props: { props: StageEmptyProps }) {
           <h3 class="mt-2 text-xl font-semibold text-ink">DN module not integrated yet</h3>
           <p class="mt-2 text-base leading-7 text-muted">{detail()}</p>
           <div class="empty-code mt-4 overflow-x-auto border border-line bg-panel2 p-3 font-mono text-sm text-ink whitespace-nowrap">
-            {'dn/index.js → export const lessons = [ { id, title, subtitle, sources, steps, render } ]'}
+            {
+              'dn/index.js → export const lessons = [ { id, title, subtitle, sources, steps, render } ]'
+            }
           </div>
           <div class="mt-4 flex flex-wrap gap-3">
-            <Button class="action-btn h-auto gap-2 border-accent bg-accent px-3 py-2 text-accentink" type="button" data-empty-action="go-amt">
+            <Button
+              class="action-btn h-auto gap-2 border-accent bg-accent px-3 py-2 text-accentink"
+              type="button"
+              data-empty-action="go-amt"
+            >
               <Icon name="arrowRight" size={13} /> Explore AMT
             </Button>
-            <Button class="action-btn h-auto gap-2 px-3 py-2" type="button" data-empty-action="retry-dn">
+            <Button
+              class="action-btn h-auto gap-2 px-3 py-2"
+              type="button"
+              data-empty-action="retry-dn"
+            >
               <Icon name="reset" size={12} /> Retry DN load
             </Button>
           </div>

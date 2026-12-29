@@ -12,101 +12,104 @@ export function Overview(props: OverviewOptions) {
     <Show
       when={props.lesson}
       fallback={
-      <Switch
-        fallback={
-          <>
+        <Switch
+          fallback={
+            <>
+              <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
+                NO LESSON LOADED
+              </h3>
+              <p class="mt-2 text-sm leading-6 text-muted">
+                Choose a lesson from the library to see its brief, sources and step notes.
+              </p>
+            </>
+          }
+        >
+          <Match
+            when={
+              props.track === 'dn' && (props.dnStatus === 'loading' || props.dnStatus === 'idle')
+            }
+          >
             <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
-              NO LESSON LOADED
+              PREPARING DISTRIBUTED NETWORKS
+            </h3>
+            <div class="skeleton-stack" aria-hidden="true">
+              <div class="skeleton-line w-10/12" />
+              <div class="skeleton-line w-7/12" />
+              <div class="skeleton-line w-11/12" />
+              <div class="skeleton-line w-8/12" />
+            </div>
+          </Match>
+          <Match when={props.track === 'dn'}>
+            <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
+              DN MODULE NOT AVAILABLE YET
             </h3>
             <p class="mt-2 text-sm leading-6 text-muted">
-              Choose a lesson from the library to see its brief, sources and step notes.
+              The shared shell is ready for the Distributed Networks lessons. It expects{' '}
+              <code>dn/index.js</code> to export a named <code>lessons</code> array that follows the
+              same contract as AMT: id, title, subtitle, sources, steps and a render function.
             </p>
-          </>
-        }
-      >
-        <Match
-          when={props.track === 'dn' && (props.dnStatus === 'loading' || props.dnStatus === 'idle')}
-        >
-          <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
-            PREPARING DISTRIBUTED NETWORKS
-          </h3>
-          <div class="skeleton-stack" aria-hidden="true">
-            <div class="skeleton-line w-10/12" />
-            <div class="skeleton-line w-7/12" />
-            <div class="skeleton-line w-11/12" />
-            <div class="skeleton-line w-8/12" />
-          </div>
-        </Match>
-        <Match when={props.track === 'dn'}>
-          <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
-            DN MODULE NOT AVAILABLE YET
-          </h3>
-          <p class="mt-2 text-sm leading-6 text-muted">
-            The shared shell is ready for the Distributed Networks lessons. It expects{' '}
-            <code>dn/index.js</code> to export a named <code>lessons</code> array that follows the
-            same contract as AMT: id, title, subtitle, sources, steps and a render function.
-          </p>
-          <div class="mt-4 border border-dashed border-warn/50 bg-warn/5 p-3">
-            <div class="mb-1 flex items-center gap-2 text-xs font-semibold text-warn">
-              <Icon name="info" size={14} /> INTEGRATION STATUS
+            <div class="mt-4 border border-dashed border-warn/50 bg-warn/5 p-3">
+              <div class="mb-1 flex items-center gap-2 text-xs font-semibold text-warn">
+                <Icon name="info" size={14} /> INTEGRATION STATUS
+              </div>
+              <p class="m-0 text-sm leading-6 text-muted">
+                {props.dnStatus === 'invalid' && (props.dnSkipped ?? 0) > 0
+                  ? `${props.dnSkipped} DN module ${props.dnSkipped === 1 ? 'entry was' : 'entries were'} skipped because they did not match the shared lesson contract.`
+                  : props.dnStatus === 'empty'
+                    ? 'dn/index.js resolved but exported an empty lessons array.'
+                    : props.dnStatus === 'missing'
+                      ? 'dn/index.js could not be loaded from this workspace. No DN content has been fabricated in its place.'
+                      : 'The DN track has not been requested yet.'}
+              </p>
             </div>
-            <p class="m-0 text-sm leading-6 text-muted">
-              {props.dnStatus === 'invalid' && (props.dnSkipped ?? 0) > 0
-                ? `${props.dnSkipped} DN module ${props.dnSkipped === 1 ? 'entry was' : 'entries were'} skipped because they did not match the shared lesson contract.`
-                : props.dnStatus === 'empty'
-                  ? 'dn/index.js resolved but exported an empty lessons array.'
-                  : props.dnStatus === 'missing'
-                    ? 'dn/index.js could not be loaded from this workspace. No DN content has been fabricated in its place.'
-                    : 'The DN track has not been requested yet.'}
+            <p class="mt-4 text-xs font-semibold text-muted">SHARED CONTRACT</p>
+            <ul class="mt-2 flex list-none flex-col gap-3 p-0">
+              <li class="flex items-start gap-2">
+                <Icon class="mt-1 size-4 flex-none text-muted" name="file" size={14} />
+                <span class="text-sm leading-6 text-muted">
+                  <strong>dn/index.js</strong> exports <code>lessons</code> as an array.
+                </span>
+              </li>
+              <li class="flex items-start gap-2">
+                <Icon class="mt-1 size-4 flex-none text-muted" name="file" size={14} />
+                <span class="text-sm leading-6 text-muted">
+                  Each lesson provides id, title, subtitle, sources, steps and render(container,
+                  stepIndex, options).
+                </span>
+              </li>
+              <li class="flex items-start gap-2">
+                <Icon class="mt-1 size-4 flex-none text-muted" name="file" size={14} />
+                <span class="text-sm leading-6 text-muted">
+                  Diagram containers receive the shared CSS variables --bg, --panel, --text,
+                  --muted, --border and --accent.
+                </span>
+              </li>
+            </ul>
+          </Match>
+          <Match when={props.track === 'amt' && pending()}>
+            <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
+              AMT LESSONS ARE LANDING
+            </h3>
+            <p class="mt-2 text-sm leading-6 text-muted">
+              Generation modules are authored independently under <code>amt/</code> and aggregated
+              by <code>amt/index.js</code>. Missing, pending or invalid modules are skipped
+              gracefully — ready lessons appear in the library as soon as they resolve.
             </p>
-          </div>
-          <p class="mt-4 text-xs font-semibold text-muted">SHARED CONTRACT</p>
-          <ul class="mt-2 flex list-none flex-col gap-3 p-0">
-            <li class="flex items-start gap-2">
-              <Icon class="mt-1 size-4 flex-none text-muted" name="file" size={14} />
-              <span class="text-sm leading-6 text-muted">
-                <strong>dn/index.js</strong> exports <code>lessons</code> as an array.
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <Icon class="mt-1 size-4 flex-none text-muted" name="file" size={14} />
-              <span class="text-sm leading-6 text-muted">
-                Each lesson provides id, title, subtitle, sources, steps and render(container,
-                stepIndex, options).
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <Icon class="mt-1 size-4 flex-none text-muted" name="file" size={14} />
-              <span class="text-sm leading-6 text-muted">
-                Diagram containers receive the shared CSS variables --bg, --panel, --text, --muted,
-                --border and --accent.
-              </span>
-            </li>
-          </ul>
-        </Match>
-        <Match when={props.track === 'amt' && pending()}>
-          <h3 class="mt-4 text-base font-semibold text-ink [overflow-wrap:anywhere]">
-            AMT LESSONS ARE LANDING
-          </h3>
-          <p class="mt-2 text-sm leading-6 text-muted">
-            Generation modules are authored independently under <code>amt/</code> and aggregated by{' '}
-            <code>amt/index.js</code>. Missing, pending or invalid modules are skipped gracefully —
-            ready lessons appear in the library as soon as they resolve.
-          </p>
-          <PendingModules statuses={props.moduleStatuses} />
-          <div class="mt-4 border border-dashed border-warn/50 bg-warn/5 p-3">
-            <div class="mb-1 flex items-center gap-2 text-xs font-semibold text-warn">
-              <Icon name="info" size={14} /> SHARED CONTRACT
+            <PendingModules statuses={props.moduleStatuses} />
+            <div class="mt-4 border border-dashed border-warn/50 bg-warn/5 p-3">
+              <div class="mb-1 flex items-center gap-2 text-xs font-semibold text-warn">
+                <Icon name="info" size={14} /> SHARED CONTRACT
+              </div>
+              <p class="m-0 text-sm leading-6 text-muted">
+                Each module exports <code>lesson</code> (or <code>null</code>) with id, title,
+                subtitle, sources, steps and render(container, stepIndex, options). Diagram
+                containers receive the shared <code>--bg</code>, <code>--panel</code>,{' '}
+                <code>--text</code>, <code>--muted</code>, <code>--border</code> and{' '}
+                <code>--accent</code> variables.
+              </p>
             </div>
-            <p class="m-0 text-sm leading-6 text-muted">
-              Each module exports <code>lesson</code> (or <code>null</code>) with id, title,
-              subtitle, sources, steps and render(container, stepIndex, options). Diagram containers
-              receive the shared <code>--bg</code>, <code>--panel</code>, <code>--text</code>,{' '}
-              <code>--muted</code>, <code>--border</code> and <code>--accent</code> variables.
-            </p>
-          </div>
-        </Match>
-      </Switch>
+          </Match>
+        </Switch>
       }
     >
       {(lesson) => <ActiveOverview props={props} lesson={lesson} />}

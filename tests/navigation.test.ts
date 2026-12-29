@@ -55,7 +55,9 @@ describe('browser hash navigation between tracks', () => {
     window.location.hash = '#/dn/test-dn/2';
     await waitFor(() => document.querySelector('#hud-category')?.textContent === 'DN');
     await waitFor(() => document.querySelector('#hud-step')?.textContent === '03 / 03');
-    expect(document.querySelector('#diagram-host')?.textContent).toContain('No map for this lesson');
+    expect(document.querySelector('#diagram-host')?.textContent).toContain(
+      'No map for this lesson',
+    );
     document.querySelector<HTMLButtonElement>('#view-tab-diagram')?.click();
     expect(document.querySelector('#diagram-host')?.textContent).toBe('DN step 2');
     document.querySelector<HTMLButtonElement>('#stage-focus-btn')?.click();

@@ -16,11 +16,11 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
     <Show
       when={props.lesson}
       fallback={
-      <tr>
-        <td class="timeline-empty p-6 text-center text-sm text-muted" colspan="5">
-          No steps to show
-        </td>
-      </tr>
+        <tr>
+          <td class="timeline-empty p-6 text-center text-sm text-muted" colspan="5">
+            No steps to show
+          </td>
+        </tr>
       }
     >
       {(lesson) => (
@@ -41,43 +41,43 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
                 ),
               );
             return (
-          <tr
-            class={`timeline-row ${state()} cursor-pointer border-b border-line hover:bg-panel2 ${index() === props.stepIndex ? 'bg-panel2' : ''}`}
-            data-step={index()}
-          >
-            <td class="col-num w-12 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-9 max-[639px]:pl-2">
-              <Button
-                class={`row-jump grid size-7 place-items-center border border-strong bg-panel text-xs font-medium tabular-nums text-muted hover:border-accent hover:text-accent aria-current:border-accent aria-current:bg-accent aria-current:text-accentink ${index() < props.stepIndex ? 'border-good text-good' : ''}`}
-                type="button"
+              <tr
+                class={`timeline-row ${state()} cursor-pointer border-b border-line hover:bg-panel2 ${index() === props.stepIndex ? 'bg-panel2' : ''}`}
                 data-step={index()}
-                aria-current={index() === props.stepIndex ? 'step' : undefined}
-                aria-label={`Go to step ${index() + 1}: ${step.title}`}
               >
-                {index() + 1}
-              </Button>
-            </td>
-            <td class="col-stage w-48 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-[132px] max-[639px]:px-2">
-              <div
-                class={`row-title truncate text-sm font-medium ${index() < props.stepIndex ? 'text-muted' : 'text-ink'}`}
-                title={step.title}
-              >
-                {step.title}
-              </div>
-            </td>
-            <td class="overflow-hidden px-3 py-2 align-middle whitespace-nowrap">
-              <div class="row-desc truncate text-sm text-muted" title={step.description}>
-                {step.description}
-              </div>
-            </td>
-            <td class="col-ref w-40 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:hidden">
-              <div class="row-ref truncate text-xs text-muted" title={ref()}>
-                {ref()}
-              </div>
-            </td>
-            <td class="col-time w-20 overflow-hidden px-3 py-2 text-right align-middle whitespace-nowrap max-[639px]:hidden">
-              <span class="row-time text-xs tabular-nums text-muted">{duration()}</span>
-            </td>
-          </tr>
+                <td class="col-num w-12 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-9 max-[639px]:pl-2">
+                  <Button
+                    class={`row-jump grid size-7 place-items-center border border-strong bg-panel text-xs font-medium tabular-nums text-muted hover:border-accent hover:text-accent aria-current:border-accent aria-current:bg-accent aria-current:text-accentink ${index() < props.stepIndex ? 'border-good text-good' : ''}`}
+                    type="button"
+                    data-step={index()}
+                    aria-current={index() === props.stepIndex ? 'step' : undefined}
+                    aria-label={`Go to step ${index() + 1}: ${step.title}`}
+                  >
+                    {index() + 1}
+                  </Button>
+                </td>
+                <td class="col-stage w-48 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:w-[132px] max-[639px]:px-2">
+                  <div
+                    class={`row-title truncate text-sm font-medium ${index() < props.stepIndex ? 'text-muted' : 'text-ink'}`}
+                    title={step.title}
+                  >
+                    {step.title}
+                  </div>
+                </td>
+                <td class="overflow-hidden px-3 py-2 align-middle whitespace-nowrap">
+                  <div class="row-desc truncate text-sm text-muted" title={step.description}>
+                    {step.description}
+                  </div>
+                </td>
+                <td class="col-ref w-40 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:hidden">
+                  <div class="row-ref truncate text-xs text-muted" title={ref()}>
+                    {ref()}
+                  </div>
+                </td>
+                <td class="col-time w-20 overflow-hidden px-3 py-2 text-right align-middle whitespace-nowrap max-[639px]:hidden">
+                  <span class="row-time text-xs tabular-nums text-muted">{duration()}</span>
+                </td>
+              </tr>
             );
           }}
         </For>

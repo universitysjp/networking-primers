@@ -125,9 +125,7 @@ describe('view host', () => {
     expect(host.querySelector('[data-lesson-id="one"]')?.getAttribute('aria-expanded')).toBe(
       'true',
     );
-    const firstNumber = host.querySelector<HTMLElement>(
-      '.step-link[aria-current="step"] span',
-    );
+    const firstNumber = host.querySelector<HTMLElement>('.step-link[aria-current="step"] span');
     expect(firstNumber?.textContent).toBe('1');
     expect(firstNumber?.classList.contains('bg-accent')).toBe(true);
     expect(firstNumber?.classList.contains('text-accentink')).toBe(true);

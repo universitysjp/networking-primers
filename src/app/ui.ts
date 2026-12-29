@@ -27,26 +27,23 @@ export function mountShell(
   const [searchOpen, setSearchOpen] = createSignal(false);
   const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
 
-  const dispose = render(
-    () => {
-      const owner = getOwner();
-      if (owner && views) {
-        views.attach(owner);
-        onCleanup(() => views.dispose());
-      }
-      return Shell({
-        brandMark: BRAND_MARK,
-        selectedTrack,
-        selectedView,
-        searchOpen,
-        setSearchOpen,
-        shortcutsOpen,
-        setShortcutsOpen,
-        ...callbacks,
-      });
-    },
-    root,
-  );
+  const dispose = render(() => {
+    const owner = getOwner();
+    if (owner && views) {
+      views.attach(owner);
+      onCleanup(() => views.dispose());
+    }
+    return Shell({
+      brandMark: BRAND_MARK,
+      selectedTrack,
+      selectedView,
+      searchOpen,
+      setSearchOpen,
+      shortcutsOpen,
+      setShortcutsOpen,
+      ...callbacks,
+    });
+  }, root);
   return {
     selectedTrack,
     selectedView,

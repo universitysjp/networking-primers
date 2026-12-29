@@ -213,7 +213,8 @@ const scenarioRoot = byId('scenarios');
 const paintScenarios = scenarioControls(
   scenarioRoot,
   (index) => player.goToStep(index, { runOnce: true }),
-  (lesson) => lessonRegistry[track()].find((entry) => entry.id === lesson.id)?.capabilities.scenario,
+  (lesson) =>
+    lessonRegistry[track()].find((entry) => entry.id === lesson.id)?.capabilities.scenario,
   {
     mount: (props) => views.mountComponent(scenarioRoot, ScenarioView, props),
     clear: () => views.clear(scenarioRoot),
@@ -394,15 +395,15 @@ function renderSidebar(contentChanged = false): void {
   const focusState = captureSidebarFocus();
 
   renderComponent(sidebar, Sidebar, {
-      track: track(),
-      lessons,
-      collapsed,
-      activeLessonId,
-      stepIndex: player.stepIndex,
-      dnStatus,
-      dnSkipped,
-      moduleStatuses: amtStatuses,
-    });
+    track: track(),
+    lessons,
+    collapsed,
+    activeLessonId,
+    stepIndex: player.stepIndex,
+    dnStatus,
+    dnSkipped,
+    moduleStatuses: amtStatuses,
+  });
   paintMotionToggle();
   const newList = document.getElementById('lesson-list');
   if (newList) {
@@ -448,7 +449,6 @@ function restoreSidebarFocus(state: SidebarFocusState | null): void {
   }
   if (selector) sidebar.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
 }
-
 
 function paintStageAndOverview(
   lesson: Lesson | null,
@@ -1150,12 +1150,12 @@ function refreshSearchResults(resetActive = false): void {
   if (resetActive) searchActiveIndex = 0;
   else searchActiveIndex = clamp(searchActiveIndex, 0, Math.max(0, searchResults.length - 1));
   renderComponent(searchResultsEl, SearchResults, {
-      results: searchResults,
-      activeIndex: searchActiveIndex,
-      query,
-      loadingDn: dnStatus === 'loading' || dnStatus === 'idle',
-      counts: { amt: lessonRegistry.amt.length, dn: lessonRegistry.dn.length },
-    });
+    results: searchResults,
+    activeIndex: searchActiveIndex,
+    query,
+    loadingDn: dnStatus === 'loading' || dnStatus === 'idle',
+    counts: { amt: lessonRegistry.amt.length, dn: lessonRegistry.dn.length },
+  });
   if (searchResults.length)
     searchInput.setAttribute('aria-activedescendant', `search-result-${searchActiveIndex}`);
   else searchInput.removeAttribute('aria-activedescendant');

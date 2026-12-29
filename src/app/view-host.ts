@@ -121,7 +121,11 @@ export function createViewHost() {
         mounted.set(element, { dispose: render(view, element) });
       }
     },
-    mountComponent<P extends object>(element: HTMLElement, component: Component<P>, props: P): void {
+    mountComponent<P extends object>(
+      element: HTMLElement,
+      component: Component<P>,
+      props: P,
+    ): void {
       if (disposed) return;
       const current = mounted.get(element);
       if (current?.component === component && current.updateProps) {
@@ -139,8 +143,7 @@ export function createViewHost() {
             insert(element, createComponent(component, state as P));
             mounted.set(element, {
               component: component as Component<object>,
-              updateProps: (next) =>
-                setState((draft) => Object.assign(draft, next)),
+              updateProps: (next) => setState((draft) => Object.assign(draft, next)),
               dispose: () => {
                 dispose();
                 element.replaceChildren();
