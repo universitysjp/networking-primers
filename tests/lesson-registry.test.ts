@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vite-plus/test';
+import { createLessonRegistry, findRegisteredLesson } from '@/lesson-registry';
+import { createNetworkingLessonRegistry } from '@/networking/lesson-registry';
+import type { Lesson } from '@/types';
+
+function lesson(id: string): Lesson {
+  return {
+    id,
+    title: id,
+    subtitle: '',
+    sources: ['Course material, p. 1'],
+    steps: [{ title: 'Step', description: 'Description' }],
+    render() {},
+  };
+}
+
+describe('lesson registry', () => {
+  it('derives track and teaching order from loaded lessons and retains capabilities', () => {
+    const first = lesson('first');
+    const second = lesson('second');
+    const sceneCapability = { marker: 'map' };
+    const registry = createLessonRegistry([first, second], 'amt', (item) =>
+      item.id === 'first' ? { customCapability: sceneCapability } : {},
+    );
+
+    expect(registry.map(({ id, track, order }) => [id, track, order])).toEqual([
+      ['first', 'amt', 0],
+      ['second', 'amt', 1],
+    ]);
+    expect(registry[0]?.lesson).toBe(first);
+    expect(registry[0]?.customCapability).toBe(sceneCapability);
+    expect(findRegisteredLesson(registry, 'second')?.lesson).toBe(second);
+    expect(findRegisteredLesson(registry, 'missing')).toBeUndefined();
+  });
+
+  it('rejects duplicate lesson IDs within a track', () => {
+    expect(() => createLessonRegistry([lesson('same'), lesson('same')], 'dn')).toThrow(
+      'Cannot register duplicate dn lesson id "same".',
+    );
+  });
+
+  it('attaches existing scenes and declared course scenario data by lesson ID', () => {
+    const [entry] = createNetworkingLessonRegistry([lesson('vlans')], 'dn');
+    expect(entry?.map?.scenes.length).toBeGreaterThan(0);
+    expect(entry?.scenario?.kind).toBe('choice-group');
+    expect(entry?.guide).toBeUndefined();
+  });
+});
