@@ -1,95 +1,107 @@
+import { render } from '@solidjs/web';
+import { createComponent, createStore, flush } from 'solid-js';
+import { ScenarioView, type ScenarioViewProps } from '@/scenario-view';
 import type { Lesson } from '@/types';
 import type { ScenarioConfiguration } from '@/scenario-types';
-import { networkScenarioConfigurations } from '@/networking/scenario-config';
-import { esc } from '@/util';
 
 type ScenarioLookup = (lesson: Lesson) => ScenarioConfiguration | undefined;
+
+/** Allows an application to mount the controls under its own Solid owner. */
+export interface ScenarioViewHost {
+  mount(props: ScenarioViewProps): void;
+  clear(): void;
+}
 
 /** Mount controls for lesson actions; optional choice groups are course data. */
 export function scenarioControls(
   root: HTMLElement,
   run: (index: number) => void,
-  lookup: ScenarioLookup = (lesson) => networkScenarioConfigurations[lesson.id],
+  lookup: ScenarioLookup = () => undefined,
+  host?: ScenarioViewHost,
 ) {
   let current: Lesson | null = null;
   let config: ScenarioConfiguration | undefined;
-  let selectors: HTMLSelectElement[] = [];
+  let values: string[] = [];
   let start = 0;
+  let disposeLocal: (() => void) | undefined;
+  let updateLocal: ((props: ScenarioViewProps) => void) | undefined;
 
   const selectedStep = (): number | undefined => {
     const match = config?.cases.find(
       (item) =>
-        item.values.length === selectors.length &&
-        item.values.every((value, index) => selectors[index]?.value === value),
+        item.values.length === values.length &&
+        item.values.every((value, i) => values[i] === value),
     );
     return match === undefined ? undefined : start + match.stepOffset;
   };
-  const runSelected = () => {
+  const runGroup = () => {
     const step = selectedStep();
     if (step !== undefined) run(step);
   };
+  const select = (index: number, value: string) => {
+    values[index] = value;
+    runGroup();
+  };
 
-  root.addEventListener('change', (event) => {
-    if (event.target instanceof HTMLSelectElement && selectors.includes(event.target))
-      runSelected();
-  });
-  root.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLButtonElement>('[data-scenario]');
-    if (!button || !root.contains(button)) return;
-    if (button.dataset.scenario === 'choice-group') runSelected();
-    else {
-      const step = Number(button.dataset.scenario);
-      if (Number.isInteger(step)) run(step);
+  const mount = (props: ScenarioViewProps) => {
+    if (host) {
+      host.mount(props);
+      return;
     }
-  });
+    if (updateLocal) {
+      updateLocal(props);
+      flush();
+      return;
+    }
+    const [state, setState] = createStore(props);
+    updateLocal = (next) =>
+      setState((draft) => {
+        Object.assign(draft, next);
+      });
+    disposeLocal = render(() => createComponent(ScenarioView, state), root);
+  };
+  const clear = () => {
+    if (host) host.clear();
+    disposeLocal?.();
+    disposeLocal = undefined;
+    updateLocal = undefined;
+  };
 
-  return (lesson: Lesson | null, step: number) => {
+  const paint = (lesson: Lesson | null, step: number) => {
     root.hidden = !lesson?.steps[step]?.action;
     if (root.hidden || !lesson) {
-      if (current) root.replaceChildren();
-      selectors = [];
+      if (current) clear();
       current = null;
       config = undefined;
+      values = [];
       return;
     }
     if (current !== lesson) {
       current = lesson;
       config = lookup(lesson);
       start = lesson.steps.findIndex(({ action }) => action);
-      const grouped = new Set(config?.cases.map((item) => start + item.stepOffset) ?? []);
-      let groupRendered = false;
-      root.innerHTML = lesson.steps
-        .map(({ action }, index) => {
-          if (!action) return '';
-          if (config && grouped.has(index)) {
-            if (groupRendered) return '';
-            groupRendered = true;
-            const fields = config.fields
-              .map(
-                (field) => `<label>${esc(field.label)}
-                  <select aria-label="${esc(field.accessibleLabel)}">${field.options
-                    .map((option) => `<option>${esc(option)}</option>`)
-                    .join('')}</select>
-                </label>`,
-              )
-              .join('');
-            return `<div class="port-settings"><button type="button" data-scenario="choice-group">${esc(config.label)}</button>${fields}</div>`;
-          }
-          return `<button type="button" data-scenario="${index}">${esc(action)}</button>`;
-        })
-        .join('');
-      selectors = Array.from(root.querySelectorAll('select'));
+      values = config?.fields.map((field) => field.options[0] ?? '') ?? [];
     }
     const activeCase = config?.cases.find((item) => start + item.stepOffset === step);
-    if (activeCase) {
-      selectors.forEach((selector, index) => {
-        selector.value = activeCase.values[index] ?? '';
-      });
-    }
-    const active = activeCase ? 'choice-group' : String(step);
-    root.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.scenario === active));
+    if (activeCase) values = [...activeCase.values];
+    mount({
+      steps: lesson.steps,
+      step,
+      start,
+      config,
+      values: [...values],
+      onSelect: select,
+      onRun: run,
+      onRunGroup: runGroup,
     });
   };
+  return Object.assign(paint, {
+    dispose() {
+      clear();
+      root.hidden = true;
+      current = null;
+      config = undefined;
+      values = [];
+    },
+  });
 }

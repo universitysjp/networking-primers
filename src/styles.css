@@ -376,19 +376,6 @@
   background: var(--accent);
 }
 
-.port-settings,
-.port-settings label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.port-settings {
-  gap: 9px;
-}
-
 @media (max-width: 700px) {
   #scenarios button,
   #scenarios select {
@@ -398,12 +385,6 @@
 
   #scenarios > button {
     flex: 1 0 auto;
-  }
-
-  .port-settings {
-    order: -1;
-    justify-content: center;
-    width: 100%;
   }
 }
 
