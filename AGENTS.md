@@ -35,10 +35,12 @@ src/components/            Solid UI SDK shell components + component prop contra
 src/maps/                  shared interactive map canvas, scene graphs and SVG renderers
 src/lessons/networking/amt/ AMT lessons, aggregator, guide data and motion support
 src/lessons/networking/dn/  DN lessons, guides, course content and lesson kit (DN-owned)
-src/lessons/networking/utils/                 diagram-specific SVG set and path-based motion helper
+src/lessons/networking/utils/  diagram-specific SVG set and path-based motion helper
 src/guides.ts              overview, progressive close-ups and detailed examples
 src/player.ts              step timer / auto-advance / progress (duration = base / speed)
-src/scenarios.ts           one-shot scenarios and DTP port combinations
+src/lesson-registry.ts     generic loaded-lesson registry and optional capabilities
+src/scenarios.ts           data-driven scenario controller and validation
+src/scenario-view.tsx      reusable Solid scenario controls
 src/types.ts, src/util.ts  shared lesson contracts and pure helpers
 src/styles.css             Tailwind entry, tokens, shell/layout/responsive/reduced-motion CSS
 tools/build/               serves/emits the nested DN source as `/dn/` and `src/lessons/networking/utils/` as `/utils/`

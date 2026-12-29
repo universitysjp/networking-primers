@@ -41,21 +41,21 @@ Open [localhost:5173](http://127.0.0.1:5173). Use `bun run check` for formatting
 See [architecture and reuse](docs/architecture.md) for the lesson boundaries, current limitations and direction for a reusable starter.
 
 ```text
-index.html                 static metadata and app mount
-src/main.ts                small Vite entrypoint
-src/app/                   app composition, routing, persistence and shell state
-src/components/            Solid UI SDK components and their prop contracts
-src/maps/                  framework-independent network maps, scenes and renderers
-src/lessons/networking/amt/                   AMT lesson modules, guide data and motion helpers
-src/lessons/networking/dn/                    DN lesson modules, guides, content and lesson kit
-src/lessons/networking/utils/                 canvas SVG icons and path-based motion utility
-src/guides.ts              maps track lessons into overview/build/explore steps
-src/player.ts              playback state and timing
-src/scenarios.ts           interactive one-shot scenarios
-src/types.ts, src/util.ts  shared lesson contracts and pure helpers
-src/styles.css             Tailwind entry, tokens, shell/layout and responsive styles
-tools/build/               Vite middleware and emitted raw lesson modules
-tests/                     unit and integration tests
+index.html                        static metadata and app mount
+src/main.ts                       Vite entrypoint
+src/app/                          application orchestration and owned views
+src/components/                   Solid UI SDK shell components
+src/lesson-registry.ts            generic loaded-lesson registry
+src/lessons/networking/           course registry, scenarios, AMT, DN and shared assets
+src/maps/                         network scenes and map renderer
+src/guides.ts                     network guide composition
+src/scenarios.ts                  scenario controller and validation
+src/scenario-view.tsx             reusable Solid scenario controls
+src/player.ts                     playback state and timing
+src/types.ts, src/util.ts         lesson contracts and pure helpers
+src/styles.css                    Tailwind entry, tokens and remaining styles
+tools/build/                      dev middleware and emitted DN modules
+tests/                            unit and integration tests
 ```
 
 `@/` resolves to `src/` in both TypeScript and Vite. Use it for imports across the app; keep relative imports for nearby files within a feature. AMT is code-split through Vite. DN stays lazy and is served/emitted as browser ESM under `/dn/`; `src/lessons/networking/utils/` is emitted under `/utils/` for DN's shared diagram icons and motion helper.
