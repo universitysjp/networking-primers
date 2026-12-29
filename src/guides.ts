@@ -7,10 +7,20 @@ import { renderGsmOverview } from '@/maps/gsm-overview';
 import { renderCloseup } from '@/maps/closeup';
 import { portrait, route, scene, type Scene } from '@/maps/scene';
 
-export const amtGuides = import.meta.glob<Guide>('./amt/guide/*.ts', {
+const amtGuideModules = import.meta.glob<Guide>('./amt/guide/*.ts', {
   eager: true,
   import: 'guide',
 });
+
+/** Guides indexed by the lesson IDs used by the course registry. */
+export const amtGuides = Object.entries(amtGuideModules).reduce<Record<string, Guide>>(
+  (guides, [path, guide]) => {
+    const id = path.match(/\/([^/]+)\.ts$/)?.[1];
+    if (id) guides[id] = guide;
+    return guides;
+  },
+  {},
+);
 
 // Reuse the authored devices, including their lesson-specific inspection text.
 // Each step adds just one exchange; previous links stay visible for context.
@@ -55,10 +65,7 @@ function guideProblem(guide: Guide, lesson: Lesson, originals: Scene[]): string 
   return undefined;
 }
 
-export function guidedLesson(
-  lesson: Lesson,
-  guide = amtGuides[`./amt/guide/${lesson.id}.ts`],
-): NetworkLesson {
+export function guidedLesson(lesson: Lesson, guide = amtGuides[lesson.id]): NetworkLesson {
   const originals = maps[lesson.id];
   if (!guide || !originals) return lesson;
   const problem = guideProblem(guide, lesson, originals);
