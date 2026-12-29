@@ -39,6 +39,15 @@ describe('lesson registry', () => {
     );
   });
 
+  it('supports a non-network track with no network capabilities', () => {
+    const [entry] = createLessonRegistry([lesson('intro')], 'field-notes');
+    expect(entry?.track).toBe('field-notes');
+    expect(entry?.capabilities).toEqual({});
+    // A capability shape with required fields cannot be requested without a resolver.
+    // @ts-expect-error resolver is required when capabilities are specified
+    createLessonRegistry<'field-notes', { required: true }>([lesson('intro')], 'field-notes');
+  });
+
   it('attaches existing scenes and declared course scenario data by lesson ID', () => {
     const [entry] = createNetworkingLessonRegistry([lesson('vlans')], 'dn');
     expect(entry?.capabilities.map?.scenes.length).toBeGreaterThan(0);

@@ -19,14 +19,20 @@ export type RegisteredLesson<
  * Duplicate IDs within a track are rejected instead of making lookup order
  * silently decide which lesson wins.
  */
-export function createLessonRegistry<
-  Track extends string,
-  Capabilities extends object = Record<never, never>,
->(
+export function createLessonRegistry<Track extends string>(
   lessons: readonly Lesson[],
   track: Track,
-  resolveCapabilities?: (lesson: Lesson) => Capabilities,
-): RegisteredLesson<Capabilities, Track>[] {
+): RegisteredLesson<Record<never, never>, Track>[];
+export function createLessonRegistry<Track extends string, Capabilities extends object>(
+  lessons: readonly Lesson[],
+  track: Track,
+  resolveCapabilities: (lesson: Lesson) => Capabilities,
+): RegisteredLesson<Capabilities, Track>[];
+export function createLessonRegistry(
+  lessons: readonly Lesson[],
+  track: string,
+  resolveCapabilities?: (lesson: Lesson) => object,
+): RegisteredLesson<object, string>[] {
   const seen = new Set<string>();
   return lessons.map((lesson, order) => {
     if (!lesson.id.trim()) throw new Error(`Cannot register a ${track} lesson without an id.`);
@@ -39,7 +45,7 @@ export function createLessonRegistry<
       track,
       order,
       lesson,
-      capabilities: resolveCapabilities?.(lesson) ?? ({} as Capabilities),
+      capabilities: resolveCapabilities ? resolveCapabilities(lesson) : {},
     };
   });
 }
