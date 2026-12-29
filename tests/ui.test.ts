@@ -107,6 +107,17 @@ describe('pending AMT module handling', () => {
       'steps-2g',
     );
     expect(root.querySelector('[aria-current="step"]')?.getAttribute('data-step')).toBe('1');
+    const activeNumber = root.querySelector<HTMLElement>('.step-link[aria-current="step"] span');
+    expect(activeNumber?.classList.contains('bg-accent')).toBe(true);
+    expect(activeNumber?.classList.contains('text-accentink')).toBe(true);
+    expect(activeNumber?.classList.contains('bg-panel')).toBe(false);
+    expect(activeNumber?.textContent).toBe('2');
+    root.innerHTML = views.sidebarMarkup({ ...options, stepIndex: 0 });
+    const firstNumber = root.querySelector<HTMLElement>('.step-link[aria-current="step"] span');
+    expect(firstNumber?.textContent).toBe('1');
+    expect(firstNumber?.classList.contains('bg-accent')).toBe(true);
+    expect(firstNumber?.classList.contains('text-accentink')).toBe(true);
+    expect(firstNumber?.classList.contains('bg-panel')).toBe(false);
     root.innerHTML = views.sidebarMarkup({ ...options, collapsed: true });
     expect(root.querySelector('.step-list')).toBeNull();
     expect(root.querySelector('.is-active button')?.getAttribute('aria-expanded')).toBe('false');

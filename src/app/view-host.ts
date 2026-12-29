@@ -81,7 +81,7 @@ export function createViewHost() {
     const view = mounted.get(element);
     view?.dispose();
     mounted.delete(element);
-    if (!owner) element.replaceChildren();
+    element.replaceChildren();
   }
 
   return {

@@ -138,7 +138,7 @@ export function Sidebar(props: SidebarOptions) {
                                 aria-current={i() === props.stepIndex ? 'step' : undefined}
                               >
                                 <span
-                                  class={`grid size-6 flex-none place-items-center border bg-panel text-xs font-semibold tabular-nums ${i() === props.stepIndex ? 'border-accent bg-accent text-accentink' : i() < props.stepIndex ? 'border-good text-good' : 'border-strong text-muted'}`}
+                                  class={`grid size-6 flex-none place-items-center border text-xs font-semibold tabular-nums ${i() === props.stepIndex ? 'border-accent bg-accent text-accentink' : i() < props.stepIndex ? 'border-good bg-panel text-good' : 'border-strong bg-panel text-muted'}`}
                                   aria-hidden="true"
                                 >
                                   {i() + 1}

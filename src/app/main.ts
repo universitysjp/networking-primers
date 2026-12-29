@@ -1,4 +1,4 @@
-import { SpeedMenu, StageEmpty } from '@/components/states';
+import { MapUnavailable, SpeedMenu, StageEmpty } from '@/components/states';
 import { Overview } from '@/components/overview';
 import { Sidebar } from '@/components/sidebar';
 import { createViewHost } from '@/app/view-host';
@@ -20,6 +20,7 @@ import { mountZoomControls, zoomControls, type ZoomAction } from '@/maps/compone
 import { StepPlayer, type PlayerChangeReason } from '@/player';
 import { scenarioControls } from '@/scenarios';
 import { ScenarioView } from '@/scenario-view';
+import { flush } from 'solid-js';
 import type { ModuleStatus, SearchResult } from '@/components/types';
 import type { Lesson, LessonCleanup, ThemeName, TrackId, ViewMode } from '@/types';
 import * as UI from '@/app/ui';
@@ -88,6 +89,16 @@ if (!root) throw new Error('Networking Primers root element #app was not found')
 const appRoot: HTMLElement = root;
 const views = createViewHost();
 const ui = UI.mountShell(appRoot, { onTrackChange: switchTrack, onViewChange: setView }, views);
+const track = ui.selectedTrack;
+const view = ui.selectedView;
+function setTrack(next: TrackId): void {
+  ui.setSelectedTrack(next);
+  flush();
+}
+function setViewState(next: ViewMode): void {
+  ui.setSelectedView(next);
+  flush();
+}
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -153,11 +164,9 @@ const lessonRegistry: Record<TrackId, NetworkingLessonEntry[]> = { amt: [], dn: 
 const lessonsFor = (trackId: TrackId): Lesson[] =>
   lessonRegistry[trackId].map((entry) => entry.lesson);
 let amtStatuses: Record<string, ModuleStatus> = {};
-let track: TrackId = 'amt';
 let collapsed = false;
 let lastContentKey: string | null = null;
 let lastLessonKey = '';
-let view: ViewMode = 'map';
 let networkMap: ReturnType<typeof mountMap> | undefined;
 let mapScene: Scene | undefined;
 let mapReduced = false;
@@ -176,7 +185,7 @@ let currentCleanup: LessonCleanup | undefined;
 function storeCurrent(): void {
   const lesson = player.lesson;
   if (!lesson) return;
-  lastByTrack[track] = { lessonId: lesson.id, stepIndex: player.stepIndex };
+  lastByTrack[track()] = { lessonId: lesson.id, stepIndex: player.stepIndex };
 }
 
 function persist(): void {
@@ -204,7 +213,7 @@ const scenarioRoot = byId('scenarios');
 const paintScenarios = scenarioControls(
   scenarioRoot,
   (index) => player.goToStep(index, { runOnce: true }),
-  (lesson) => lessonRegistry[track].find((entry) => entry.id === lesson.id)?.capabilities.scenario,
+  (lesson) => lessonRegistry[track()].find((entry) => entry.id === lesson.id)?.capabilities.scenario,
   {
     mount: (props) => views.mountComponent(scenarioRoot, ScenarioView, props),
     clear: () => views.clear(scenarioRoot),
@@ -228,7 +237,7 @@ function applyTheme(): void {
 }
 
 function currentGen(lesson: Lesson | null): string {
-  if (track === 'dn') return 'DN';
+  if (track() === 'dn') return 'DN';
   if (!lesson) return 'EVO';
   const cat = categoryOf(lesson, 'amt');
   return ['2G', '3G', '4G', '5G'].includes(cat) ? cat : 'EVO';
@@ -241,7 +250,7 @@ function applyDiagramTokens(lesson: Lesson | null): void {
   const customAccent =
     typeof lesson?.accent === 'string' && lesson.accent.trim() ? lesson.accent.trim() : '';
   const accent =
-    track === 'dn'
+    track() === 'dn'
       ? customAccent || fallbackAccent
       : customAccent || GEN_ACCENTS[theme][gen] || fallbackAccent;
   const tokens = {
@@ -292,7 +301,7 @@ function cleanupCurrent(): void {
     }
     currentCleanup = undefined;
   }
-  diagramHost.innerHTML = '';
+  views.clear(diagramHost);
   views.clear(sequenceView);
 }
 
@@ -379,10 +388,13 @@ function paintMotionToggle(): void {
 }
 
 function renderSidebar(contentChanged = false): void {
-  const lessons = lessonsFor(track);
+  const lessons = lessonsFor(track());
+  const previousList = document.getElementById('lesson-list');
+  const scrollTop = previousList?.scrollTop ?? 0;
+  const focusState = captureSidebarFocus();
 
   renderComponent(sidebar, Sidebar, {
-      track,
+      track: track(),
       lessons,
       collapsed,
       activeLessonId,
@@ -393,12 +405,48 @@ function renderSidebar(contentChanged = false): void {
     });
   paintMotionToggle();
   const newList = document.getElementById('lesson-list');
-  if (contentChanged && newList) revealCurrentSidebarItem(newList);
+  if (newList) {
+    newList.scrollTop = scrollTop;
+    if (contentChanged) revealCurrentSidebarItem(newList);
+  }
+  restoreSidebarFocus(focusState);
 }
 
 function toggleLessonCollapsed(): void {
   collapsed = !collapsed;
   renderSidebar();
+}
+
+interface SidebarFocusState {
+  kind: 'lesson' | 'step' | 'motion' | 'close';
+  lessonId?: string;
+  step?: string;
+}
+
+function captureSidebarFocus(): SidebarFocusState | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || !sidebar.contains(active)) return null;
+  if (active.id === 'motion-toggle') return { kind: 'motion' };
+  if (active.id === 'sidebar-close') return { kind: 'close' };
+  if (active.classList.contains('step-link')) {
+    return { kind: 'step', lessonId: active.dataset.lessonId, step: active.dataset.step };
+  }
+  if (active.classList.contains('lesson-row'))
+    return { kind: 'lesson', lessonId: active.dataset.lessonId };
+  return null;
+}
+
+function restoreSidebarFocus(state: SidebarFocusState | null): void {
+  if (!state) return;
+  let selector: string | null = null;
+  if (state.kind === 'motion') selector = '#motion-toggle';
+  else if (state.kind === 'close') selector = '#sidebar-close';
+  else if (state.kind === 'step') {
+    selector = `.step-link[data-lesson-id="${CSS.escape(state.lessonId ?? '')}"][data-step="${CSS.escape(state.step ?? '0')}"]`;
+  } else if (state.kind === 'lesson') {
+    selector = `.lesson-row[data-lesson-id="${CSS.escape(state.lessonId ?? '')}"]`;
+  }
+  if (selector) sidebar.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
 }
 
 
@@ -407,20 +455,20 @@ function paintStageAndOverview(
   stepIndex: number,
   contentChanged: boolean,
 ): void {
-  const cat = lesson ? categoryOf(lesson, track) : track === 'dn' ? 'DN' : 'AMT';
-  const allIndex = lesson ? lessonRegistry[track].findIndex((item) => item.id === lesson.id) : -1;
+  const cat = lesson ? categoryOf(lesson, track()) : track() === 'dn' ? 'DN' : 'AMT';
+  const allIndex = lesson ? lessonRegistry[track()].findIndex((item) => item.id === lesson.id) : -1;
   paintScenarios(lesson, stepIndex);
 
   byId('stage-fig').textContent = lesson
     ? (lesson.figure ??
-      (track === 'dn' ? `DN-${pad2(allIndex + 1)}` : `FIG. ${cat}-${pad2(allIndex + 1)}`))
+      (track() === 'dn' ? `DN-${pad2(allIndex + 1)}` : `FIG. ${cat}-${pad2(allIndex + 1)}`))
     : 'FIG. —';
   byId('stage-step-label').textContent = lesson
     ? formatStepLabel(stepIndex, lesson.steps.length)
     : 'NO LESSON';
-  byId('hud-category').textContent = track === 'dn' ? 'DN' : cat;
+  byId('hud-category').textContent = track() === 'dn' ? 'DN' : cat;
   byId('hud-lesson').textContent = lesson
-    ? view === 'map'
+    ? view() === 'map'
       ? (lesson.steps[stepIndex]?.title ?? lesson.title)
       : lesson.title
     : 'LESSON LIBRARY';
@@ -431,7 +479,7 @@ function paintStageAndOverview(
   const statusPill = byId('stage-status-pill');
   const pillText = player.reducedMotion
     ? 'REDUCED MOTION'
-    : view === 'sequence'
+    : view() === 'sequence'
       ? 'SEQUENCE TRACE'
       : '';
   statusPill.textContent = pillText;
@@ -439,12 +487,13 @@ function paintStageAndOverview(
 
   // Keep the viewport and packet position when pausing, changing speed or theme.
   const figure = lesson
-    ? lessonRegistry[track].find((entry) => entry.id === lesson.id)?.capabilities.map?.scenes[
+    ? lessonRegistry[track()].find((entry) => entry.id === lesson.id)?.capabilities.map?.scenes[
         stepIndex
       ]
     : undefined;
-  const scene = view === 'map' ? figure : undefined;
-  const showFigureTools = Boolean(lesson && view === 'diagram');
+  const scene = view() === 'map' ? figure : undefined;
+  const showMapUnavailable = view() === 'map' && !figure;
+  const showFigureTools = Boolean(lesson && view() === 'diagram');
   if (figureTools.hidden === showFigureTools) {
     figureTools.hidden = !showFigureTools;
     figureZoomControls?.destroy();
@@ -454,14 +503,19 @@ function paintStageAndOverview(
       figureZoomControls = mountZoomControls(figureTools, 'diagram', zoomFigure);
     }
   }
-  if (contentChanged || !scene || mapScene !== scene || mapReduced !== player.reducedMotion)
+  if (
+    contentChanged ||
+    (!scene && !showMapUnavailable) ||
+    mapScene !== scene ||
+    mapReduced !== player.reducedMotion
+  )
     cleanupCurrent();
   if (!lesson) {
     diagramHost.hidden = true;
     sequenceView.hidden = true;
     stageEmpty.hidden = false;
     renderComponent(stageEmpty, StageEmpty, {
-      track,
+      track: track(),
       dnStatus,
       dnSkipped,
       moduleStatuses: amtStatuses,
@@ -469,11 +523,14 @@ function paintStageAndOverview(
   } else {
     stageEmpty.hidden = true;
     views.clear(stageEmpty);
-    if (view !== 'sequence') {
+    if (view() !== 'sequence') {
       diagramHost.hidden = false;
       sequenceView.hidden = true;
       try {
-        if (scene) {
+        if (showMapUnavailable) {
+          renderComponent(diagramHost, MapUnavailable, { lessonTitle: lesson.title });
+        } else if (scene) {
+          views.clear(diagramHost);
           networkMap ??= mountMap(diagramHost, scene, player.reducedMotion, (ms) => {
             if (player.baseDuration === ms) return;
             player.setBaseDuration(ms);
@@ -488,6 +545,7 @@ function paintStageAndOverview(
           mapScene = scene;
           mapReduced = player.reducedMotion;
         } else {
+          views.clear(diagramHost);
           const cleanup = lesson.render(diagramHost, stepIndex, {
             ...player.getOptions(),
             progress: player.progress,
@@ -534,19 +592,14 @@ function paintStageAndOverview(
 
   // Overview
   const ovScroll = contentChanged ? 0 : overviewBody.scrollTop;
-  const expanded = Array.from(overviewBody.querySelectorAll('details'), (el) => el.open);
   renderComponent(overviewBody, Overview, {
-      track,
-      lesson,
-      stepIndex,
-      dnStatus,
-      dnSkipped,
-      moduleStatuses: amtStatuses,
-    });
-  if (!contentChanged)
-    overviewBody.querySelectorAll('details').forEach((el, i) => {
-      el.open = !!expanded[i];
-    });
+    track: track(),
+    lesson,
+    stepIndex,
+    dnStatus,
+    dnSkipped,
+    moduleStatuses: amtStatuses,
+  });
   overviewBody.scrollTop = ovScroll;
 
   // Timeline table
@@ -594,7 +647,7 @@ function escapeForDisplay(value: string): string {
 
 function syncAll(reason: PlayerChangeReason | 'ui'): void {
   if (
-    view !== 'diagram' ||
+    view() !== 'diagram' ||
     reason === 'lesson' ||
     reason === 'step' ||
     reason === 'auto' ||
@@ -607,7 +660,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   if (reason === 'reset' && networkMap) cleanupCurrent();
   const lesson = player.lesson;
   if (lesson) activeLessonId = lesson.id;
-  const lessonKey = `${track}:${lesson?.id ?? ''}`;
+  const lessonKey = `${track()}:${lesson?.id ?? ''}`;
   if (lessonKey !== lastLessonKey) {
     collapsed = false;
     lastLessonKey = lessonKey;
@@ -616,9 +669,9 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   const contentChanged = contentKey !== lastContentKey;
   lastContentKey = contentKey;
   const gen = currentGen(lesson);
-  shell.dataset.track = track;
+  shell.dataset.track = track();
   shell.dataset.gen = gen;
-  shell.dataset.view = view;
+  shell.dataset.view = view();
   shell.dataset.theme = theme;
   shell.dataset.playing = String(player.playing);
   shell.dataset.reduced = String(player.reducedMotion);
@@ -626,7 +679,6 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   applyDiagramTokens(lesson);
 
   // Topbar state
-  ui.setSelectedTrack(track);
 
   // Library toggle state
   const isDrawerViewport = window.matchMedia('(max-width: 1239px)').matches;
@@ -639,7 +691,6 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
   renderSidebar(contentChanged);
 
   // View tabs and focus buttons
-  ui.setSelectedView(view);
   const focusBtn = byId('stage-focus-btn');
   focusBtn.setAttribute('aria-pressed', String(focus));
   focusBtn.setAttribute('aria-label', focus ? 'Exit diagram only' : 'Diagram only');
@@ -651,9 +702,9 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
 
   // Persist + URL
   if (lesson) {
-    lastByTrack[track] = { lessonId: lesson.id, stepIndex: player.stepIndex };
+    lastByTrack[track()] = { lessonId: lesson.id, stepIndex: player.stepIndex };
     persist();
-    const hash = buildHash(track, lesson.id, player.stepIndex);
+    const hash = buildHash(track(), lesson.id, player.stepIndex);
     if (window.location.hash !== hash) {
       window.history.replaceState(null, '', hash);
     }
@@ -661,7 +712,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
     const firstAmt = lessonRegistry.amt[0]?.lesson;
     if (firstAmt) brandLink.href = buildHash('amt', firstAmt.id, 0);
   } else {
-    const targetHash = track === 'dn' ? '#/dn' : '';
+    const targetHash = track() === 'dn' ? '#/dn' : '';
     if (
       targetHash &&
       window.location.hash !== targetHash &&
@@ -682,10 +733,10 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
     if (lesson) {
       const step = lesson.steps[player.stepIndex];
       setLive(
-        `${track === 'amt' ? 'AMT track' : 'DN track'}. ${lesson.title}. ${formatStepLabel(player.stepIndex, lesson.steps.length)}. ${step?.title ?? ''}.`,
+        `${track() === 'amt' ? 'AMT track' : 'DN track'}. ${lesson.title}. ${formatStepLabel(player.stepIndex, lesson.steps.length)}. ${step?.title ?? ''}.`,
       );
     } else {
-      setLive(track === 'dn' ? 'DN track. No lesson loaded yet.' : 'No lesson loaded.');
+      setLive(track() === 'dn' ? 'DN track. No lesson loaded yet.' : 'No lesson loaded.');
     }
   }
 }
@@ -695,7 +746,7 @@ function syncAll(reason: PlayerChangeReason | 'ui'): void {
 /* ------------------------------------------------------------------ */
 
 function selectLessonById(lessonId: string, stepIndex: number): boolean {
-  const list = lessonsFor(track);
+  const list = lessonsFor(track());
   const lesson = list.find((item) => item.id === lessonId) ?? list[0];
   if (!lesson) return false;
   const step = clamp(Math.floor(stepIndex), 0, lesson.steps.length - 1);
@@ -709,19 +760,19 @@ function selectLessonById(lessonId: string, stepIndex: number): boolean {
     return true;
   }
   activeLessonId = lesson.id;
-  lastByTrack[track] = { lessonId: lesson.id, stepIndex: step };
+  lastByTrack[track()] = { lessonId: lesson.id, stepIndex: step };
   collapsed = false;
   player.setLesson(lesson, step);
   return true;
 }
 
 function switchTrack(nextTrack: TrackId): void {
-  if (nextTrack === track) return;
+  if (nextTrack === track()) return;
   storeCurrent();
   exitFocusMode(false);
   closeLibrary();
   closeSpeedMenu();
-  track = nextTrack;
+  setTrack(nextTrack);
   cleanupCurrent();
 
   if (nextTrack === 'amt') {
@@ -764,12 +815,12 @@ function switchTrack(nextTrack: TrackId): void {
 }
 
 function navigateTo(targetTrack: TrackId, lessonId: string, stepIndex: number): void {
-  if (targetTrack !== track) {
+  if (targetTrack !== track()) {
     storeCurrent();
     exitFocusMode(false);
     closeLibrary();
     closeSpeedMenu();
-    track = targetTrack;
+    setTrack(targetTrack);
     if (targetTrack === 'dn' && !(dnStatus === 'ready' && lessonRegistry.dn.length > 0)) {
       pendingDn = { lessonId, stepIndex };
       player.unload();
@@ -795,9 +846,9 @@ function navigateTo(targetTrack: TrackId, lessonId: string, stepIndex: number): 
 
 function stepLesson(delta: number): void {
   storeCurrent();
-  if (track === 'dn' && lessonRegistry.dn.length === 0) return;
-  if (track === 'dn' && dnStatus !== 'ready') return;
-  const lessons = lessonsFor(track);
+  if (track() === 'dn' && lessonRegistry.dn.length === 0) return;
+  if (track() === 'dn' && dnStatus !== 'ready') return;
+  const lessons = lessonsFor(track());
   if (lessons.length === 0) return;
   const currentIndex = lessons.findIndex((lesson) => lesson.id === activeLessonId);
   const nextIndex = (currentIndex + delta + lessons.length) % lessons.length;
@@ -815,7 +866,7 @@ async function ensureDnLoaded(): Promise<void> {
   if (dnStatus === 'ready' && lessonRegistry.dn.length > 0) return;
   dnStatus = 'loading';
   dnSkipped = 0;
-  if (track === 'dn' && !player.lesson) syncAll('ui');
+  if (track() === 'dn' && !player.lesson) syncAll('ui');
   else if (ui.searchOpen()) refreshSearchResults();
 
   dnPromise = (async () => {
@@ -861,7 +912,7 @@ async function ensureDnLoaded(): Promise<void> {
     }
     dnPromise = null;
 
-    if (track === 'dn' && !player.lesson) {
+    if (track() === 'dn' && !player.lesson) {
       if (dnStatus === 'ready' && lessonRegistry.dn.length > 0) {
         const target = pendingDn;
         pendingDn = null;
@@ -1169,7 +1220,7 @@ function bindEvents(): void {
     const first = lessonRegistry.amt[0]?.lesson;
     if (!first) return;
     event.preventDefault();
-    if (track !== 'amt') track = 'amt';
+    if (track() !== 'amt') setTrack('amt');
     selectLessonById(first.id, 0);
   });
 
@@ -1368,7 +1419,7 @@ function bindEvents(): void {
           : list[0]?.id;
       if (
         lesson &&
-        (track !== 'amt' ||
+        (track() !== 'amt' ||
           player.lesson?.id !== lesson ||
           player.stepIndex !== (route.stepIndex ?? 0))
       ) {
@@ -1376,7 +1427,7 @@ function bindEvents(): void {
       }
     } else if (route.lessonId) {
       navigateTo('dn', route.lessonId, route.stepIndex ?? 0);
-    } else if (track !== 'dn') {
+    } else if (track() !== 'dn') {
       switchTrack('dn');
     }
   });
@@ -1398,8 +1449,8 @@ function bindEvents(): void {
 }
 
 function setView(nextView: ViewMode): void {
-  if (view === nextView) return;
-  view = nextView;
+  if (view() === nextView) return;
+  setViewState(nextView);
   closeSpeedMenu();
   syncAll('ui');
 }
@@ -1504,7 +1555,7 @@ function handleKeydown(event: KeyboardEvent): void {
       break;
     case 'v':
       event.preventDefault();
-      setView(view === 'map' ? 'diagram' : view === 'diagram' ? 'sequence' : 'map');
+      setView(view() === 'map' ? 'diagram' : view() === 'diagram' ? 'sequence' : 'map');
       break;
     case 'd':
       event.preventDefault();
@@ -1558,7 +1609,7 @@ async function boot(): Promise<void> {
 
   const route = parseHash(window.location.hash);
   if (route?.track === 'dn') {
-    track = 'dn';
+    setTrack('dn');
     pendingDn = {
       lessonId: route.lessonId,
       stepIndex: route.stepIndex ?? 0,
@@ -1568,7 +1619,7 @@ async function boot(): Promise<void> {
     return;
   }
 
-  track = 'amt';
+  setTrack('amt');
   const list = lessonsFor('amt');
   if (list.length === 0) {
     syncAll('ui');

@@ -26,7 +26,7 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
       {(lesson) => (
         <For each={lesson().steps}>
           {(step, index) => {
-            const ref = step.ref ?? (lesson().sources.length ? 'See brief sources' : '—');
+            const ref = () => step.ref ?? (lesson().sources.length ? 'See brief sources' : '—');
             const state = () =>
               index() === props.stepIndex
                 ? 'is-current'
@@ -70,8 +70,8 @@ export function TimelineRows(props: { lesson: Lesson | null; stepIndex: number; 
               </div>
             </td>
             <td class="col-ref w-40 overflow-hidden px-3 py-2 align-middle whitespace-nowrap max-[639px]:hidden">
-              <div class="row-ref truncate text-xs text-muted" title={ref}>
-                {ref}
+              <div class="row-ref truncate text-xs text-muted" title={ref()}>
+                {ref()}
               </div>
             </td>
             <td class="col-time w-20 overflow-hidden px-3 py-2 text-right align-middle whitespace-nowrap max-[639px]:hidden">

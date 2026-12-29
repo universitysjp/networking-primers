@@ -28,7 +28,7 @@ vi.mock('../src/app/load-dn', () => ({
 
 afterEach(async () => {
   await new Promise((resolve) => setTimeout(resolve, 20));
-  window.dispatchEvent(new Event('beforeunload'));
+  window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
   localStorage.clear();
 });
 
@@ -55,6 +55,8 @@ describe('browser hash navigation between tracks', () => {
     window.location.hash = '#/dn/test-dn/2';
     await waitFor(() => document.querySelector('#hud-category')?.textContent === 'DN');
     await waitFor(() => document.querySelector('#hud-step')?.textContent === '03 / 03');
+    expect(document.querySelector('#diagram-host')?.textContent).toContain('No map for this lesson');
+    document.querySelector<HTMLButtonElement>('#view-tab-diagram')?.click();
     expect(document.querySelector('#diagram-host')?.textContent).toBe('DN step 2');
     document.querySelector<HTMLButtonElement>('#stage-focus-btn')?.click();
     expect(document.querySelector('#shell')?.classList.contains('is-focus')).toBe(true);
@@ -69,5 +71,12 @@ describe('browser hash navigation between tracks', () => {
     await waitFor(() => document.querySelector('#hud-category')?.textContent === 'DN');
     await waitFor(() => document.querySelector('#hud-step')?.textContent === '03 / 03');
     expect(window.location.hash).toBe('#/dn/test-dn/2');
+
+    const cachedPageHide = new Event('pagehide');
+    Object.defineProperty(cachedPageHide, 'persisted', { value: true });
+    window.dispatchEvent(cachedPageHide);
+    window.location.hash = '#/amt/2g/4';
+    await waitFor(() => document.querySelector('#hud-category')?.textContent === '2G');
+    expect(document.querySelector('#hud-step')?.textContent).toBe('05 / 15');
   });
 });

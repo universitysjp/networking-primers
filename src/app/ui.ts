@@ -48,6 +48,8 @@ export function mountShell(
     root,
   );
   return {
+    selectedTrack,
+    selectedView,
     setSelectedTrack,
     setSelectedView,
     searchOpen,

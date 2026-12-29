@@ -2,7 +2,9 @@ import { getOwner, onCleanup } from 'solid-js';
 import { render } from '@solidjs/web';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { createViewHost } from '@/app/view-host';
+import { Sidebar } from '@/components/sidebar';
 import { SpeedMenu } from '@/components/states';
+import type { Lesson } from '@/types';
 
 describe('view host', () => {
   it('disposes the old view on replacement and all remaining views on shutdown', () => {
@@ -85,6 +87,67 @@ describe('view host', () => {
     expect(host.childElementCount).toBe(0);
     views.mountComponent(host, SpeedMenu, { currentSpeed: 0.5, baseMs: 4000 });
     expect(host.querySelector('[data-speed="0.5"]')?.getAttribute('aria-checked')).toBe('true');
+    views.dispose();
+    disposeRoot();
+  });
+
+  it('keeps sidebar selection and expansion reactive across navigation updates', () => {
+    const views = createViewHost();
+    const root = document.createElement('div');
+    const host = document.createElement('aside');
+    const lesson = (id: string): Lesson => ({
+      id,
+      title: `Lesson ${id}`,
+      subtitle: 'Navigation fixture',
+      sources: [],
+      steps: [
+        { title: 'First step', description: 'First.' },
+        { title: 'Second step', description: 'Second.' },
+      ],
+      render() {
+        return undefined;
+      },
+    });
+    const lessons = [lesson('one'), lesson('two')];
+    const disposeRoot = render(() => {
+      views.attach(getOwner()!);
+      return host;
+    }, root);
+    views.mountComponent(host, Sidebar, {
+      track: 'amt',
+      lessons,
+      collapsed: false,
+      activeLessonId: 'one',
+      stepIndex: 0,
+      dnStatus: 'idle',
+      dnSkipped: 0,
+    });
+    expect(host.querySelector('[data-lesson-id="one"]')?.getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    const firstNumber = host.querySelector<HTMLElement>(
+      '.step-link[aria-current="step"] span',
+    );
+    expect(firstNumber?.textContent).toBe('1');
+    expect(firstNumber?.classList.contains('bg-accent')).toBe(true);
+    expect(firstNumber?.classList.contains('text-accentink')).toBe(true);
+    expect(firstNumber?.classList.contains('bg-panel')).toBe(false);
+
+    views.mountComponent(host, Sidebar, {
+      track: 'amt',
+      lessons,
+      collapsed: true,
+      activeLessonId: 'two',
+      stepIndex: 1,
+      dnStatus: 'idle',
+      dnSkipped: 0,
+    });
+    expect(host.querySelector('[data-lesson-id="one"]')?.getAttribute('aria-current')).toBeNull();
+    expect(host.querySelector('[data-lesson-id="two"]')?.getAttribute('aria-current')).toBe('true');
+    expect(host.querySelector('[data-lesson-id="two"]')?.getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+    expect(host.querySelector('.step-list')).toBeNull();
     views.dispose();
     disposeRoot();
   });

@@ -25,6 +25,22 @@ export function SpeedMenu(props: { currentSpeed: number; baseMs: number }) {
     </For>
   );
 }
+
+export function MapUnavailable(props: { lessonTitle: string }) {
+  return (
+    <div class="empty-card mx-auto mt-12 max-w-lg border border-line bg-panel p-6 text-center">
+      <div class="grid size-10 place-items-center border border-line bg-panel2 text-accent">
+        <Icon name="info" size={20} />
+      </div>
+      <p class="mt-4 text-xs font-semibold text-muted uppercase">MAP VIEW</p>
+      <h3 class="mt-2 text-xl font-semibold text-ink">No map for this lesson</h3>
+      <p class="mt-2 text-sm leading-6 text-muted">
+        “{props.lessonTitle}” has no map scenes. Choose Diagram or Sequence to view its steps.
+      </p>
+    </div>
+  );
+}
+
 export function StageEmpty(
   props: Pick<SidebarOptions, 'track' | 'dnStatus' | 'dnSkipped' | 'moduleStatuses'>,
 ) {
