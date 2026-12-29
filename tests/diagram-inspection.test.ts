@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { inspectDiagram } from '../src/maps/components/diagram';
 import { describeSignal, describeStation } from '../src/maps/descriptions';
-import { maps } from '../src/maps/map';
+import { maps } from '../src/maps/registry';
 
 type Lesson = {
   id: string;

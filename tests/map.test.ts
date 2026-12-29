@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { maps, mountMap } from '../src/maps/map';
+import { maps } from '../src/maps/registry';
+import { mountMap } from '../src/maps/map';
 import { edgeKey, wire } from '../src/maps/scene';
 import { describeRoute, describeSignal, linkDescriptions } from '../src/maps/descriptions';
 

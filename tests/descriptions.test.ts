@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { describeSignal, describeStation } from '../src/maps/descriptions';
-import { maps } from '../src/maps/map';
+import { maps } from '../src/maps/registry';
 import type { Scene, Station } from '../src/maps/scene';
 
 const MAX_LENGTH = 120;

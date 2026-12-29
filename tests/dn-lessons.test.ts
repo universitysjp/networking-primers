@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { lessons as raw } from '@/dn/index.js';
 import { inspectDiagram } from '../src/maps/components/diagram';
 import { describeSignal, describeStation } from '../src/maps/descriptions';
-import { maps } from '../src/maps/map';
+import { maps } from '../src/maps/registry';
 import { normalizeLessons } from '../src/util';
 
 const NEW_LESSONS = [

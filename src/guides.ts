@@ -1,7 +1,7 @@
 import type { Lesson, LessonStep } from '@/types';
 import { withMapCapability, type NetworkLesson } from '@/maps/capability';
 import type { Guide, GuideCloseup } from '@/guide-types';
-import { maps } from '@/maps/map';
+import { maps } from '@/maps/registry';
 import { gsmOverview } from '@/maps/gsm';
 import { renderGsmOverview } from '@/maps/gsm-overview';
 import { renderCloseup } from '@/maps/closeup';
