@@ -5,7 +5,7 @@ import { createViewHost } from '../src/app/view-host';
 import { ScenarioView } from '../src/scenario-view';
 import { content } from '@/lessons/networking/dn/content/vlans.js';
 import { scenarioControls } from '../src/scenarios';
-import { networkScenarioConfigurations } from '../src/networking/scenario-config';
+import { networkScenarioConfigurations } from '../src/lessons/networking/scenario-config';
 
 describe('Scenario controls', () => {
   it('selects all port combinations and restores the pair on a step change', () => {

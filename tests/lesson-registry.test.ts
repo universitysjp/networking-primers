@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { createLessonRegistry, findRegisteredLesson } from '@/lesson-registry';
-import { createNetworkingLessonRegistry } from '@/networking/lesson-registry';
+import { createNetworkingLessonRegistry } from '@/lessons/networking/registry';
 import type { Lesson } from '@/types';
 
 function lesson(id: string): Lesson {

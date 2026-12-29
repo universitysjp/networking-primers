@@ -5,7 +5,7 @@ import { guidedLesson } from '../src/guides';
 import { guide as gsmGuide } from '../src/lessons/networking/amt/guide/2g';
 import { describeStation, describeSignal } from '../src/maps/descriptions';
 import { scenarioControls } from '../src/scenarios';
-import { networkScenarioConfigurations } from '../src/networking/scenario-config';
+import { networkScenarioConfigurations } from '../src/lessons/networking/scenario-config';
 import type { Lesson } from '../src/types';
 import { normalizeLessons } from '../src/util';
 

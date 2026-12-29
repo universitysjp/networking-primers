@@ -14,7 +14,7 @@ import type { Scene } from '@/maps/scene';
 import {
   createNetworkingLessonRegistry,
   type NetworkingLessonEntry,
-} from '@/networking/lesson-registry';
+} from '@/lessons/networking/registry';
 import { inspectDiagram } from '@/maps/components/diagram';
 import { mountZoomControls, zoomControls, type ZoomAction } from '@/maps/components/zoom';
 import { StepPlayer, type PlayerChangeReason } from '@/player';
